@@ -176,7 +176,7 @@ test("changed mode narrows to the files, ESLint to 1, tsrs stays whole-project, 
       steps,
       name: "oxfmt"
     }).command,
-    ["oxfmt", "--check", "src/a.ts", "src/b.svelte", "README.md"]
+    ["oxfmt", "--check", "--no-error-on-unmatched-pattern", "src/a.ts", "src/b.svelte", "README.md"]
   );
 });
 
@@ -229,6 +229,7 @@ test("oxfmt is given the repo ignore files and the preset ignore globs as exclus
   assert.deepEqual(steps.find(({ name }) => name === "oxfmt").command, [
     "oxfmt",
     "--check",
+    "--no-error-on-unmatched-pattern",
     "--ignore-path",
     ".gitignore",
     '"!**/.claude/**"',
@@ -296,7 +297,7 @@ test("oxfmt gets only the changed files it can format, with the preset exclusion
       steps,
       name: "oxfmt"
     }).command,
-    ["oxfmt", "--check", "--ignore-path", ".gitignore", "a.ts", "b.json", '"!**/_locales/**"']
+    ["oxfmt", "--check", "--no-error-on-unmatched-pattern", "--ignore-path", ".gitignore", "a.ts", "b.json", '"!**/_locales/**"']
   );
   const none = plan({
     hasFile: file => file === ".oxfmtrc.json",

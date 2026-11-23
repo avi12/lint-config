@@ -173,6 +173,7 @@ export function plan({
     command: [
       "oxfmt",
       ...(isFix ? [] : ["--check"]),
+      "--no-error-on-unmatched-pattern",
       ...IGNORE_FILES.filter(hasFile).flatMap(file => ["--ignore-path", file]),
       ...oxfmtTargets
     ],
@@ -180,6 +181,7 @@ export function plan({
       head: [
         "oxfmt",
         ...(isFix ? [] : ["--check"]),
+        "--no-error-on-unmatched-pattern",
         ...IGNORE_FILES.filter(hasFile).flatMap(file => ["--ignore-path", file])
       ],
       files: formattable,
