@@ -248,7 +248,7 @@ export function rustSteps({ roots, tools, changedFiles, isFix, env = {}, cwd = "
 
 /**
  * What `avi12-lint` says when the Rust checks cannot all run: `hasCargo` false skips them all, `tools` names the
- * missing ones with the command that installs each, `isPresetInstalled` false means `rust-config-avi12` is absent,
+ * missing ones with the command that installs each, `isPresetInstalled` false means `lint-config rust-config` is absent,
  * and `staleFiles` or `problems` come from `planRustConfig`. Pure.
  */
 export function rustNotices({ hasCargo, tools, isPresetInstalled, staleFiles = [], problems = [] }) {
@@ -261,10 +261,10 @@ export function rustNotices({ hasCargo, tools, isPresetInstalled, staleFiles = [
     .map(([tool, hint]) => `avi12-lint: ${tool} is not installed, so its Rust check was skipped; run ${hint}`);
   const presetNotice = isPresetInstalled
     ? []
-    : ["avi12-lint: rust-config-avi12 is not installed, so the Rust lint levels were not checked"];
+    : ["avi12-lint: lint-config rust-config is not installed, so the Rust lint levels were not checked"];
   const staleNotice =
     staleFiles.length > 0
-      ? [`avi12-lint: ${staleFiles.join(", ")} differ from rust-config-avi12; run avi12-lint rust-config`]
+      ? [`avi12-lint: ${staleFiles.join(", ")} differ from lint-config rust-config; run avi12-lint rust-config`]
       : [];
   return [...missing, ...presetNotice, ...staleNotice, ...problems.map(problem => `avi12-lint: ${problem}`)];
 }

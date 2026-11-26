@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { injectMatrix, LANGUAGES, readRules, renderMatrix } from "house-rules-avi12/render";
-import { extractIds, readToolIds } from "house-rules-avi12/tool-ids";
+import { injectMatrix, LANGUAGES, readRules, renderMatrix } from "lint-config/house-rules/render";
+import { extractIds, readToolIds } from "lint-config/house-rules/tool-ids";
 
 const ROOT = new URL("../packages/", import.meta.url);
 const DOCUMENT = new URL("../docs/non-ts-languages.md", import.meta.url);
@@ -92,7 +92,7 @@ test("every tool rule id a cell names is in the committed id list of that tool",
 
 test("every id list is committed and the cells name at least one id per language", () => {
   for (const tool of ["clippy", "rustc", "clang-tidy", "roslyn", "detekt", "ktlint"]) {
-    assert.ok(readToolIds(tool).size > 50, `${tool} list is empty; run pnpm ids:refresh`);
+    assert.ok(readToolIds(tool).size > 50, `${tool} list is empty; run bun run ids:refresh`);
   }
 
   for (const language of LANGUAGES) {

@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { oxlintFindings, TS_ONLY } from "./support/tools.js";
 
-const PRESET = join(TS_ONLY, "node_modules", "oxlint-config-avi12", "oxlint.json");
+const PRESET = join(TS_ONLY, "..", "..", "..", "packages", "oxlint-config", "oxlint.json");
 const RULE = "house(no-parent-imports)";
 
 const SOURCE = [

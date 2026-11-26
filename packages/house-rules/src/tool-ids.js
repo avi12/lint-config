@@ -9,7 +9,7 @@ const KOTLIN_PATTERN = /\b(detekt|ktlint) ((?:[A-Za-z-]+(?:, )?)+)/g;
 
 /**
  * Reads one committed id list (`clippy`, `rustc`, `clang-tidy`, `roslyn`, `detekt` or `ktlint`) written by
- * `pnpm ids:refresh`, ignoring its `#` provenance line.
+ * `bun run ids:refresh`, ignoring its `#` provenance line.
  */
 export function readToolIds(tool) {
   const text = readFileSync(new URL(`${tool}.txt`, TOOL_IDS_URL), "utf8");

@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
-import { kotlinSteps, parseJavaMajor } from "avi12-lint/kotlin";
-import { ensureTool } from "avi12-lint/kotlin-tools";
+import { kotlinSteps, parseJavaMajor } from "lint-config/avi12-lint/kotlin";
+import { ensureTool } from "lint-config/avi12-lint/kotlin-tools";
 
 const PRESET = resolve("packages/kotlin-config");
 const FIXTURES = join(PRESET, "fixtures");
@@ -70,7 +70,7 @@ async function report({ tool, files, cwd = process.cwd(), isFix = false }) {
     platform: process.platform
   });
   const step = tool === "ktlint" ? ktlint : detekt;
-  const { formatReport } = await import("avi12-lint/kotlin-report");
+  const { formatReport } = await import("lint-config/avi12-lint/kotlin-report");
   return formatReport({
     tool,
     text: execute({

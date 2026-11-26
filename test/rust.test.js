@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { mergeFlatToml, parseFlatToml, renderEntries } from "avi12-lint/flat-toml";
-import { plan } from "avi12-lint/plan";
-import { probeRustTools, rustLimits, rustNotices, rustSteps } from "avi12-lint/rust";
-import { cargoRoots, planRustConfig, staleRustFiles, withManagedBlock } from "avi12-lint/rust-config";
+import { mergeFlatToml, parseFlatToml, renderEntries } from "lint-config/avi12-lint/flat-toml";
+import { plan } from "lint-config/avi12-lint/plan";
+import { probeRustTools, rustLimits, rustNotices, rustSteps } from "lint-config/avi12-lint/rust";
+import { cargoRoots, planRustConfig, staleRustFiles, withManagedBlock } from "lint-config/avi12-lint/rust-config";
 
 import { presetTexts } from "./support/rust.js";
 
@@ -262,7 +262,7 @@ test("a missing tool leaves only its step out, and the notices name the install 
       isPresetInstalled: true,
       staleFiles: ["clippy.toml"]
     })[0],
-    /clippy\.toml differ from rust-config-avi12; run avi12-lint rust-config/
+    /clippy\.toml differ from lint-config rust-config; run avi12-lint rust-config/
   );
 });
 

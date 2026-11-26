@@ -204,10 +204,10 @@ export function csharpNotices({ dotnetMajor, isPresetInstalled, staleFiles = [],
       ];
   const presetNotice = isPresetInstalled
     ? []
-    : ["avi12-lint: csharp-config-avi12 is not installed, so the C# lint config was not checked"];
+    : ["avi12-lint: lint-config csharp-config is not installed, so the C# lint config was not checked"];
   const staleNotice =
     staleFiles.length > 0
-      ? [`avi12-lint: ${staleFiles.join(", ")} differ from csharp-config-avi12; run avi12-lint csharp-config`]
+      ? [`avi12-lint: ${staleFiles.join(", ")} differ from lint-config csharp-config; run avi12-lint csharp-config`]
       : [];
   return [...sdkNotice, ...presetNotice, ...staleNotice, ...problems.map(problem => `avi12-lint: ${problem}`)];
 }

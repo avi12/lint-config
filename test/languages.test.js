@@ -1,12 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { detectLanguages, ignoredGlobs, isIgnoredPath } from "avi12-lint/languages";
-import { languageNotices, plan } from "avi12-lint/plan";
-import { findingsOf, isTextChecked, parseExemptions, TEXT_RULES, withoutExempted } from "avi12-lint/text-check";
+import { detectLanguages, ignoredGlobs, isIgnoredPath } from "lint-config/avi12-lint/languages";
+import { languageNotices, plan } from "lint-config/avi12-lint/plan";
+import {
+  findingsOf,
+  isTextChecked,
+  parseExemptions,
+  TEXT_RULES,
+  withoutExempted
+} from "lint-config/avi12-lint/text-check";
 
 const AST_GREP = "node_modules/.bin/ast-grep";
-const PACK = "node_modules/ast-grep-rules-avi12";
+const PACK = "node_modules/lint-config/packages/ast-grep-rules";
 
 function installed(languages) {
   return new Set([AST_GREP, ...languages.map(language => `${PACK}/${language}/sgconfig.yml`)]);
@@ -93,7 +99,7 @@ test("a missing ast-grep or pack is reported, not silently skipped", () => {
     hasFile: file => file === AST_GREP,
     languages: ["cpp"]
   });
-  assert.match(noPack[0], /ast-grep-rules-avi12 is not installed, so the cpp rules/);
+  assert.match(noPack[0], /lint-config ast-grep-rules is not installed, so the cpp rules/);
   assert.deepEqual(
     languageNotices({
       hasFile: file => installed(["rust"]).has(file),

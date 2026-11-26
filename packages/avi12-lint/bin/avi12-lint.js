@@ -52,7 +52,7 @@ import { findingsOf, isTextChecked, parseExemptions, withoutExempted } from "#sr
 
 const args = process.argv.slice(2);
 
-const FALLOW_PRESET = "fallow-config-avi12/fallow.json";
+const FALLOW_PRESET = "lint-config/fallow";
 const FALLOW_LOCAL = "fallow.local.json";
 const FALLOW_OUTPUT = ".fallowrc.json";
 
@@ -183,7 +183,7 @@ function runRustConfig() {
 
   if (isCheck) {
     for (const file of stale) {
-      console.log(`avi12-lint: ${file} differs from rust-config-avi12; run avi12-lint rust-config`);
+      console.log(`avi12-lint: ${file} differs from lint-config rust-config; run avi12-lint rust-config`);
     }
 
     const isOutOfDate = stale.length > 0 || problems.length > 0;
@@ -246,7 +246,7 @@ function runCppConfig() {
 
   if (args.includes("--check")) {
     for (const file of stale) {
-      console.log(`avi12-lint: ${file} differs from cpp-config-avi12; run avi12-lint cpp-config`);
+      console.log(`avi12-lint: ${file} differs from lint-config cpp-config; run avi12-lint cpp-config`);
     }
 
     const isOutOfDate = stale.length > 0 || problems.length > 0;
@@ -312,7 +312,7 @@ function runCsharpConfig() {
 
   if (args.includes("--check")) {
     for (const file of stale) {
-      console.log(`avi12-lint: ${file} differs from csharp-config-avi12; run avi12-lint csharp-config`);
+      console.log(`avi12-lint: ${file} differs from lint-config csharp-config; run avi12-lint csharp-config`);
     }
 
     const isOutOfDate = stale.length > 0 || problems.length > 0;
@@ -367,7 +367,7 @@ function repoHasMarker(pathspec) {
   return status === 0 && stdout.trim() !== "";
 }
 
-const OXFMT_PRESET = "oxfmt-config-avi12/oxfmt.json";
+const OXFMT_PRESET = "lint-config/oxfmt";
 
 function presetIgnores() {
   try {
@@ -394,7 +394,7 @@ function findConsumerDetekt() {
 async function prepareKotlin() {
   const isPresetInstalled = existsSync(KOTLIN_TOOLS_FILE);
   if (!isPresetInstalled) {
-    return { notices: ["avi12-lint: kotlin-config-avi12 is not installed, so ktlint and detekt were skipped"] };
+    return { notices: ["avi12-lint: lint-config kotlin-config is not installed, so ktlint and detekt were skipped"] };
   }
 
   const java = javaCommand(process.env);

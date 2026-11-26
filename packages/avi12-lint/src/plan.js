@@ -1,10 +1,9 @@
-import { hasBinary } from "#src/local-bins.js";
-
 import { cppSteps } from "./cpp.js";
 import { csharpSteps } from "./csharp.js";
 import { clampConcurrency, eslintFlags, MIN_CONCURRENCY } from "./eslint-flags.js";
 import { kotlinSteps } from "./kotlin.js";
 import { ignoredGlobs, isIgnoredPath, LANGUAGE_PATTERNS } from "./languages.js";
+import { hasBinary } from "./local-bins.js";
 import { rustSteps } from "./rust.js";
 import { isTextChecked as isTextCheckedFile } from "./text-check.js";
 
@@ -21,7 +20,7 @@ const OXFMT_BINARY = `${BIN_DIRECTORY}/oxfmt`;
 const FALLOW_NODE_OPTIONS = "--max-old-space-size=4096";
 const FALLOW_BINARY = `${BIN_DIRECTORY}/fallow`;
 const AST_GREP_BINARY = `${BIN_DIRECTORY}/ast-grep`;
-const AST_GREP_PACK = "node_modules/ast-grep-rules-avi12";
+const AST_GREP_PACK = "node_modules/lint-config/packages/ast-grep-rules";
 const TEXT_CHECK_COMMAND = ["avi12-lint", "text-check"];
 const WINDOWS_LAUNCHER_EXTENSION = ".CMD";
 const WINDOWS_EXECUTABLE_EXTENSION = ".exe";
@@ -145,7 +144,12 @@ export function plan({
     steps.push(oxlintStep);
   }
 
-  if (hasBinary({ hasFile, file: TSRS_BINARY })) {
+  if (
+    hasBinary({
+      hasFile,
+      file: TSRS_BINARY
+    })
+  ) {
     steps.push({
       name: "tsrs",
       command: ["tsrs", "--noEmit"],
@@ -170,7 +174,13 @@ export function plan({
   }
 
   const isOxfmtPlanned =
-    (hasFile(OXFMT_CONFIG) || (isFix && hasBinary({ hasFile, file: OXFMT_BINARY }))) && !isSkipped(formattable);
+    (hasFile(OXFMT_CONFIG) ||
+      (isFix &&
+        hasBinary({
+          hasFile,
+          file: OXFMT_BINARY
+        }))) &&
+    !isSkipped(formattable);
   const oxfmtExcludes = oxfmtIgnores.map(glob => `"!${glob}"`);
   let oxfmtTargets = oxfmtIgnores.length > 0 ? [...oxfmtExcludes, "."] : [];
   if (formattable) {
@@ -208,7 +218,13 @@ export function plan({
     steps.push(oxlintStep, oxfmtStep);
   }
 
-  const isFallowPlanned = fallowBase !== undefined && changedFiles && hasBinary({ hasFile, file: FALLOW_BINARY });
+  const isFallowPlanned =
+    fallowBase !== undefined &&
+    changedFiles &&
+    hasBinary({
+      hasFile,
+      file: FALLOW_BINARY
+    });
   if (isFallowPlanned) {
     steps.push({
       name: "fallow",
@@ -222,7 +238,13 @@ export function plan({
   }
 
   const isFullFallowPlanned =
-    isFallowFull && !isFallowPlanned && !changedFiles && hasBinary({ hasFile, file: FALLOW_BINARY });
+    isFallowFull &&
+    !isFallowPlanned &&
+    !changedFiles &&
+    hasBinary({
+      hasFile,
+      file: FALLOW_BINARY
+    });
   if (isFullFallowPlanned) {
     steps.push({
       name: "fallow",
@@ -290,7 +312,7 @@ export function plan({
 
 /**
  * The steps for the repo's non-TypeScript languages (`languages`, from `detectLanguages`): one `ast-grep <language>`
- * step per language, planned when the `ast-grep` binary and the `ast-grep-rules-avi12` pack are installed, and
+ * step per language, planned when the `ast-grep` binary and the `lint-config ast-grep-rules` pack are installed, and
  * one `text-check` step (suppress comments and em dashes in any language). With `changedFiles` a step is given
  * that language's changed files outside build, dependency and vendored folders and is skipped when it has none;
  * without them ast-grep walks the project (it honours `.gitignore`) with those folders excluded. Both steps are
@@ -298,7 +320,10 @@ export function plan({
  */
 function languageSteps({ hasFile, languages, changedFiles, isParallel }) {
   const steps = [];
-  const isAstGrepInstalled = hasBinary({ hasFile, file: AST_GREP_BINARY });
+  const isAstGrepInstalled = hasBinary({
+    hasFile,
+    file: AST_GREP_BINARY
+  });
   for (const language of languages) {
     const config = `${AST_GREP_PACK}/${language}/sgconfig.yml`;
     const isPackInstalled = hasFile(config);
@@ -355,7 +380,12 @@ function languageSteps({ hasFile, languages, changedFiles, isParallel }) {
  */
 export function languageNotices({ hasFile, languages }) {
   const notices = [];
-  const isAstGrepMissing = languages.length > 0 && !hasBinary({ hasFile, file: AST_GREP_BINARY });
+  const isAstGrepMissing =
+    languages.length > 0 &&
+    !hasBinary({
+      hasFile,
+      file: AST_GREP_BINARY
+    });
   if (isAstGrepMissing) {
     notices.push(
       "avi12-lint: ast-grep is not installed, so the Rust, C++, C# and Kotlin rules were skipped; add @ast-grep/cli as a devDependency"
@@ -364,9 +394,12 @@ export function languageNotices({ hasFile, languages }) {
 
   for (const language of languages) {
     const isPackMissing =
-      hasBinary({ hasFile, file: AST_GREP_BINARY }) && !hasFile(`${AST_GREP_PACK}/${language}/sgconfig.yml`);
+      hasBinary({
+        hasFile,
+        file: AST_GREP_BINARY
+      }) && !hasFile(`${AST_GREP_PACK}/${language}/sgconfig.yml`);
     if (isPackMissing) {
-      notices.push(`avi12-lint: ast-grep-rules-avi12 is not installed, so the ${language} rules were skipped`);
+      notices.push(`avi12-lint: lint-config ast-grep-rules is not installed, so the ${language} rules were skipped`);
     }
   }
 

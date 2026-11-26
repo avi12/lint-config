@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { clampConcurrency } from "avi12-lint/eslint-flags";
-import { plan } from "avi12-lint/plan";
+import { clampConcurrency } from "lint-config/avi12-lint/eslint-flags";
+import { plan } from "lint-config/avi12-lint/plan";
 
 const ALL_CONFIGS = new Set([".oxlintrc.json", "eslint.config.js", ".oxfmtrc.json", ".stylelintrc.json"]);
 
@@ -245,16 +245,11 @@ test("the oxfmt preset ignores agent folders, locale data, lock files and genera
   }
 });
 
-test("avi12-lint declares no sibling package as a dependency or peer, so a repo without Svelte installs it alone", () => {
-  const manifest = JSON.parse(readFileSync(new URL("../packages/avi12-lint/package.json", import.meta.url), "utf8"));
-  const declared = Object.keys({
-    ...manifest.dependencies,
-    ...manifest.peerDependencies
-  });
-  assert.deepEqual(
-    declared.filter(name => name.endsWith("-avi12")),
-    []
-  );
+test("every peer is optional, so a repo without Svelte installs only the tools it uses", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  for (const name of Object.keys(manifest.peerDependencies)) {
+    assert.equal(manifest.peerDependenciesMeta[name]?.optional, true, name);
+  }
 });
 
 test("fallow runs with a 4 GB Node heap cap", () => {
@@ -315,25 +310,21 @@ test("oxfmt gets only the changed files it can format, with the preset exclusion
   assert.deepEqual(none, []);
 });
 
-test("no package installs a Git hook: no lifecycle scripts and no hook manager as a dependency", () => {
+test("the package installs no Git hook: no lifecycle scripts and no hook manager as a dependency", () => {
   const lifecycle = ["preinstall", "install", "postinstall", "prepare", "prepublish", "prepack"];
-  for (const name of ["avi12-lint", "eslint-config", "oxlint-config", "oxfmt-config", "stylelint-config"]) {
-    const manifest = JSON.parse(readFileSync(new URL(`../packages/${name}/package.json`, import.meta.url), "utf8"));
-    assert.deepEqual(
-      lifecycle.filter(script => script in (manifest.scripts ?? {})),
-      [],
-      name
-    );
-    const declared = Object.keys({
-      ...manifest.dependencies,
-      ...manifest.peerDependencies
-    });
-    assert.deepEqual(
-      declared.filter(dependency => /husky|simple-git-hooks|lefthook/.test(dependency)),
-      [],
-      name
-    );
-  }
+  const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.deepEqual(
+    lifecycle.filter(script => script in manifest.scripts),
+    []
+  );
+  const declared = Object.keys({
+    ...manifest.dependencies,
+    ...manifest.peerDependencies
+  });
+  assert.deepEqual(
+    declared.filter(dependency => /husky|simple-git-hooks|lefthook/.test(dependency)),
+    []
+  );
 });
 
 test("a Bun install on Windows, which has only .exe launchers, still plans the tools and points oxlint at tsrs-lint", () => {

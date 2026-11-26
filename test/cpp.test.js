@@ -15,11 +15,11 @@ import {
   sanitizeEntry,
   splitCommand,
   tidyPoolSize
-} from "avi12-lint/cpp";
-import { planCppConfig, staleCppFiles } from "avi12-lint/cpp-config";
-import { applyReplacements, mergeReplacements, parseFixes } from "avi12-lint/cpp-fixes";
-import { detectLanguages } from "avi12-lint/languages";
-import { plan } from "avi12-lint/plan";
+} from "lint-config/avi12-lint/cpp";
+import { planCppConfig, staleCppFiles } from "lint-config/avi12-lint/cpp-config";
+import { applyReplacements, mergeReplacements, parseFixes } from "lint-config/avi12-lint/cpp-fixes";
+import { detectLanguages } from "lint-config/avi12-lint/languages";
+import { plan } from "lint-config/avi12-lint/plan";
 
 import { argumentBudget, batchCommands } from "../packages/avi12-lint/src/batch.js";
 import { presetJson } from "./support/cpp.js";

@@ -8,12 +8,12 @@ import {
   kotlinSteps,
   MINIMUM_JAVA_VERSION,
   parseJavaMajor
-} from "avi12-lint/kotlin";
-import { formatReport } from "avi12-lint/kotlin-report";
-import { ensureTool, toolPath } from "avi12-lint/kotlin-tools";
-import { plan } from "avi12-lint/plan";
+} from "lint-config/avi12-lint/kotlin";
+import { formatReport } from "lint-config/avi12-lint/kotlin-report";
+import { ensureTool, toolPath } from "lint-config/avi12-lint/kotlin-tools";
+import { plan } from "lint-config/avi12-lint/plan";
 
-const PRESET = "node_modules/kotlin-config-avi12";
+const PRESET = "node_modules/lint-config/packages/kotlin-config";
 const TOOLS = {
   ktlint: "cache/ktlint.jar",
   detekt: "cache/detekt.jar"

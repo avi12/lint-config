@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { csharpNotices, csharpSteps, csharpTargets, isCsharpConfigChanged, parseDotnetMajor } from "avi12-lint/csharp";
-import { planCsharpConfig, staleCsharpFiles } from "avi12-lint/csharp-config";
-import rules from "house-rules-avi12/rules.json" with { type: "json" };
-import { extractIds, readToolIds } from "house-rules-avi12/tool-ids";
+import {
+  csharpNotices,
+  csharpSteps,
+  csharpTargets,
+  isCsharpConfigChanged,
+  parseDotnetMajor
+} from "lint-config/avi12-lint/csharp";
+import { planCsharpConfig, staleCsharpFiles } from "lint-config/avi12-lint/csharp-config";
+import rules from "lint-config/house-rules/rules.json" with { type: "json" };
+import { extractIds, readToolIds } from "lint-config/house-rules/tool-ids";
 
 import { loadPreset } from "./support/csharp.js";
 
@@ -272,7 +278,7 @@ test("without an SDK no step is planned, and the notices say what to install", (
       dotnetMajor: SDK_MAJOR,
       isPresetInstalled: false
     })[0],
-    /csharp-config-avi12 is not installed/
+    /lint-config csharp-config is not installed/
   );
   assert.match(
     csharpNotices({

@@ -12,7 +12,7 @@ function lintWithOptions(options, source = SOURCE) {
   const directory = mkdtempSync(join(tmpdir(), "naming-"));
   try {
     const config = {
-      extends: [join(TS_ONLY, "node_modules", "oxlint-plugin-naming", "preset.json")],
+      extends: [join(TS_ONLY, "..", "..", "..", "packages", "oxlint-plugin-naming", "preset.json")],
       rules: {
         "naming/convention": ["error", options]
       }

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { planRustConfig } from "avi12-lint/rust-config";
+import { planRustConfig } from "lint-config/avi12-lint/rust-config";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const PRESET = join(ROOT, "packages", "rust-config");

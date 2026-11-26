@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
-import { readRules } from "house-rules-avi12/render";
+import { readRules } from "lint-config/house-rules/render";
 
 import { astGrepFindings, PACK } from "./support/ast-grep.js";
 

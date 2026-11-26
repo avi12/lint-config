@@ -12,16 +12,15 @@ test("the fallow preset ignores binaries, minified and vendored code and tool ou
 
 test("the fallow preset ignores every lint package that only a config file references", () => {
   for (const name of [
-    "oxfmt-config-avi12",
-    "oxlint-config-avi12",
-    "oxlint-plugin-naming",
-    "stylelint-config-avi12",
-    "eslint-config-avi12",
-    "fallow-config-avi12",
-    "oxlint",
+    "eslint",
+    "fallow",
+    "globals",
+    "lint-config",
     "oxfmt",
+    "oxlint",
     "stylelint",
-    "eslint"
+    "stylelint-config-ccb",
+    "typescript-eslint"
   ]) {
     assert.ok(preset.ignoreDependencies.includes(name), name);
   }

@@ -5,7 +5,7 @@ import { isIgnoredPath, LANGUAGE_PATTERNS } from "./languages.js";
 export const KOTLIN_JVM_FLAGS = ["-Xmx768m", "-XX:+UseSerialGC"];
 
 /** The preset package a consumer installs; `avi12-lint` reads its `.editorconfig`, `detekt.yml` and `tools.json`. */
-export const KOTLIN_PRESET_DIRECTORY = "node_modules/kotlin-config-avi12";
+export const KOTLIN_PRESET_DIRECTORY = "node_modules/lint-config/packages/kotlin-config";
 
 /** Where the CLI jars are cached, under the repo's own `.verify` folder. */
 export const KOTLIN_CACHE_DIRECTORY = ".verify/kotlin-tools";

@@ -1,25 +1,128 @@
 {
   "name": "lint-config",
+  "version": "0.11.1",
+  "description": "Shared lint configuration for avi12's repositories",
+  "license": "Apache-2.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@11.13.1",
+  "sideEffects": false,
+  "packageManager": "bun@1.4.5",
+  "bin": {
+    "avi12-lint": "./packages/avi12-lint/bin/avi12-lint.js",
+    "avi12-svelte-check": "./packages/avi12-lint/bin/svelte-check.js"
+  },
+  "files": [
+    "packages",
+    "!packages/*/fixtures"
+  ],
+  "imports": {
+    "#src/*": "./packages/avi12-lint/src/*"
+  },
+  "exports": {
+    "./oxlint": "./packages/oxlint-config/oxlint.json",
+    "./oxlint/browser": "./packages/oxlint-config/browser.json",
+    "./oxlint/library": "./packages/oxlint-config/library.json",
+    "./oxlint/webextension": "./packages/oxlint-config/webextension.json",
+    "./oxlint/wxt": "./packages/oxlint-config/wxt.json",
+    "./naming": "./packages/oxlint-plugin-naming/naming.js",
+    "./oxfmt": "./packages/oxfmt-config/oxfmt.json",
+    "./eslint": "./packages/eslint-config/src/index.js",
+    "./eslint/svelte": "./packages/eslint-config/src/svelte.js",
+    "./eslint/vue": "./packages/eslint-config/src/vue.js",
+    "./stylelint": "./packages/stylelint-config/stylelint.mjs",
+    "./fallow": "./packages/fallow-config/fallow.json",
+    "./biome": "./packages/biome-config/biome.json",
+    "./house-rules/rules.json": "./packages/house-rules/rules.json",
+    "./house-rules/*": "./packages/house-rules/src/*.js",
+    "./avi12-lint/*": "./packages/avi12-lint/src/*.js",
+    "./packages/*": "./packages/*",
+    "./package.json": "./package.json"
+  },
   "scripts": {
-    "lint": "pnpm lint:oxlint && pnpm lint:format",
+    "lint": "bun run lint:oxlint && bun run lint:format",
     "lint:oxlint": "oxlint packages test/*.test.js test/support",
     "lint:format": "oxfmt -c packages/oxfmt-config/oxfmt.json --check packages test",
     "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
     "ids:refresh": "node packages/house-rules/src/refresh-ids.js"
   },
+  "dependencies": {
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "eslint-plugin-jsdoc": "^65.4.2",
+    "eslint-plugin-perfectionist": "^5.12.1",
+    "eslint-plugin-unused-imports": "^4.4.1"
+  },
+  "peerDependencies": {
+    "@biomejs/biome": ">=2.0.0",
+    "eslint": "^9.20.0 || ^10.0.0",
+    "eslint-plugin-svelte": "^3.0.0",
+    "eslint-plugin-vue": "^10.0.0",
+    "fallow": ">=2.103.0",
+    "globals": "^17.13.0",
+    "oxfmt": ">=0.78.0",
+    "oxlint": ">=1.90.0",
+    "postcss-html": "^1.8.1",
+    "stylelint": "^17.0.0 || ^18.0.0",
+    "stylelint-config-ccb": "^3.32.0",
+    "svelte-eslint-parser": "^1.0.0",
+    "typescript": ">=5.5",
+    "typescript-eslint": "^8.72.1",
+    "vue-eslint-parser": "^10.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@biomejs/biome": {
+      "optional": true
+    },
+    "eslint": {
+      "optional": true
+    },
+    "eslint-plugin-svelte": {
+      "optional": true
+    },
+    "eslint-plugin-vue": {
+      "optional": true
+    },
+    "fallow": {
+      "optional": true
+    },
+    "globals": {
+      "optional": true
+    },
+    "oxfmt": {
+      "optional": true
+    },
+    "oxlint": {
+      "optional": true
+    },
+    "postcss-html": {
+      "optional": true
+    },
+    "stylelint": {
+      "optional": true
+    },
+    "stylelint-config-ccb": {
+      "optional": true
+    },
+    "svelte-eslint-parser": {
+      "optional": true
+    },
+    "typescript": {
+      "optional": true
+    },
+    "typescript-eslint": {
+      "optional": true
+    },
+    "vue-eslint-parser": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@ast-grep/cli": "0.51.2",
     "@biomejs/biome": "^2.2.0",
-    "avi12-lint": "workspace:*",
     "eslint": "^10.14.0",
-    "eslint-config-avi12": "workspace:*",
     "eslint-plugin-svelte": "^3.24.1",
     "eslint-plugin-vue": "^10.12.1",
     "fallow": "2.103.0",
-    "house-rules-avi12": "workspace:*",
+    "globals": "^17.13.0",
     "oxfmt": "0.78.0",
     "oxlint": "1.90.0",
     "postcss-html": "^1.8.1",
@@ -28,7 +131,11 @@
     "svelte": "^5.56.7",
     "svelte-eslint-parser": "^1.10.0",
     "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.1",
     "vue": "^3.5.45",
     "vue-eslint-parser": "^10.4.2"
-  }
+  },
+  "trustedDependencies": [
+    "@ast-grep/cli"
+  ]
 }

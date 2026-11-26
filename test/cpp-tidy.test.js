@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 
-import { runCppTidy } from "avi12-lint/cpp-tidy";
+import { runCppTidy } from "lint-config/avi12-lint/cpp-tidy";
 
 const CWD = "/r";
 const LIMITS = {

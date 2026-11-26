@@ -149,7 +149,7 @@ export function namingFindings({ options, source, filename = "sample.ts" }) {
   const directory = mkdtempSync(join(tmpdir(), "naming-"));
   try {
     const config = {
-      extends: [join(TS_ONLY, "node_modules", "oxlint-plugin-naming", "preset.json")],
+      extends: [join(TS_ONLY, "..", "..", "..", "packages", "oxlint-plugin-naming", "preset.json")],
       rules: {
         "naming/convention": ["error", options]
       }
@@ -172,7 +172,7 @@ export function namingFindings({ options, source, filename = "sample.ts" }) {
 export function lintSource({ source, filename = "sample.ts", extend = ["oxlint.json"], overrides = [] }) {
   const directory = mkdtempSync(join(tmpdir(), "source-"));
   try {
-    const presets = join(TS_ONLY, "node_modules", "oxlint-config-avi12");
+    const presets = join(TS_ONLY, "..", "..", "..", "packages", "oxlint-config");
     const config = {
       extends: extend.map(preset => join(presets, preset)),
       overrides

@@ -42,18 +42,18 @@ test("arrays are united, objects merged and scalars taken from the local layer",
 test("fallow-config writes .fallowrc.json keeping the preset list and the local entry", () => {
   const root = mkdtempSync(join(tmpdir(), "fallow-config-"));
   try {
-    mkdirSync(join(root, "node_modules", "fallow-config-avi12"), { recursive: true });
+    mkdirSync(join(root, "node_modules", "lint-config"), { recursive: true });
     writeFileSync(join(root, "package.json"), "{}");
     writeFileSync(
-      join(root, "node_modules", "fallow-config-avi12", "package.json"),
+      join(root, "node_modules", "lint-config", "package.json"),
       JSON.stringify({
-        name: "fallow-config-avi12",
+        name: "lint-config",
         exports: {
-          "./fallow.json": "./fallow.json"
+          "./fallow": "./fallow.json"
         }
       })
     );
-    writeFileSync(join(root, "node_modules", "fallow-config-avi12", "fallow.json"), JSON.stringify(preset));
+    writeFileSync(join(root, "node_modules", "lint-config", "fallow.json"), JSON.stringify(preset));
     writeFileSync(join(root, "fallow.local.json"), JSON.stringify({ ignoreDependencies: ["postcss-html"] }));
     const { status } = spawnSync(process.execPath, [BIN, "fallow-config"], { cwd: root });
     assert.equal(status, 0);

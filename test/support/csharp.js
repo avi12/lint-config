@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { csharpSteps, parseDotnetMajor } from "avi12-lint/csharp";
-import { csharpPreset, planCsharpConfig } from "avi12-lint/csharp-config";
+import { csharpSteps, parseDotnetMajor } from "lint-config/avi12-lint/csharp";
+import { csharpPreset, planCsharpConfig } from "lint-config/avi12-lint/csharp-config";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const MAX_BUFFER = 256 * 1024 * 1024;

@@ -364,10 +364,10 @@ export function cppNotices({ tools, isPresetInstalled, staleFiles = [], problems
   const missing = ["format", "tidy"].filter(tool => !tools[tool]).map(tool => missingToolNotice(tool));
   const presetNotice = isPresetInstalled
     ? []
-    : ["avi12-lint: cpp-config-avi12 is not installed, so the C++ lint config was not checked"];
+    : ["avi12-lint: lint-config cpp-config is not installed, so the C++ lint config was not checked"];
   const staleNotice =
     staleFiles.length > 0
-      ? [`avi12-lint: ${staleFiles.join(", ")} differ from cpp-config-avi12; run avi12-lint cpp-config`]
+      ? [`avi12-lint: ${staleFiles.join(", ")} differ from lint-config cpp-config; run avi12-lint cpp-config`]
       : [];
   const databaseNotice = hasDatabaseSource
     ? []

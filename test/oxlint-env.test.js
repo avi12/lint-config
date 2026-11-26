@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { oxlintFindings, TS_ONLY } from "./support/tools.js";
 
 const SOURCE = "export const title = document.title;\nexport const id = chrome.runtime.id;\n";
-const PRESETS = join(TS_ONLY, "node_modules", "oxlint-config-avi12");
+const PRESETS = join(TS_ONLY, "..", "..", "..", "packages", "oxlint-config");
 
 function lintWith(preset) {
   const directory = mkdtempSync(join(tmpdir(), "env-"));

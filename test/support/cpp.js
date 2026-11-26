@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { planCppConfig } from "avi12-lint/cpp-config";
-import { locateLlvmTools } from "avi12-lint/cpp-tools";
+import { planCppConfig } from "lint-config/avi12-lint/cpp-config";
+import { locateLlvmTools } from "lint-config/avi12-lint/cpp-tools";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const PRESET = join(ROOT, "packages", "cpp-config");

@@ -1,3 +1,3 @@
-import { vue } from "eslint-config-avi12/vue";
+import { vue } from "lint-config/eslint/vue";
 
 export default vue();
