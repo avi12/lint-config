@@ -61,7 +61,11 @@ const SUPPRESSIONS = [
   {
     language: "script",
     pattern: /\b(?:eslint|oxlint|stylelint)-disable|@ts-(?:ignore|nocheck)|biome-ignore/
-  }
+  },
+  ...["rust", "cpp", "csharp", "kotlin", "script"].map(language => ({
+    language,
+    pattern: /\bast-grep-ignore\b/
+  }))
 ];
 
 const SUPPRESS_MESSAGE =

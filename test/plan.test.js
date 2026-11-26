@@ -386,3 +386,19 @@ test("a Vue repo plans ESLint, and stylelint and oxlint take the .vue files", ()
   assert.deepEqual(steps[1].command.slice(-2), ["src/App.vue", "src/a.ts"]);
   assert.deepEqual(steps[2].command.slice(-1), ["src/App.vue"]);
 });
+
+test("an exempted C# file runs with only its ast-grep rule off and leaves the main run", () => {
+  const steps = plan({
+    hasFile: () => true,
+    languages: ["csharp"],
+    astGrepExemptions: {
+      off: [],
+      files: { "src/Hotkey.cs": ["house-max-params"] }
+    },
+    changedFiles: ["src/Hotkey.cs", "src/Other.cs"]
+  }).filter(step => step.name.startsWith("ast-grep"));
+  assert.deepEqual(
+    steps.map(step => step.command.slice(4)),
+    [["src/Other.cs"], ["--off=house-max-params", "src/Hotkey.cs"]]
+  );
+});

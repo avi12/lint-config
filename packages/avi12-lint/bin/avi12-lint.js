@@ -17,7 +17,7 @@ import {
   planCsharpConfig,
   staleCsharpFiles
 } from "#src/csharp-config.js";
-import { csharpNotices, csharpTargets, parseDotnetMajor } from "#src/csharp.js";
+import { csharpExemptions, csharpNotices, csharpTargets, parseDotnetMajor } from "#src/csharp.js";
 import { mergeFallowConfig } from "#src/fallow-config.js";
 import {
   guardLimits,
@@ -581,6 +581,7 @@ const steps = plan({
   isNestedConfigAllowed: process.env["AVI12_LINT_NESTED_CONFIG"] === "1" || args.includes("--nested-config"),
   oxfmtIgnores: presetIgnores(),
   languages,
+  astGrepExemptions: languages.includes("csharp") ? csharpExemptions(readCsharpLocal()) : undefined,
   kotlin: kotlinPreparation.kotlin,
   rust: rustPreparation.rust,
   cpp: cppPreparation.cpp,

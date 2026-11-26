@@ -188,6 +188,28 @@ export function csharpSteps({ targets, tools, formatExcludes = [], changedFiles,
   return steps;
 }
 
+const AST_GREP_RULE = /^house-[a-z-]+$/;
+
+function silencedRules(entries) {
+  return Object.entries(entries ?? {})
+    .filter(([id, entry]) => AST_GREP_RULE.test(id) && entry.severity === "none")
+    .map(([id]) => id);
+}
+
+/**
+ * The ast-grep house rules the repo's `avi12-csharp.local.json` switches off: `off` everywhere (`diagnostics`) and
+ * `files` per glob (`files`), each entry carrying its reason like any other C# exemption. Pure.
+ */
+export function csharpExemptions(local) {
+  const files = Object.entries(local?.files ?? {})
+    .map(([glob, entries]) => [glob, silencedRules(entries)])
+    .filter(([, ids]) => ids.length > 0);
+  return {
+    off: silencedRules(local?.diagnostics),
+    files: Object.fromEntries(files)
+  };
+}
+
 /** The major version of the `dotnet --version` text, or undefined. Pure. */
 export function parseDotnetMajor(text) {
   const major = Number(/^(\d+)\./.exec(text.trim())?.[1]);

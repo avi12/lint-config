@@ -1,0 +1,33 @@
+id: house-max-nesting
+language: csharp
+severity: error
+message: "house rule max-nesting: at most 3 nested blocks; return early or extract a method"
+utils:
+  nesting:
+    any:
+      - kind: if_statement
+        not:
+          inside:
+            kind: if_statement
+            field: alternative
+      - kind: for_statement
+      - kind: foreach_statement
+      - kind: while_statement
+      - kind: do_statement
+      - kind: switch_statement
+      - kind: try_statement
+  depth2:
+    matches: nesting
+    inside:
+      stopBy: end
+      matches: nesting
+  depth3:
+    matches: nesting
+    inside:
+      stopBy: end
+      matches: depth2
+rule:
+  matches: nesting
+  inside:
+    stopBy: end
+    matches: depth3

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  csharpExemptions,
   csharpNotices,
   csharpSteps,
   csharpTargets,
@@ -57,9 +58,7 @@ test("every rule id the preset names is a real id of the analyzer packages", () 
   const ids = [
     ...Object.keys(preset.diagnostics).filter(id => !id.startsWith("category-")),
     ...Object.keys(preset.formatExcludes),
-    ...Object.keys(preset.thresholds.codeMetrics),
-    ...Object.keys(preset.thresholds.sonar),
-    ...preset.sonar.keep
+    ...Object.keys(preset.thresholds.codeMetrics)
   ];
   const unknown = ids.filter(id => !roslynIds.has(id));
   assert.deepEqual(unknown, []);
@@ -86,13 +85,30 @@ test("every rule turned off carries a reason", () => {
   );
 });
 
-test("the Sonar list holds every Sonar id of the committed id list and keeps only ids it holds", () => {
-  const committed = [...roslynIds].filter(id => /^S\d{3,4}$/.test(id)).sort();
-  assert.deepEqual([...preset.sonar.ids].sort(), committed);
-  assert.deepEqual(
-    preset.sonar.keep.filter(id => !preset.sonar.ids.includes(id)),
-    []
-  );
+test("a repo's local file names the ast-grep house rules it switches off", () => {
+  const local = {
+    diagnostics: {
+      "house-todo-owner": {
+        severity: "none",
+        reason: "imported code"
+      }
+    },
+    files: {
+      "src/Hotkey.cs": {
+        "house-max-params": {
+          severity: "none",
+          reason: "a Win32 contract"
+        }
+      }
+    }
+  };
+  assert.deepEqual(csharpExemptions(local), {
+    off: ["house-todo-owner"],
+    files: { "src/Hotkey.cs": ["house-max-params"] }
+  });
+  const { files, problems } = plan(local);
+  assert.deepEqual(problems, []);
+  assert.doesNotMatch(files.get(".editorconfig"), /dotnet_diagnostic\.house-/);
 });
 
 test("the generated files are deterministic and a repo with none is stale in all of them", () => {
@@ -316,9 +332,6 @@ test("every exemption in the local file needs a reason, and an unknown key is re
     thresholds: {
       CA1502: {
         value: 30
-      },
-      S107: {
-        reason: "x"
       }
     },
     generatedPaths: {
@@ -355,7 +368,6 @@ test("every exemption in the local file needs a reason, and an unknown key is re
       'properties "NoWarn" needs a reason',
       'options "indent_size" needs a reason',
       'thresholds "CA1502" needs a reason',
-      'thresholds "S107" needs a numeric value',
       'unbanned "M:System.GC.Collect" needs a reason',
       'files "src/A.cs" "S109" needs a reason',
       'directories "tests" diagnostics "CA1707" needs a reason'
@@ -381,10 +393,6 @@ test("a reasoned local file changes a severity, an option, a threshold, a banned
       CA1502: {
         value: 30,
         reason: "a parser"
-      },
-      S107: {
-        value: 6,
-        reason: "a Win32 callback"
       }
     },
     banned: {
@@ -434,10 +442,6 @@ test("a reasoned local file changes a severity, an option, a threshold, a banned
   assert.match(editorconfig, /# written by a generator\n\[\*\*\/Gen\/\*\*\.cs\]\ngenerated_code = true/);
   assert.match(editorconfig, /^end_of_line = crlf$/m);
   assert.match(files.get(".avi12-csharp/CodeMetricsConfig.txt"), /^CA1502: 30$/m);
-  assert.match(
-    files.get(".avi12-csharp/SonarLint.xml"),
-    /<Key>S107<\/Key><Parameters><Parameter><Key>max<\/Key><Value>6<\/Value>/
-  );
   assert.match(files.get(".avi12-csharp/BannedSymbols.txt"), /^M:System\.GC\.Collect;let the runtime decide$/m);
   assert.doesNotMatch(files.get(".avi12-csharp/BannedSymbols.txt"), /Debugger\.Break/);
   assert.match(files.get(".avi12-csharp/analyzers.props"), /<NoWarn>\$\(NoWarn\);NU1701<\/NoWarn>/);
@@ -477,7 +481,6 @@ test("no two rules clash: a rule is never both on and off, and one owner holds e
   assert.equal(new Set(ids).size, ids.length);
   const owners = [
     ["SA1649", "MA0048"],
-    ["S1135", "MA0026"],
     ["CS4014", "MA0134"]
   ];
   for (const [owner, duplicate] of owners) {

@@ -60,7 +60,7 @@
         "clippy cognitive_complexity with cognitive-complexity-threshold (20; it counts branches, not nesting)"
       ],
       "cpp": ["variant", "readability-function-cognitive-complexity"],
-      "csharp": ["map", "Sonar S134 (max 3)"],
+      "csharp": ["gap", "ast-grep house-max-nesting"],
       "kotlin": ["map", "detekt NestedBlockDepth (threshold 4: a depth of 4 is flagged, so at most 3 deep passes)"]
     },
     {
@@ -78,7 +78,7 @@
       "ts": ["house/no-magic-numbers"],
       "rust": ["gap", "ast-grep house-magic-number"],
       "cpp": ["map", "readability-magic-numbers (IgnoredIntegerValues)"],
-      "csharp": ["map", "Sonar S109"],
+      "csharp": ["gap", "ast-grep house-no-magic-number"],
       "kotlin": ["map", "detekt MagicNumber (ignoreNumbers)"]
     },
     {
@@ -114,7 +114,7 @@
         "clippy too_many_arguments with too-many-arguments-threshold (5: from six parameters a struct says what each one is)"
       ],
       "cpp": ["variant", "bugprone-easily-swappable-parameters"],
-      "csharp": ["variant", "named arguments; CA1068 and Sonar S107 past a threshold"],
+      "csharp": ["gap", "ast-grep house-max-params"],
       "kotlin": ["variant", "named arguments; detekt LongParameterList past a threshold"]
     },
     {
@@ -228,7 +228,7 @@
       "ts": ["doc:CLAUDE.md Tidiness"],
       "rust": ["map", "clippy todo, unimplemented"],
       "cpp": ["map", "google-readability-todo"],
-      "csharp": ["map", "Sonar S1135"],
+      "csharp": ["gap", "ast-grep house-todo-owner"],
       "kotlin": ["map", "detekt ForbiddenComment"]
     },
     {

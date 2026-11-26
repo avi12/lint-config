@@ -1,0 +1,7 @@
+id: house-todo-owner
+language: csharp
+severity: error
+message: "house rule todo-needs-owner: no TODO comment; do it now or track it as an issue"
+rule:
+  kind: comment
+  regex: (?i)(^|[^a-z0-9])todo

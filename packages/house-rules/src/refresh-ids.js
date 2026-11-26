@@ -42,11 +42,6 @@ const PACKAGES = [
     name: "Microsoft.CodeAnalysis.BannedApiAnalyzers",
     version: "5.6.0",
     pattern: /\bRS\d{4}\b/g
-  },
-  {
-    name: "SonarAnalyzer.CSharp",
-    version: "10.36.0.15337",
-    pattern: /\bS\d{3,4}\b/g
   }
 ];
 const COMPILER_PROBES = {

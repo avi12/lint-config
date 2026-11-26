@@ -63,7 +63,7 @@ internal sealed class Holder
             {
                 while (i < level)
                 {
-                    if (i == 1) // flag: S134
+                    if (i == 1)
                     {
                         return 1;
                     }
@@ -85,11 +85,10 @@ internal sealed class Holder
 
     private static int Unused(int used, int unusedParameter) => used; // flag: IDE0060
 
-    private static int Many(int one, int two, int three, int four, int five) => one + two + three + four + five; // flag: S107
+    private static int Many(int one, int two, int three, int four, int five) => one + two + three + four + five;
 
     private static int Mixed(string? text)
     {
-        // TODO fix this // flag: S1135
         try
         {
             if (text is null)

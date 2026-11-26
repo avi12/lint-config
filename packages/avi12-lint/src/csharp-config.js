@@ -24,7 +24,6 @@ const LOCAL_KEYS = new Set([
   "thresholds",
   "targets"
 ]);
-const SONAR_RULE = /^S\d{3,4}$/;
 const METRICS_RULE = /^CA\d{4}$/;
 
 function isReasoned(reason) {
@@ -140,7 +139,8 @@ function sectionLines({ glob, options }) {
 }
 
 function diagnosticLines(diagnostics) {
-  return Object.entries(diagnostics).flatMap(([id, { severity, reason }]) => {
+  const analyzerEntries = Object.entries(diagnostics).filter(([id]) => !id.startsWith("house-"));
+  return analyzerEntries.flatMap(([id, { severity, reason }]) => {
     const isCategory = id.startsWith("category-");
     const key = isCategory ? `dotnet_analyzer_diagnostic.${id}.severity` : `dotnet_diagnostic.${id}.severity`;
     return [...(reason ? [`# ${id}: ${reason}`] : []), `${key} = ${severity}`];
@@ -182,16 +182,7 @@ function mergeSections({ preset, local }) {
   return sections;
 }
 
-function sonarLines(sonar) {
-  const kept = new Set(sonar.keep);
-  const off = sonar.ids.filter(id => !kept.has(id));
-  return [
-    `# SonarAnalyzer.CSharp is referenced for ${sonar.keep.join(", ")} only; its other rules overlap the IDE, CA, Roslynator and Meziantou rules, which stay the owner of each rule`,
-    ...off.map(id => `dotnet_diagnostic.${id}.severity = none`)
-  ];
-}
-
-function renderEditorconfig({ style, diagnostics, sonar, local, generatedPaths }) {
+function renderEditorconfig({ style, diagnostics, local, generatedPaths }) {
   const options = { ...style.options };
   for (const [key, entry] of Object.entries(local.options ?? {})) {
     options[key] = entry.value;
@@ -253,7 +244,6 @@ function renderEditorconfig({ style, diagnostics, sonar, local, generatedPaths }
     "",
     ...namingLines(style.naming),
     "",
-    ...sonarLines(sonar),
     ...diagnosticLines(effective),
     ...fileSections,
     ...generatedSections
@@ -290,7 +280,6 @@ function renderProps({ analyzers, properties, local }) {
     ...packageLines,
     '    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />',
     '    <AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" />',
-    '    <AdditionalFiles Include="$(MSBuildThisFileDirectory)SonarLint.xml" Link="SonarLint.xml" />',
     "  </ItemGroup>",
     "</Project>"
   ].join("\n")}\n`;
@@ -338,39 +327,9 @@ function renderMetrics({ thresholds, local }) {
     .join("\n")}\n`;
 }
 
-function renderSonar({ thresholds, local }) {
-  const merged = {
-    ...thresholds.sonar,
-    ...Object.fromEntries(
-      numericThresholds({
-        local,
-        pattern: SONAR_RULE
-      }).map(([id, entry]) => {
-        const [parameter] = Object.keys(thresholds.sonar[id] ?? { max: 0 });
-        return [id, { [parameter]: entry.value }];
-      })
-    )
-  };
-  const rules = Object.entries(merged).map(
-    ([id, parameters]) =>
-      `    <Rule><Key>${id}</Key><Parameters>${Object.entries(parameters)
-        .map(([key, value]) => `<Parameter><Key>${key}</Key><Value>${value}</Value></Parameter>`)
-        .join("")}</Parameters></Rule>`
-  );
-  return `${[
-    '<?xml version="1.0" encoding="utf-8"?>',
-    `<!-- ${GENERATED_BANNER} -->`,
-    "<AnalysisInput>",
-    "  <Rules>",
-    ...rules,
-    "  </Rules>",
-    "</AnalysisInput>"
-  ].join("\n")}\n`;
-}
-
 /**
- * The preset `planCsharpConfig` takes, assembled from the preset package's five JSON files: `readJson(file)` answers
- * the parsed text of `analyzers.json`, `style.json`, `diagnostics.json`, `sonar.json` or `banned.json`. Pure given
+ * The preset `planCsharpConfig` takes, assembled from the preset package's four JSON files: `readJson(file)` answers
+ * the parsed text of `analyzers.json`, `style.json`, `diagnostics.json` or `banned.json`. Pure given
  * `readJson`.
  */
 export function csharpPreset(readJson) {
@@ -383,7 +342,6 @@ export function csharpPreset(readJson) {
     style: readJson("style.json"),
     diagnostics: diagnostics.diagnostics,
     thresholds: diagnostics.thresholds,
-    sonar: readJson("sonar.json"),
     banned: readJson("banned.json")
   };
 }
@@ -391,7 +349,7 @@ export function csharpPreset(readJson) {
 /**
  * Works out the files `avi12-lint csharp-config` writes: `.editorconfig` (style, naming, one severity per rule, and
  * the reason a rule is off), `.avi12-csharp/analyzers.props` (the analyzer package references and project
- * properties), `BannedSymbols.txt`, `CodeMetricsConfig.txt`, `SonarLint.xml`, a `Directory.Build.props` that imports
+ * properties), `BannedSymbols.txt`, `CodeMetricsConfig.txt`, a `Directory.Build.props` that imports
  * the props when the repo has none (`existing` is a Map of current text, a missing file undefined), and a nested
  * `.editorconfig` per `local.directories` entry. `preset` is `{ analyzers, style, diagnostics, banned, thresholds,
  * properties }`, the parsed preset JSON. `local` holds the repo's exemptions, each with a reason. Returns
@@ -405,7 +363,6 @@ export function planCsharpConfig({ preset, local = {}, existing = new Map() }) {
       renderEditorconfig({
         style: preset.style,
         diagnostics: preset.diagnostics,
-        sonar: preset.sonar,
         local,
         generatedPaths: local.generatedPaths
       })
@@ -428,13 +385,6 @@ export function planCsharpConfig({ preset, local = {}, existing = new Map() }) {
     [
       `${CSHARP_SUPPORT_DIRECTORY}/CodeMetricsConfig.txt`,
       renderMetrics({
-        thresholds: preset.thresholds,
-        local
-      })
-    ],
-    [
-      `${CSHARP_SUPPORT_DIRECTORY}/SonarLint.xml`,
-      renderSonar({
         thresholds: preset.thresholds,
         local
       })

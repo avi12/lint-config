@@ -1,0 +1,34 @@
+id: house-max-params
+language: csharp
+severity: error
+message: "house rule parameter-object: at most 4 parameters; pass a record that says what each one is"
+note: An override or an extern method takes the signature another declaration dictates
+rule:
+  any:
+    - kind: parameter_list
+    - kind: bracketed_parameter_list
+  all:
+    - any:
+        - has:
+            kind: parameter
+            nthChild:
+              position: 5
+              ofRule:
+                kind: parameter
+        - all:
+            - has:
+                regex: ^params$
+            - has:
+                kind: parameter
+                nthChild:
+                  position: 4
+                  ofRule:
+                    kind: parameter
+  not:
+    inside:
+      any:
+        - kind: method_declaration
+        - kind: indexer_declaration
+      has:
+        kind: modifier
+        regex: ^(override|extern)$

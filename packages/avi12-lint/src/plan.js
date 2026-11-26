@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import { cppSteps } from "./cpp.js";
 import { csharpSteps } from "./csharp.js";
 import { clampConcurrency, eslintFlags, MIN_CONCURRENCY } from "./eslint-flags.js";
@@ -67,6 +69,7 @@ export function plan({
   isFallowFull = false,
   isNestedConfigAllowed = false,
   languages = [],
+  astGrepExemptions,
   kotlin,
   rust,
   cpp,
@@ -262,7 +265,8 @@ export function plan({
       hasFile,
       languages,
       changedFiles,
-      isParallel
+      isParallel,
+      exemptions: { csharp: astGrepExemptions }
     })
   );
 
@@ -311,6 +315,57 @@ export function plan({
 }
 
 /**
+ * One ast-grep run over a language, plus one per exempted glob: the main run skips the exempted files and each of
+ * theirs switches off only the rules their exemption names.
+ */
+function astGrepSteps({ language, config, files, exemptions, isParallel }) {
+  const off = exemptions?.off ?? [];
+  const scoped = Object.entries(exemptions?.files ?? {});
+  const head = ["ast-grep", "scan", "-c", config];
+  const excludes = ignoredGlobs().map(glob => `"${glob}"`);
+  function isExempt(file) {
+    return scoped.some(([glob]) => path.matchesGlob(file, glob));
+  }
+
+  const runs = [
+    {
+      name: `ast-grep ${language}`,
+      ids: off,
+      files: files?.filter(file => !isExempt(file)),
+      globs: [...excludes, ...scoped.map(([glob]) => `"!${glob}"`)]
+    },
+    ...scoped.map(([glob, ids]) => ({
+      name: `ast-grep ${language} ${glob}`,
+      ids: [...new Set([...off, ...ids])],
+      files: files?.filter(file => path.matchesGlob(file, glob)),
+      globs: [`"${glob}"`]
+    }))
+  ];
+  return runs
+    .filter(run => run.files?.length !== 0)
+    .map(run => {
+      const runHead = [...head, ...run.ids.map(id => `--off=${id}`)];
+      return {
+        name: run.name,
+        command: run.files
+          ? [...runHead, ...run.files]
+          : [...runHead, ...run.globs.flatMap(glob => ["--globs", glob]), "."],
+        split: run.files
+          ? {
+              head: runHead,
+              files: run.files,
+              tail: []
+            }
+          : undefined,
+        env: {},
+        isGuarded: true,
+        isParallel,
+        family: language
+      };
+    });
+}
+
+/**
  * The steps for the repo's non-TypeScript languages (`languages`, from `detectLanguages`): one `ast-grep <language>`
  * step per language, planned when the `ast-grep` binary and the `lint-config ast-grep-rules` pack are installed, and
  * one `text-check` step (suppress comments and em dashes in any language). With `changedFiles` a step is given
@@ -318,7 +373,7 @@ export function plan({
  * without them ast-grep walks the project (it honours `.gitignore`) with those folders excluded. Both steps are
  * guarded by the memory and time watchdog.
  */
-function languageSteps({ hasFile, languages, changedFiles, isParallel }) {
+function languageSteps({ hasFile, languages, changedFiles, isParallel, exemptions }) {
   const steps = [];
   const isAstGrepInstalled = hasBinary({
     hasFile,
@@ -333,23 +388,15 @@ function languageSteps({ hasFile, languages, changedFiles, isParallel }) {
       continue;
     }
 
-    const head = ["ast-grep", "scan", "-c", config];
-    const excludes = ignoredGlobs().map(glob => `"${glob}"`);
-    steps.push({
-      name: `ast-grep ${language}`,
-      command: files ? [...head, ...files] : [...head, ...excludes.flatMap(glob => ["--globs", glob]), "."],
-      split: files
-        ? {
-            head,
-            files,
-            tail: []
-          }
-        : undefined,
-      env: {},
-      isGuarded: true,
-      isParallel,
-      family: language
-    });
+    steps.push(
+      ...astGrepSteps({
+        language,
+        config,
+        files,
+        exemptions: exemptions[language],
+        isParallel
+      })
+    );
   }
 
   const hasLanguage = languages.length > 0;

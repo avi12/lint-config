@@ -1,0 +1,47 @@
+id: house-no-magic-number
+language: csharp
+severity: error
+message: "house rule no-magic-numbers: a number other than -1, 0 and 1 is a named constant"
+utils:
+  declared-value:
+    any:
+      - inside:
+          kind: variable_declarator
+      - inside:
+          kind: property_declaration
+          field: value
+      - inside:
+          kind: parameter
+      - inside:
+          kind: argument
+          has:
+            field: name
+            regex: .
+rule:
+  any:
+    - kind: integer_literal
+    - kind: real_literal
+  not:
+    any:
+      - regex: ^([01](\.0+)?[uUlLfFdDmM]*|0[xXbB][0_]*[01][uUlL]*)$
+      - matches: declared-value
+      - inside:
+          kind: prefix_unary_expression
+          matches: declared-value
+      - inside:
+          stopBy: end
+          any:
+            - kind: enum_member_declaration
+            - kind: attribute
+            - kind: field_declaration
+              has:
+                kind: modifier
+                regex: ^(const|readonly)$
+            - kind: local_declaration_statement
+              has:
+                kind: modifier
+                regex: ^const$
+            - kind: method_declaration
+              has:
+                field: name
+                regex: ^GetHashCode$
