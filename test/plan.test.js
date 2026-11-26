@@ -393,12 +393,14 @@ test("an exempted C# file runs with only its ast-grep rule off and leaves the ma
     languages: ["csharp"],
     astGrepExemptions: {
       off: [],
-      files: { "src/Hotkey.cs": ["house-max-params"] }
+      files: {
+        "src/Hotkey.cs": ["house-max-params"]
+      }
     },
     changedFiles: ["src/Hotkey.cs", "src/Other.cs"]
   }).filter(step => step.name.startsWith("ast-grep"));
   assert.deepEqual(
-    steps.map(step => step.command.slice(4)),
+    steps.map(step => step.command.slice("ast-grep scan -c config".split(" ").length)),
     [["src/Other.cs"], ["--off=house-max-params", "src/Hotkey.cs"]]
   );
 });

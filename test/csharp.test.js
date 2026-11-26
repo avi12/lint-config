@@ -104,7 +104,9 @@ test("a repo's local file names the ast-grep house rules it switches off", () =>
   };
   assert.deepEqual(csharpExemptions(local), {
     off: ["house-todo-owner"],
-    files: { "src/Hotkey.cs": ["house-max-params"] }
+    files: {
+      "src/Hotkey.cs": ["house-max-params"]
+    }
   });
   const { files, problems } = plan(local);
   assert.deepEqual(problems, []);

@@ -267,7 +267,9 @@ export function plan({
       languages,
       changedFiles,
       isParallel,
-      exemptions: { csharp: astGrepExemptions }
+      exemptions: {
+        csharp: astGrepExemptions
+      }
     })
   );
 
