@@ -23,6 +23,7 @@ const FALLOW_NODE_OPTIONS = "--max-old-space-size=4096";
 const FALLOW_BINARY = `${BIN_DIRECTORY}/fallow`;
 const AST_GREP_BINARY = `${BIN_DIRECTORY}/ast-grep`;
 const AST_GREP_PACK = "node_modules/lint-config/packages/ast-grep-rules";
+const TEXT_CHECK_BINARY = `${BIN_DIRECTORY}/avi12-lint`;
 const TEXT_CHECK_COMMAND = ["avi12-lint", "text-check"];
 const WINDOWS_LAUNCHER_EXTENSION = ".CMD";
 const WINDOWS_EXECUTABLE_EXTENSION = ".exe";
@@ -399,9 +400,14 @@ function languageSteps({ hasFile, languages, changedFiles, isParallel, exemption
     );
   }
 
-  const hasLanguage = languages.length > 0;
   const textFiles = changedFiles?.filter(file => isTextCheckedFile(file));
-  if (hasLanguage && textFiles?.length !== 0) {
+  const isWanted =
+    languages.length > 0 ||
+    hasBinary({
+      hasFile,
+      file: TEXT_CHECK_BINARY
+    });
+  if (isWanted && textFiles?.length !== 0) {
     steps.push({
       name: "text-check",
       command: [...TEXT_CHECK_COMMAND, ...(textFiles ?? [])],

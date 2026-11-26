@@ -158,7 +158,7 @@ Where one program or one build must see several packages, keep `@/` for the pack
 
 - oxlint: every native rule, plus open-source ESLint plugins loaded through `jsPlugins` (`eslint-plugin-unused-imports`, `eslint-plugin-perfectionist`, `@stylistic/eslint-plugin`, `eslint-plugin-jsdoc`), plus the `house` plugin of this repository; all of it runs on `.ts` and on the script of `.svelte`
 - oxfmt: formatting and import order for `.ts`, `.js`, `.json` and the rest it supports
-- ESLint: only what needs the Svelte template AST (`svelte/*`, `local/expand-svelte-block`, `local/no-padded-tag`, the ban on a ternary in a template tag), and an em dash check over the whole `.svelte` file, markup included; oxfmt does not format `.svelte`, so `svelte/indent` and the other Svelte layout rules own the markup
+- ESLint: only what needs the Svelte template AST (`svelte/*`, `local/expand-svelte-block`, `local/no-padded-tag`, the ban on a ternary in a template tag); oxfmt does not format `.svelte`, so `svelte/indent` and the other Svelte layout rules own the markup
 - Biome: optional, only `noFloatingPromises`; leave it out unless you need that one rule
 - No tool sees type information except oxlint's type-aware rules; `naming/convention` reads syntax only
 
@@ -166,11 +166,21 @@ Where one program or one build must see several packages, keep `@/` for the pack
 |---|---|
 | `unused-imports/no-unused-imports`, `perfectionist/*`, `@stylistic/*` | the same plugins through oxlint `jsPlugins` |
 | `jsdoc/require-jsdoc`, `require-description`, `no-types` | `eslint-plugin-jsdoc` as `jsdoc-js/*`; oxlint's own `jsdoc` plugin keeps the name `jsdoc`; `check-tag-names` is the native one |
-| `local/expand-nested-object-expression`, `expand-nested-type-literal`, `multiline-arg-paren-newline`, `no-em-dash` | `house/*` in oxlint (the same rule code) |
+| `local/expand-nested-object-expression`, `expand-nested-type-literal`, `multiline-arg-paren-newline` | `house/*` in oxlint (the same rule code) |
 | `no-restricted-syntax` selectors | `house/google-syntax`, `house/house-syntax`, `house/positional-parameters`, `house/tree-shaking`; esquery selectors work in an oxlint JS plugin |
 | `.forEach` and `.reduce` bans | `unicorn/no-array-for-each`, `unicorn/no-array-reduce` |
 | the `Reflect` ban | `no-restricted-globals` |
 | `import-newlines`, the `formatter: "eslint"` layout rules | dropped: oxfmt formats |
+
+### Migrating from 0.12.0
+
+- `SonarAnalyzer.CSharp` is gone: run `avi12-lint csharp-config`, delete `.avi12-csharp/SonarLint.xml`, and rename every `S107`, `S109`, `S134` and `S1135` entry of `avi12-csharp.local.json` to `house-max-params`, `house-no-magic-number`, `house-max-nesting` and `house-todo-owner` (`"severity": "none"` with a reason, under `diagnostics` or `files`); a numeric threshold for them no longer exists
+- `house-no-magic-number` allows only -1, 0 and 1 bare, and `house-max-params` also reads records, primary constructors and indexers
+- `house/no-em-dash` and `local/no-em-dash` are gone; the text check owns the rule, and `avi12-lint` now runs it in a TypeScript-only repository too
+  - a repository that calls oxlint or ESLint itself must add `avi12-lint text-check` to its lint script, or it no longer checks em dashes
+  - remove every `house/no-em-dash` or `local/no-em-dash` entry from the repository's oxlint and ESLint config, and move each exemption to `textCheck.exemptions` in `avi12-lint.config.json`
+  - the text check also reads Markdown, CSS and SCSS, and rejects suppress comments (`ast-grep-ignore` included)
+- `avi12-lint cpp-config` works in a repository with no root `node_modules`
 
 ### Migrating from 0.11.1
 

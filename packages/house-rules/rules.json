@@ -234,7 +234,7 @@
     {
       "id": "no-em-dash",
       "intent": "no em dash in code, comments or docs",
-      "ts": ["house/no-em-dash"],
+      "ts": ["doc:avi12-lint text check no-em-dash"],
       "rust": ["gap", "avi12-lint text check no-em-dash"],
       "cpp": ["gap", "avi12-lint text check no-em-dash"],
       "csharp": ["gap", "avi12-lint text check no-em-dash"],

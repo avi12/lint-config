@@ -35,6 +35,5 @@ export const VUE_RULES = {
   "vue/v-slot-style": ["error", "shorthand"],
   "vue/attributes-order": "error",
   "unused-imports/no-unused-imports": "error",
-  "local/no-em-dash": "error",
   "local/no-padded-tag": "error"
 };

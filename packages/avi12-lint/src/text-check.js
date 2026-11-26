@@ -5,7 +5,31 @@ import { isIgnoredPath } from "./languages.js";
 const MIN_REASON_LENGTH = 10;
 const EM_DASH_CODE_POINT = 8212;
 const EM_DASH = String.fromCodePoint(EM_DASH_CODE_POINT);
-const SCRIPT_EXTENSIONS = ["ts", "tsx", "js", "jsx", "mjs", "cjs", "svelte", "vue", "css", "scss"];
+const SCRIPT_EXTENSIONS = [
+  "ts",
+  "tsx",
+  "mts",
+  "cts",
+  "js",
+  "jsx",
+  "mjs",
+  "cjs",
+  "svelte",
+  "vue",
+  "astro",
+  "css",
+  "scss"
+];
+const SCRIPT_IGNORED_FOLDERS = new Set([
+  ".git",
+  ".svelte-kit",
+  ".verify",
+  ".worktrees",
+  "build",
+  "coverage",
+  "dist",
+  "node_modules"
+]);
 const EXTENSIONS = {
   rust: ["rs"],
   cpp: ["cpp", "cc", "cxx", "hpp", "hh", "hxx", "ipp", "h"],
@@ -83,9 +107,24 @@ function languagesOf(file) {
     .map(([language]) => language);
 }
 
-/** Whether the text check reads this file: a source file of a covered language, or Markdown, outside build folders. */
+function isSkippedScript(file) {
+  return file
+    .split("/")
+    .slice(0, -1)
+    .some(segment => SCRIPT_IGNORED_FOLDERS.has(segment));
+}
+
+/**
+ * Whether the text check reads this file: a source file of a covered language, or Markdown, outside build folders.
+ * A script file is read wherever oxlint would lint it, so a `bin` or `generated` folder does not hide it.
+ */
 export function isTextChecked(file) {
-  const isKnown = languagesOf(file).length > 0 || DOCUMENT_EXTENSIONS.includes(extensionOf(file));
+  const languages = languagesOf(file);
+  if (languages.includes("script")) {
+    return !isSkippedScript(file);
+  }
+
+  const isKnown = languages.length > 0 || DOCUMENT_EXTENSIONS.includes(extensionOf(file));
   return isKnown && !isIgnoredPath(file);
 }
 
