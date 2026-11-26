@@ -28,7 +28,7 @@ It is consumed straight from GitHub and never published to npm
 One package, installed from a tag of this repository
 
 ```sh
-bun add -d github:avi12/lint-config#v0.12.0
+bun add -d github:avi12/lint-config#v0.13.0
 ```
 
 It carries the oxlint JS plugins; every tool and framework plugin is an optional
