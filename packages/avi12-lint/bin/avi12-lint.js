@@ -3,6 +3,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { argumentBudget, batchCommands, runSequentially } from "#src/batch.js";
 import { changedFiles, mergeBase, stagedFiles } from "#src/changed-files.js";
@@ -210,8 +211,12 @@ function readCppText(file) {
   return readFileSync(file, "utf8").replaceAll("\r\n", "\n");
 }
 
+/** A repo with no root package.json has no root node_modules, so the preset comes from the running package. */
+const RUNNING_CPP_PRESET = fileURLToPath(new URL("../../cpp-config", import.meta.url));
+
 function cppPresetFile(file) {
-  const directory = process.env["AVI12_LINT_CPP_PRESET"] ?? path.join(process.cwd(), CPP_PRESET_DIRECTORY);
+  const installed = path.join(process.cwd(), CPP_PRESET_DIRECTORY);
+  const directory = process.env["AVI12_LINT_CPP_PRESET"] ?? (existsSync(installed) ? installed : RUNNING_CPP_PRESET);
   return path.join(directory, file);
 }
 
