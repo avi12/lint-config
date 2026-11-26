@@ -28,7 +28,7 @@ It is consumed straight from GitHub and never published to npm
 One package, installed from a tag of this repository
 
 ```sh
-bun add -d github:avi12/lint-config#v0.13.1
+bun add -d github:avi12/lint-config#v0.13.2
 ```
 
 It carries the oxlint JS plugins; every tool and framework plugin is an optional
@@ -171,6 +171,10 @@ Where one program or one build must see several packages, keep `@/` for the pack
 | `.forEach` and `.reduce` bans | `unicorn/no-array-for-each`, `unicorn/no-array-reduce` |
 | the `Reflect` ban | `no-restricted-globals` |
 | `import-newlines`, the `formatter: "eslint"` layout rules | dropped: oxfmt formats |
+
+### Migrating from 0.13.1
+
+- The Rust `house-no-super-path` rule accepts `use super::*;` in a test module: an inline `#[cfg(test)] mod`, or a file with a top-level `#[test]` function or `#![cfg(test)]`; `use super::item` and `super::super::` paths stay flagged
 
 ### Migrating from 0.13.0
 
