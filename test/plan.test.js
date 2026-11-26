@@ -297,7 +297,16 @@ test("oxfmt gets only the changed files it can format, with the preset exclusion
       steps,
       name: "oxfmt"
     }).command,
-    ["oxfmt", "--check", "--no-error-on-unmatched-pattern", "--ignore-path", ".gitignore", "a.ts", "b.json", '"!**/_locales/**"']
+    [
+      "oxfmt",
+      "--check",
+      "--no-error-on-unmatched-pattern",
+      "--ignore-path",
+      ".gitignore",
+      "a.ts",
+      "b.json",
+      '"!**/_locales/**"'
+    ]
   );
   const none = plan({
     hasFile: file => file === ".oxfmtrc.json",
@@ -325,6 +334,19 @@ test("no package installs a Git hook: no lifecycle scripts and no hook manager a
       name
     );
   }
+});
+
+test("a Bun install on Windows, which has only .exe launchers, still plans the tools and points oxlint at tsrs-lint", () => {
+  const present = new Set([".oxlintrc.json", "node_modules/.bin/tsrs.exe", "node_modules/.bin/tsrs-lint.exe"]);
+  const steps = plan({
+    hasFile: file => present.has(file),
+    platform: "win32"
+  });
+  assert.deepEqual(
+    steps.map(({ name }) => name),
+    ["oxlint", "tsrs"]
+  );
+  assert.equal(steps[0].env.OXLINT_TSGOLINT_PATH, "node_modules/.bin/tsrs-lint.exe");
 });
 
 test("oxlint ignores nested configs unless the consumer opts in", () => {

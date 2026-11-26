@@ -38,6 +38,7 @@ import {
   parseJavaMajor
 } from "#src/kotlin.js";
 import { detectLanguages, isIgnoredPath } from "#src/languages.js";
+import { hasBinary, pathWithLocalBins } from "#src/local-bins.js";
 import { languageNotices, plan } from "#src/plan.js";
 import {
   cargoRoots,
@@ -603,7 +604,12 @@ for (const notice of [
   console.log(notice);
 }
 
-const isFallowSkipped = isStaged && existsSync("node_modules/.bin/fallow");
+const isFallowSkipped =
+  isStaged &&
+  hasBinary({
+    hasFile: existsSync,
+    file: "node_modules/.bin/fallow"
+  });
 if (isFallowSkipped) {
   console.log(
     "avi12-lint: fallow skipped with --staged (it audits commits against a base, not the index); use --changed or pnpm lint"
@@ -651,11 +657,15 @@ function terminate({ pid, usage }) {
 
 function run({ name, command, env, rawEnv, limits, isFirst, isGuarded, isDirect, reporter }) {
   return new Promise(resolve => {
-    const [program, ...programArguments] = isDirect ? command : ["pnpm", "exec", ...command];
+    const [program, ...programArguments] = command;
     const child = spawn(program, programArguments, {
       shell: !isDirect,
       env: {
         ...process.env,
+        ...pathWithLocalBins({
+          cwd: process.cwd(),
+          env: process.env
+        }),
         ...Object.fromEntries(
           Object.entries(env).map(([key, value]) => [
             key,
