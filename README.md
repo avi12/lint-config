@@ -1,12 +1,12 @@
 # lint-config
 
-Shared lint configuration for avi12's repositories, as plain JS, JSON and CSS
-packages with no build step
-They are consumed straight from GitHub and never published to npm
+Shared lint configuration for avi12's repositories, as one package named
+`lint-config` of plain JS, JSON and CSS with no build step
+It is consumed straight from GitHub and never published to npm
 
-## Packages
+## Parts
 
-| Package | What it is |
+| Folder | What it is |
 |---|---|
 | `packages/oxlint-config` | oxlint preset: correctness, Google style rules, `@/` imports with `../` banned, any lint-disable text is an error, and the former ESLint rules as JS plugins (unused imports, sorting, stylistic layout, the house rules); `library.json` adds the JSDoc and tree-shaking rules for `src/`; `wxt.json` for WXT extensions |
 | `packages/oxlint-plugin-naming` | `naming/convention` for oxlint's JS plugin API, with `allowedNames` and `fileOverrides` that each carry a reason |
@@ -25,24 +25,29 @@ They are consumed straight from GitHub and never published to npm
 
 ## Install
 
-Every package installs from a tag of this repository
+One package, installed from a tag of this repository
 
 ```sh
-pnpm add -D "oxlint-config-avi12@github:avi12/lint-config#v0.4.13&path:/packages/oxlint-config"
-pnpm add -D "oxlint-plugin-naming@github:avi12/lint-config#v0.4.13&path:/packages/oxlint-plugin-naming"
-pnpm add -D "oxfmt-config-avi12@github:avi12/lint-config#v0.4.13&path:/packages/oxfmt-config"
-pnpm add -D "eslint-config-avi12@github:avi12/lint-config#v0.4.13&path:/packages/eslint-config"
-pnpm add -D "stylelint-config-avi12@github:avi12/lint-config#v0.4.13&path:/packages/stylelint-config"
-pnpm add -D "fallow-config-avi12@github:avi12/lint-config#v0.4.13&path:/packages/fallow-config"
-pnpm add -D "avi12-lint@github:avi12/lint-config#v0.4.13&path:/packages/avi12-lint"
-pnpm add -D "rust-config-avi12@github:avi12/lint-config#v0.8.0&path:/packages/rust-config"
-pnpm add -D "cpp-config-avi12@github:avi12/lint-config#v0.9.0&path:/packages/cpp-config"
-pnpm add -D "csharp-config-avi12@github:avi12/lint-config#v0.10.0&path:/packages/csharp-config"
+bun add -d github:avi12/lint-config#v0.12.0
 ```
 
-Add only the ones you use; `avi12-lint` runs whichever tools have a config file
-Install `oxlint`, `oxfmt`, `eslint` and `stylelint` yourself; they are peers
+It carries the oxlint JS plugins; every tool and framework plugin is an optional
+peer, so install the ones the repo uses
 
+| Repo has | Also install |
+|---|---|
+| any TypeScript or JavaScript | `oxlint`, `oxfmt` |
+| styles | `stylelint`, `stylelint-config-ccb`, `postcss-html` |
+| a dead-code audit | `fallow` |
+| `.svelte` files | `eslint`, `eslint-plugin-svelte`, `svelte-eslint-parser`, `typescript`, `typescript-eslint`, `globals` |
+| `.vue` files | `eslint`, `eslint-plugin-vue`, `vue-eslint-parser`, `typescript`, `typescript-eslint`, `globals` |
+| Rust, C++, C# or Kotlin | `@ast-grep/cli` |
+
+Bun runs install scripts only for packages it trusts; list the ones that need it
+in the consumer's `package.json`, for example
+`"trustedDependencies": ["@ast-grep/cli"]`
+`trustedDependencies` replaces Bun's default list, so name every package of the
+repo that needs its script (`esbuild`, a Git hook manager and so on)
 
 ## Use
 
@@ -51,8 +56,8 @@ oxlint, including the naming rule
 ```json
 {
   "extends": [
-    "./node_modules/oxlint-config-avi12/oxlint.json",
-    "./node_modules/oxlint-plugin-naming/preset.json"
+    "./node_modules/lint-config/packages/oxlint-config/oxlint.json",
+    "./node_modules/lint-config/packages/oxlint-plugin-naming/preset.json"
   ],
   "rules": {
     "naming/convention": ["error", {
@@ -69,9 +74,9 @@ oxlint, including the naming rule
 - Enum-like objects follow the project pattern: in `export const X = { A: "a" } as const` where every value is a string literal, every member must be `UPPER_CASE`; an object of only numbers counts too when it is exported and the file has `type X = typeof X[keyof typeof X]`; the keys of any other object (a numeric config such as `{ min: 0, max: 10 } as const`, a PascalCase lookup) may be camelCase, `UPPER_CASE` or PascalCase
 - `allowedPatterns` is the same with your own regex: `[{ "pattern": "^x_", "reason": "vendor keys" }]`
 
-Presets for oxlint: `oxlint-config-avi12/browser.json` adds the browser globals, `oxlint-config-avi12/webextension.json` adds the extension globals (`chrome`, `browser`) on top of it, `oxlint-config-avi12/wxt.json` adds WXT's default exports in `entrypoints/` and in `*.d.ts` on top of that (`wxt.config.ts` is already exempt)
+Presets for oxlint: `node_modules/lint-config/packages/oxlint-config/browser.json` adds the browser globals, `node_modules/lint-config/packages/oxlint-config/webextension.json` adds the extension globals (`chrome`, `browser`) on top of it, `node_modules/lint-config/packages/oxlint-config/wxt.json` adds WXT's default exports in `entrypoints/` and in `*.d.ts` on top of that (`wxt.config.ts` is already exempt)
 
-oxlint for a library: extend `oxlint-config-avi12/library.json` instead, which adds JSDoc on the public API and the tree-shaking rules for `src/**/*.ts` and leaves tests out
+oxlint for a library: extend `node_modules/lint-config/packages/oxlint-config/library.json` instead, which adds JSDoc on the public API and the tree-shaking rules for `src/**/*.ts` and leaves tests out
 
 - `house/positional-parameters` is the "2+ parameters take one destructured object" rule alone, so one override turns it off for code that mirrors a third-party signature:
   `"overrides": [{ "files": ["vendor/**"], "rules": { "house/positional-parameters": "off" } }]`
@@ -79,7 +84,7 @@ oxlint for a library: extend `oxlint-config-avi12/library.json` instead, which a
 ESLint, only when the repo has `.svelte` files
 
 ```js
-import { svelte } from "eslint-config-avi12/svelte";
+import { svelte } from "lint-config/eslint/svelte";
 
 export default svelte();
 ```
@@ -90,7 +95,7 @@ export default svelte();
 ESLint, only when the repo has `.vue` files
 
 ```js
-import { vue } from "eslint-config-avi12/vue";
+import { vue } from "lint-config/eslint/vue";
 
 export default vue();
 ```
@@ -103,8 +108,14 @@ export default vue();
 - No `nuxt` naming preset: Nuxt's mandated names (`defineProps`, `definePageMeta`, `pages/[id].vue`) are functions and file names the naming rule does not judge; a Nuxt repo that meets a mandated key adds an `allowedNames` entry with its reason
 - stylelint reads the `<style>` of a `.vue` file through `postcss-html`, as for Svelte
 
-Other presets: `extends` the JSON of `stylelint-config-avi12` and
-`fallow-config-avi12`, and pass `oxfmt-config-avi12/oxfmt.json` to `oxfmt -c`
+Other presets
+
+| Tool | Config |
+|---|---|
+| stylelint | `.stylelintrc.json`: `{ "extends": ["lint-config/stylelint"] }` |
+| fallow | `.fallowrc.json`: `{ "extends": ["./node_modules/lint-config/packages/fallow-config/fallow.json"] }` |
+| oxfmt | `oxfmt -c node_modules/lint-config/packages/oxfmt-config/oxfmt.json` |
+| Biome | `biome.json`: `{ "extends": ["lint-config/biome"] }` |
 
 ### Rules every consumer meets
 
@@ -161,6 +172,32 @@ Where one program or one build must see several packages, keep `@/` for the pack
 | the `Reflect` ban | `no-restricted-globals` |
 | `import-newlines`, the `formatter: "eslint"` layout rules | dropped: oxfmt formats |
 
+### Migrating from 0.11.1
+
+The separate packages are now the one package `lint-config`; remove every old
+devDependency, add `github:avi12/lint-config#v0.12.0` and the peers the repo
+uses (see Install), and rename the paths
+
+| Old | New |
+|---|---|
+| `oxlint-config-avi12/<name>.json` | `node_modules/lint-config/packages/oxlint-config/<name>.json` |
+| `oxlint-plugin-naming/preset.json` | `node_modules/lint-config/packages/oxlint-plugin-naming/preset.json` |
+| `oxfmt-config-avi12/oxfmt.json` | `node_modules/lint-config/packages/oxfmt-config/oxfmt.json` |
+| `eslint-config-avi12/svelte, /vue` | `lint-config/eslint/svelte, lint-config/eslint/vue` |
+| `stylelint-config-avi12` | `lint-config/stylelint` |
+| `fallow-config-avi12/fallow.json` | `node_modules/lint-config/packages/fallow-config/fallow.json` |
+| `biome-config-avi12` | `lint-config/biome` |
+| `avi12-lint/<name>` | `lint-config/avi12-lint/<name>`, the `avi12-lint` and `avi12-svelte-check` commands keep their names |
+| `house-rules-avi12/<name>` | `lint-config/house-rules/<name>` |
+| `ast-grep-rules-avi12` | `node_modules/lint-config/packages/ast-grep-rules` |
+| `rust-config-avi12, cpp-config-avi12, csharp-config-avi12, kotlin-config-avi12` | `node_modules/lint-config/packages/<language>-config` |
+
+- An `ignoreDependencies` entry for an old name can go; keep `.fallowrc.json` fresh with `avi12-lint fallow-config`
+- The language presets and ast-grep packs now always come installed, so a repo with Rust, C++, C# or Kotlin is checked against them: run `avi12-lint rust-config`, `cpp-config` or `csharp-config` and commit the result, even if the repo never added that preset
+- Generated language configs name the new package in their headers, so run the generator again
+- `avi12-lint` no longer calls `pnpm exec`; it puts every `node_modules/.bin` on the PATH, so it runs under Bun or pnpm
+- The Migrating notes below name the packages as they were then
+
 ### Migrating from 0.10.0
 
 - `avi12-lint` ships a second command, `avi12-svelte-check`, for a repo with `svelte-check` and `tsrs` installed
@@ -205,7 +242,7 @@ Where one program or one build must see several packages, keep `@/` for the pack
   - clippy builds into `.verify/rust-target` (so it never waits for the lock of a dev build; add `.verify/` to `.gitignore`); `AVI12_LINT_RUST_TARGET=shared` uses Cargo's own target directory, and a `CARGO_TARGET_DIR` in the environment is respected; `CARGO_BUILD_JOBS` is 4
   - `--fix` runs `cargo fmt` and `cargo clippy --fix --allow-dirty --allow-staged`; machete and deny never fix; `--changed` and `--staged` keep only the crates that own a changed `.rs` file (a changed manifest, lock file or lint config means the whole root, and `cargo deny` runs only then); `--only=rust` runs these steps alone
   - a missing `cargo`, clippy, rustfmt, machete or deny is a one-line notice with the install command and the step is skipped (`AVI12_LINT_REQUIRE_RUST=1` turns a notice into a failure); `AVI12_LINT_RUST_DENY_FETCH=0` runs `cargo deny` offline
-  - `AVI12_LINT_RUST_PRESET` points the generator at a preset folder other than `node_modules/rust-config-avi12`
+  - `AVI12_LINT_RUST_PRESET` points the generator at a preset folder other than the installed one
 - `--only=kotlin` now works through a `family` on each step, so `--only=rust` and `--only=kotlin` share one filter
 - The matrix text for the Rust rows says what the config does (thresholds, the short names that pass)
 
@@ -403,7 +440,7 @@ It was tested and rejected
 
 ## Tests
 
-`pnpm test` lints small fixtures at concurrency 1; the runner tests only build plans and run nothing
+`bun run test` lints small fixtures at concurrency 1; the runner tests only build plans and run nothing
 - parity: ESLint reports nothing on a `.ts` file, oxlint reports the same with and without Svelte files, and oxlint bans `any` in the script of a `.svelte` file
 - clash: no rule is enforced by both ESLint and oxlint, no opposing pair is on,
   one layout rule owns each aspect of a Svelte file, and oxlint, oxfmt and ESLint fixing settles
