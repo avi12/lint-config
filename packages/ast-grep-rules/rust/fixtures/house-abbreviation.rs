@@ -12,3 +12,34 @@ fn load(msg: &str, message: &str) -> usize { // flag
     }
     message.len() + msg.len()
 }
+
+impl Display for Point {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        Ok(())
+    }
+}
+
+impl std::fmt::Debug for Point {
+    fn fmt(&self, formatter: &mut Formatter<'_>) -> Result {
+        Ok(())
+    }
+}
+
+impl Renderer for Point {
+    fn fmt(&self) {} // flag
+}
+
+impl Point {
+    fn fmt(&self) {} // flag
+}
+
+fn fmt() {} // flag
+
+impl Point {
+    fn as_str(&self) {}
+    fn as_mut_str(&mut self) {}
+    fn into_boxed_str(self) {}
+}
+
+fn name_str() {} // flag
+fn as_str_cnt() {} // flag

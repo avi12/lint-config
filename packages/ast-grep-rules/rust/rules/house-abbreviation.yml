@@ -17,6 +17,23 @@ rule:
         field: name
         stopBy: neighbor
         kind: function_item
+      not:
+        any:
+          - regex: "^(as|to|into)(_mut|_boxed)?_str$"
+          - regex: "^fmt$"
+            inside:
+              field: name
+              stopBy: neighbor
+              kind: function_item
+              inside:
+                stopBy: neighbor
+                kind: declaration_list
+                inside:
+                  stopBy: neighbor
+                  kind: impl_item
+                  has:
+                    field: trait
+                    regex: "^((::)?(std::|core::)?fmt::)?(Display|Debug|Binary|Octal|LowerHex|UpperHex|LowerExp|UpperExp|Pointer)$"
     - kind: field_identifier
       inside:
         field: name
