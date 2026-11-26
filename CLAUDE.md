@@ -19,8 +19,9 @@ Goal: the fastest lint with the smallest memory; every choice below was measured
 - `@/` imports, never `../`; Google style; named exports; no comments by default; no em dashes; no full stops in Markdown prose
 
 # Workflow
-- `pnpm lint` and `pnpm test` green before each commit; one heavy job at a time
+- `bun run lint` and `bun run test` green before each commit; one heavy job at a time
 - Digestible commits ending `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`
-- Consumer-visible change: set package versions, tag `vX.Y.Z` on `main`, update the README "Migrating from" notes; the tag is the release
+- One installable package (`lint-config`, the root `package.json`), since Bun cannot install a git subfolder
+- Consumer-visible change: set the version, tag `vX.Y.Z` on `main`, update the README "Migrating from" notes; the tag is the release
 - Never force-push or move a tag; no npm publish
 - A defect found by a consumer migration is fixed here with a test

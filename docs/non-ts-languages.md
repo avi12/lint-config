@@ -111,7 +111,7 @@ Cell legend: a plain cell is an existing rule to configure, `~` an idiomatic var
 <!-- matrix:end -->
 
 Every tool rule id in the matrix is verified against `packages/house-rules/tool-ids/*.txt`,
-written by `pnpm ids:refresh` from the tools themselves (clippy and rustc `-W help`, `clang-tidy --list-checks`,
+written by `bun run ids:refresh` from the tools themselves (clippy and rustc `-W help`, `clang-tidy --list-checks`,
 the Roslyn analyzer packages, `detekt --generate-config`, the ktlint standard rule set), and a test fails on an id no list has
 Config keys (clippy.toml thresholds, clang-tidy options, detekt properties) are not rule ids and are not checked
 
