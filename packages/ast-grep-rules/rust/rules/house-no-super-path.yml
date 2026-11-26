@@ -4,3 +4,7 @@ severity: error
 message: "house rule no-parent-imports: import from the crate root (crate::...), never a super:: climb"
 rule:
   kind: super
+  not:
+    inside:
+      stopBy: neighbor
+      kind: visibility_modifier

@@ -7,3 +7,9 @@ mod inner {
         crate::top();
     }
 }
+
+pub(super) struct Shared;
+
+pub(super) fn visible_to_parent() {}
+
+pub(in super::shared) fn climbing_visibility() {} // flag
