@@ -28,7 +28,7 @@ It is consumed straight from GitHub and never published to npm
 One package, installed from a tag of this repository
 
 ```sh
-bun add -d github:avi12/lint-config#v0.13.0
+bun add -d github:avi12/lint-config#v0.13.1
 ```
 
 It carries the oxlint JS plugins; every tool and framework plugin is an optional
@@ -171,6 +171,12 @@ Where one program or one build must see several packages, keep `@/` for the pack
 | `.forEach` and `.reduce` bans | `unicorn/no-array-for-each`, `unicorn/no-array-reduce` |
 | the `Reflect` ban | `no-restricted-globals` |
 | `import-newlines`, the `formatter: "eslint"` layout rules | dropped: oxfmt formats |
+
+### Migrating from 0.13.0
+
+- The Rust `house-abbreviation` rule accepts `fn fmt` in an implementation of a formatting trait such as `Display` or `Debug`
+- The Rust `house-no-super-path` rule accepts `pub(super)` visibility
+- The Rust `house-abbreviation` rule accepts the conversion names of the Rust API Guidelines (C-CONV) that end in `str`, such as `as_str` and `into_boxed_str`
 
 ### Migrating from 0.12.0
 
