@@ -5,6 +5,36 @@ message: "house rule no-parent-imports: import from the crate root (crate::...),
 rule:
   kind: super
   not:
-    inside:
-      stopBy: neighbor
-      kind: visibility_modifier
+    any:
+      - inside:
+          stopBy: neighbor
+          kind: visibility_modifier
+      # `use super::*;` of a test module: an inline `#[cfg(test)] mod`, or a file holding `#[test]` functions
+      - inside:
+          stopBy: neighbor
+          kind: use_wildcard
+          inside:
+            stopBy: neighbor
+            kind: use_declaration
+            any:
+              - inside:
+                  stopBy: end
+                  kind: mod_item
+                  follows:
+                    kind: attribute_item
+                    regex: '^#\[cfg\((test|all\(test\b.*\))\)\]$'
+                    stopBy:
+                      not:
+                        any:
+                          - kind: attribute_item
+                          - kind: line_comment
+                          - kind: block_comment
+              - inside:
+                  stopBy: neighbor
+                  kind: source_file
+                  has:
+                    any:
+                      - kind: attribute_item
+                        regex: '^#\[(\w+::)*test(\(.*\))?\]$'
+                      - kind: inner_attribute_item
+                        regex: '^#!\[cfg\(test\)\]$'

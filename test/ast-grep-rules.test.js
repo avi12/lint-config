@@ -14,7 +14,7 @@ function fixtures(language) {
   const directory = path.join(PACK, language, "fixtures");
   return readdirSync(directory).map(name => ({
     name,
-    rule: name.slice(0, name.lastIndexOf(".")),
+    rule: name.slice(0, name.indexOf(".")),
     file: `fixtures/${name}`,
     lines: readFileSync(path.join(directory, name), "utf8").split("\n")
   }));
