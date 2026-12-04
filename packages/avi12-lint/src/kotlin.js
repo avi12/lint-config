@@ -1,4 +1,3 @@
-import { argumentBudget, batchCommands } from "./batch.js";
 import { isIgnoredPath, LANGUAGE_PATTERNS } from "./languages.js";
 
 /** The JVM flags both tools run with: a modest heap and the serial collector, the cheapest for a short run. */
@@ -13,8 +12,8 @@ export const KOTLIN_CACHE_DIRECTORY = ".verify/kotlin-tools";
 /** Kotlin scripts (`build.gradle.kts`): detekt's type resolution crashes on them, so only ktlint reads them. */
 const SCRIPT_PATTERN = /\.kts$/;
 
-/** The characters a Windows process command line may hold (32767), less the fixed arguments; no shell is involved. */
-const WINDOWS_PROCESS_BUDGET = 28000;
+/** Where detekt's input list is written: one argument per line, read through the `@file` syntax. */
+export const DETEKT_ARGUMENT_FILE = `${KOTLIN_CACHE_DIRECTORY}/detekt-input.args`;
 
 /** The Java release ktlint 1.8 needs. */
 export const MINIMUM_JAVA_VERSION = 17;
@@ -50,10 +49,11 @@ function javaArguments({ jar, tail }) {
  * `consumerDetekt` the repo's own `detekt.yml` (layered over the preset, so it wins). ktlint checks, or formats with
  * `isFix`, and reads the preset's `.editorconfig` as its default; detekt never autocorrects and is given the
  * detekt jar as its classpath (unless `isTypeResolved` is false, which is faster), so the rules that need type
- * resolution run on the Kotlin standard library. Both are
- * serial, so one JVM runs at a time. Both are given the Kotlin files in batches that fit the command line: the
- * `changedFiles` or else every `projectFiles` (the repo's own files, so ignored trees are never walked), minus
- * build, dependency, generated and vendored folders; with none the steps are skipped. Pure.
+ * resolution run on the Kotlin standard library. Both are serial, so one JVM runs at a time. ktlint is given the files
+ * in batches that fit the command line; detekt runs once, with its list in `argumentFile` (`{ path, text }`, which the
+ * runner writes first), because type resolution only sees the files of its own run. Both read the `changedFiles` or
+ * else every `projectFiles` (the repo's own files, so ignored trees are never walked), minus build, dependency,
+ * generated and vendored folders; with none the steps are skipped. Pure.
  */
 export function kotlinSteps({
   java,
@@ -63,9 +63,7 @@ export function kotlinSteps({
   projectFiles,
   changedFiles,
   isFix,
-  isTypeResolved = true,
-  platform,
-  env = {}
+  isTypeResolved = true
 }) {
   const files = (changedFiles ?? projectFiles).filter(
     file => LANGUAGE_PATTERNS.kotlin.test(file) && !isIgnoredPath(file)
@@ -75,13 +73,6 @@ export function kotlinSteps({
     return [];
   }
 
-  const budget = Math.min(
-    argumentBudget({
-      platform: "linux",
-      env
-    }),
-    platform === "win32" ? WINDOWS_PROCESS_BUDGET : Infinity
-  );
   const ktlintHead = [
     java,
     ...javaArguments({
@@ -100,16 +91,11 @@ export function kotlinSteps({
         "--config",
         detektConfig,
         ...(isTypeResolved ? ["--classpath", tools.detekt] : []),
-        "--input"
+        `@${DETEKT_ARGUMENT_FILE}`
       ]
     })
   ];
-  const detektCommands = batchCommands({
-    head: [],
-    files: files.filter(file => !SCRIPT_PATTERN.test(file)),
-    tail: [],
-    budget
-  }).map(batch => [...detektHead, batch.join(",")]);
+  const detektFiles = files.filter(file => !SCRIPT_PATTERN.test(file));
   return [
     {
       name: "ktlint",
@@ -128,8 +114,11 @@ export function kotlinSteps({
     },
     {
       name: "detekt",
-      command: detektCommands[0],
-      commands: detektCommands,
+      command: detektHead,
+      argumentFile: {
+        path: DETEKT_ARGUMENT_FILE,
+        text: `--input\n${detektFiles.join(",")}\n`
+      },
       env: {},
       isDirect: true,
       reporter: "detekt",

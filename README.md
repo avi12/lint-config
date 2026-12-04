@@ -422,7 +422,7 @@ Output is printed per tool when it finishes, so lines never interleave
   tsrs checks the whole project, as a type error can sit in an untouched file
 - A tool with no matching changed file is skipped
 - Rust, C++, C# and Kotlin: a language is detected by its marker file; each gets its own `ast-grep` step over its changed files outside `target`, `build`, `bin`, `obj`, `vendor` and other build or dependency folders (the whole project with those folders excluded otherwise), plus one `text-check` step; both are guarded like fallow (`AVI12_LINT_FALLOW_MEMORY_MB`, `AVI12_LINT_FALLOW_TIME_LIMIT_MS`)
-- Kotlin: `ktlint` and `detekt` run from cached CLI jars over the repo's Kotlin files (changed ones with `--changed`), batched to fit a Windows command line, in the same watchdog; the report is one line per finding, `file:line:column  tool/rule  message`, then a count; Java 17 or newer is required
+- Kotlin: `ktlint` and `detekt` run from cached CLI jars over the repo's Kotlin files (changed ones with `--changed`), in the same watchdog; ktlint is batched to fit a Windows command line and detekt runs once with its list in an argument file; the report is one line per finding, `file:line:column  tool/rule  message`, then a count; Java 17 or newer is required
 - Rust: per Cargo root, `cargo fmt --check`, `cargo clippy`, `cargo machete` and `cargo deny check` as serial guarded steps, with the report as the tool prints it; a stale generated config or a manifest with its own `[lints]` fails the run
 - `fallow audit` runs with its Node heap capped at 4 GB (`--max-old-space-size=4096`), a guard against a runaway audit on a dirty tree
 

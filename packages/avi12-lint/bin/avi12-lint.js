@@ -767,7 +767,12 @@ function runStep(step) {
     return runTidy(step);
   }
 
-  const { name, command, env, rawEnv, limits, split, isGuarded, isDirect, reporter } = step;
+  const { name, command, env, rawEnv, limits, split, isGuarded, isDirect, reporter, argumentFile } = step;
+  if (argumentFile) {
+    mkdirSync(path.dirname(argumentFile.path), { recursive: true });
+    writeFileSync(argumentFile.path, argumentFile.text);
+  }
+
   const commands =
     step.commands ??
     (split

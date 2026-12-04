@@ -70,13 +70,14 @@ test("a full run gives ktlint the preset editorconfig and the repo's Kotlin file
   assert.deepEqual(ktlint.command.slice(0, 1 + KOTLIN_JVM_FLAGS.length), ["java", ...KOTLIN_JVM_FLAGS]);
   assert.ok(ktlint.command.includes(`--editorconfig=${PRESET}/.editorconfig`));
   assert.deepEqual(ktlint.split.files, ["app/Main.kt", "ui/View.kt"]);
-  assert.ok(detekt.commands[0].includes("app/Main.kt,ui/View.kt"));
+  assert.equal(detekt.argumentFile.text, "--input\napp/Main.kt,ui/View.kt\n");
+  assert.equal(detekt.command.at(-1), `@${detekt.argumentFile.path}`);
   assert.ok(!ktlint.command.includes("--format"));
 });
 
 test("detekt is layered preset then consumer, never autocorrects, and keeps its heap small", () => {
   const [, detekt] = steps({ consumerDetekt: "config/detekt/detekt.yml" });
-  const [command] = detekt.commands;
+  const { command } = detekt;
   assert.ok(KOTLIN_JVM_FLAGS.includes("-Xmx768m") && command.includes("-Xmx768m"));
   assert.equal(command[command.indexOf("--config") + 1], `${PRESET}/detekt.yml,config/detekt/detekt.yml`);
   assert.ok(command.includes("--parallel") && command.includes("--build-upon-default-config"));
@@ -95,23 +96,17 @@ test("changed files narrow both steps, drop ignored folders, and skip when no Ko
     changedFiles: ["app/src/Main.kt", "build/Generated.kt", "script.kts", "README.md", "generated/Api.kt"]
   });
   assert.deepEqual(ktlint.split.files, ["app/src/Main.kt", "script.kts"]);
-  assert.ok(detekt.commands[0].at(-1) === "app/src/Main.kt");
+  assert.equal(detekt.argumentFile.text, "--input\napp/src/Main.kt\n");
   assert.deepEqual(steps({ changedFiles: ["README.md", "build/X.kt"] }), []);
   assert.deepEqual(steps({ projectFiles: ["generated/Api.kt", ".gradle/X.kt"] }), []);
 });
 
-test("a long file list is batched so no command passes the budget", () => {
+test("detekt analyses a long file list in one run, so type resolution sees every file", () => {
   const files = Array.from({ length: 1000 }, (_, index) => `app/src/main/kotlin/Feature${index}.kt`);
-  const [, detekt] = steps({
-    changedFiles: files,
-    platform: "win32"
-  });
-  assert.ok(detekt.commands.length > 1);
-  const listed = detekt.commands.flatMap(command => command.at(-1).split(","));
-  assert.deepEqual(listed, files);
-  for (const command of detekt.commands) {
-    assert.ok(command.at(-1).length <= 28000);
-  }
+  const [, detekt] = steps({ changedFiles: files });
+  assert.equal(detekt.commands, undefined);
+  assert.ok(detekt.command.join(" ").length < 1000);
+  assert.deepEqual(detekt.argumentFile.text.split("\n")[1].split(","), files);
 });
 
 test("plan adds the Kotlin steps only when the runner prepared them", () => {
@@ -254,7 +249,7 @@ test("a download that does not match the pinned hash is deleted and rejected", a
 
 test("type resolution can be turned off, which drops the classpath", () => {
   const [, detekt] = steps({ isTypeResolved: false });
-  assert.ok(!detekt.commands[0].includes("--classpath"));
+  assert.ok(!detekt.command.includes("--classpath"));
 });
 
 test("a path under the working directory is written relative to it", () => {

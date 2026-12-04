@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 
 import { kotlinSteps, parseJavaMajor } from "lint-config/avi12-lint/kotlin";
@@ -66,15 +66,20 @@ async function report({ tool, files, cwd = process.cwd(), isFix = false }) {
     presetDirectory: PRESET,
     changedFiles: files,
     projectFiles: [],
-    isFix,
-    platform: process.platform
+    isFix
   });
   const step = tool === "ktlint" ? ktlint : detekt;
+  if (step.argumentFile) {
+    const target = resolve(cwd, step.argumentFile.path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, step.argumentFile.text);
+  }
+
   const { formatReport } = await import("lint-config/avi12-lint/kotlin-report");
   return formatReport({
     tool,
     text: execute({
-      command: step.commands?.[0] ?? step.command,
+      command: step.command,
       cwd
     })
   });

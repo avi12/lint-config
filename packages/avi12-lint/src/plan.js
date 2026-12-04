@@ -278,8 +278,7 @@ export function plan({
       ...kotlinSteps({
         ...kotlin,
         changedFiles,
-        isFix,
-        platform
+        isFix
       })
     );
   }
