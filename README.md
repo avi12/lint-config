@@ -28,7 +28,7 @@ It is consumed straight from GitHub and never published to npm
 One package, installed from a tag of this repository
 
 ```sh
-bun add -d github:avi12/lint-config#v0.13.2
+bun add -d github:avi12/lint-config#v0.13.3
 ```
 
 It carries the oxlint JS plugins; every tool and framework plugin is an optional
@@ -171,6 +171,10 @@ Where one program or one build must see several packages, keep `@/` for the pack
 | `.forEach` and `.reduce` bans | `unicorn/no-array-for-each`, `unicorn/no-array-reduce` |
 | the `Reflect` ban | `no-restricted-globals` |
 | `import-newlines`, the `formatter: "eslint"` layout rules | dropped: oxfmt formats |
+
+### Migrating from 0.13.2
+
+- detekt runs once over all Kotlin files, reading its list from `.verify/kotlin-tools/detekt-input.args`, so findings that came from a split run (such as a false `RedundantSuspendModifier`) disappear; nothing to change
 
 ### Migrating from 0.13.1
 
