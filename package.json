@@ -1,6 +1,6 @@
 {
   "name": "lint-config",
-  "version": "0.13.4",
+  "version": "0.14.0",
   "description": "Shared lint configuration for avi12's repositories",
   "license": "Apache-2.0",
   "private": true,
