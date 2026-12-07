@@ -172,6 +172,11 @@ Where one program or one build must see several packages, keep `@/` for the pack
 | the `Reflect` ban | `no-restricted-globals` |
 | `import-newlines`, the `formatter: "eslint"` layout rules | dropped: oxfmt formats |
 
+### Migrating from 0.13.4
+
+- A hook that runs plain `avi12-lint` from lint-staged checks the whole repository, since file arguments are ignored: pass `--staged`
+- `--staged` and `--changed` skip tsrs when no source or JSON file changed, and widen a tool to the whole project when its config or a lock file changed
+
 ### Migrating from 0.13.3
 
 - The Kotlin `house-abbreviation` rule accepts the name of an `override fun` (such as the IntelliJ platform's `isVcsDir`), since the supertype dictates it; its parameters and locals stay flagged
@@ -336,11 +341,6 @@ uses (see Install), and rename the paths
 - Enum-like objects need string-literal values (or exported numbers with a matching `typeof X[keyof typeof X]` alias): a numeric config object such as `{ min: 0, max: 10 } as const` may use camelCase members again
 - `fallow-config-avi12` ignores the lint packages as unused dependencies, so drop any `ignoreDependencies` entries you added for them
 - `house/google-syntax` no longer flags a condition whose later operand uses the narrowing of an earlier one (`typeof x === "string" && x.length > 0`, `isFoo(x) && x.bar`); independent compounds are still flagged
-
-### Migrating from 0.13.4
-
-- A hook that runs plain `avi12-lint` from lint-staged checks the whole repository, since file arguments are ignored: pass `--staged`
-- `--staged` and `--changed` skip tsrs when no source or JSON file changed, and widen a tool to the whole project when its config or a lock file changed
 
 ### Migrating from 0.4.9
 
