@@ -337,6 +337,11 @@ uses (see Install), and rename the paths
 - `fallow-config-avi12` ignores the lint packages as unused dependencies, so drop any `ignoreDependencies` entries you added for them
 - `house/google-syntax` no longer flags a condition whose later operand uses the narrowing of an earlier one (`typeof x === "string" && x.length > 0`, `isFoo(x) && x.bar`); independent compounds are still flagged
 
+### Migrating from 0.13.4
+
+- A hook that runs plain `avi12-lint` from lint-staged checks the whole repository, since file arguments are ignored: pass `--staged`
+- `--staged` and `--changed` skip tsrs when no source or JSON file changed, and widen a tool to the whole project when its config or a lock file changed
+
 ### Migrating from 0.4.9
 
 - The `../` import ban now matches every depth: `../a/b.ts`, `../../x`, a bare `..` and dynamic `import("../x")` are errors, where only `../x` was before; replace them with `@/path` imports
@@ -428,7 +433,10 @@ Output is printed per tool when it finishes, so lines never interleave
   stored in `.verify/eslint-cache/`; add `.verify/` to `.gitignore`
 - With `--changed` or `--staged`, oxlint, ESLint, stylelint and oxfmt get the file list, and `fallow audit --base` gets the merge base (`--changed` only);
   tsrs checks the whole project, as a type error can sit in an untouched file
-- A tool with no matching changed file is skipped
+- A tool with no matching changed file is skipped, tsrs among them, and a language's tools are neither probed nor downloaded
+- A changed lock file, or a tool's own config (`.oxlintrc.json`, `tsconfig*.json`, `detekt.yml`, `.editorconfig`, ...), makes that tool check the whole project
+- With `--staged`, type-aware oxlint also checks the whole project without fixing, removed files count, and `cargo clippy` includes the crates that depend on a changed one
+- In lint-staged use a function, which gets no file list: `export default { "*": () => "avi12-lint --fix --staged" };`
 - Rust, C++, C# and Kotlin: a language is detected by its marker file; each gets its own `ast-grep` step over its changed files outside `target`, `build`, `bin`, `obj`, `vendor` and other build or dependency folders (the whole project with those folders excluded otherwise), plus one `text-check` step; both are guarded like fallow (`AVI12_LINT_FALLOW_MEMORY_MB`, `AVI12_LINT_FALLOW_TIME_LIMIT_MS`)
 - Kotlin: `ktlint` and `detekt` run from cached CLI jars over the repo's Kotlin files (changed ones with `--changed`), in the same watchdog; ktlint is batched to fit a Windows command line and detekt runs once with its list in an argument file; the report is one line per finding, `file:line:column  tool/rule  message`, then a count; Java 17 or newer is required
 - Rust: per Cargo root, `cargo fmt --check`, `cargo clippy`, `cargo machete` and `cargo deny check` as serial guarded steps, with the report as the tool prints it; a stale generated config or a manifest with its own `[lints]` fails the run

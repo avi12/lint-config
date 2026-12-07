@@ -7,6 +7,7 @@ import { kotlinSteps } from "./kotlin.js";
 import { ignoredGlobs, isIgnoredPath, LANGUAGE_PATTERNS } from "./languages.js";
 import { hasBinary } from "./local-bins.js";
 import { rustSteps } from "./rust.js";
+import { affectsTypes, isWholeProject, toolFiles } from "./scope.js";
 import { isTextChecked as isTextCheckedFile } from "./text-check.js";
 
 const OXLINT_CONFIG = ".oxlintrc.json";
@@ -47,8 +48,10 @@ const STYLE_PATTERN = /\.(?:css|svelte|vue|html)$/;
  * ignore set), because oxfmt has no `extends` and a copied config cannot inherit them.
  * `isFix` turns the checkers into fixers; `concurrency` reaches ESLint clamped to 1-4 (2 when absent).
  * `changedFiles`, when given, narrows oxlint, ESLint, stylelint and oxfmt to those files (a tool with no
- * matching file is skipped) and drops ESLint to concurrency 1 unless `concurrency` says otherwise; tsrs always
- * checks the whole project. fallow has no file list: it is planned only with `fallowBase` (a git ref), through its
+ * matching file is skipped) and drops ESLint to concurrency 1 unless `concurrency` says otherwise; a changed lock
+ * file or tool config widens that tool to the whole project (`scope.js`). tsrs checks the whole project, and is
+ * skipped when neither `changedFiles` nor `removedFiles` holds a type input. With `isStaged`, type-aware oxlint
+ * also checks the whole project, without fixing. fallow has no file list: it is planned only with `fallowBase` (a git ref), through its
  * own changed-files mode `fallow audit --base <ref>`, so a staged run, which has no base, leaves it out.
  * `kotlin` (`{ java, tools, presetDirectory, consumerDetekt }`, see `kotlinSteps`) adds the ktlint and detekt steps; the
  * runner passes it only when Java and the jars are ready.
@@ -65,6 +68,8 @@ export function plan({
   isFix = false,
   concurrency,
   changedFiles,
+  removedFiles = [],
+  isStaged = false,
   oxfmtIgnores = [],
   fallowBase,
   isFallowFull = false,
@@ -80,8 +85,11 @@ export function plan({
   function hasAny(names) {
     return names.some(hasFile);
   }
-  function only(pattern) {
-    return changedFiles?.filter(file => pattern.test(file));
+  function only({ tool, pattern }) {
+    return toolFiles({
+      tool,
+      changedFiles
+    })?.filter(file => pattern.test(file));
   }
   function isSkipped(files) {
     return files?.length === 0;
@@ -96,10 +104,22 @@ export function plan({
         }
       : undefined;
   }
-  const scripts = only(SCRIPT_PATTERN);
-  const svelteFiles = changedFiles?.filter(file => SVELTE_PATTERN.test(file) || VUE_PATTERN.test(file));
-  const styles = only(STYLE_PATTERN);
-  const formattable = only(FORMAT_PATTERN);
+  const scripts = only({
+    tool: "oxlint",
+    pattern: SCRIPT_PATTERN
+  });
+  const svelteFiles = toolFiles({
+    tool: "eslint",
+    changedFiles
+  })?.filter(file => SVELTE_PATTERN.test(file) || VUE_PATTERN.test(file));
+  const styles = only({
+    tool: "stylelint",
+    pattern: STYLE_PATTERN
+  });
+  const formattable = only({
+    tool: "oxfmt",
+    pattern: FORMAT_PATTERN
+  });
   const steps = [];
   const isEslintPlanned = hasAny(ESLINT_CONFIGS) && (hasSvelte || hasVue) && !isSkipped(svelteFiles);
   if (isEslintPlanned) {
@@ -148,12 +168,36 @@ export function plan({
     steps.push(oxlintStep);
   }
 
-  if (
+  // Type-aware findings can sit in a file nobody staged. This pass reads the whole project and never fixes, so a
+  // staged fix run still leaves unstaged files alone
+  const isProjectPassPlanned =
+    isStaged &&
+    isTypeAware &&
+    hasFile(OXLINT_CONFIG) &&
+    !isWholeProject({
+      tool: "oxlint",
+      changedFiles
+    }) &&
+    [...(changedFiles ?? []), ...removedFiles].some(file => SCRIPT_PATTERN.test(file));
+  if (isProjectPassPlanned) {
+    steps.push({
+      ...oxlintStep,
+      name: "oxlint (types, whole project)",
+      command: ["oxlint", ...oxlintFlags.filter(flag => flag !== "--fix")],
+      split: undefined
+    });
+  }
+
+  const isTsrsPlanned =
     hasBinary({
       hasFile,
       file: TSRS_BINARY
-    })
-  ) {
+    }) &&
+    affectsTypes({
+      changedFiles,
+      removedFiles
+    });
+  if (isTsrsPlanned) {
     steps.push({
       name: "tsrs",
       command: ["tsrs", "--noEmit"],
@@ -277,7 +321,10 @@ export function plan({
     steps.push(
       ...kotlinSteps({
         ...kotlin,
-        changedFiles,
+        changedFiles: toolFiles({
+          tool: "kotlin",
+          changedFiles
+        }),
         isFix
       })
     );
@@ -287,7 +334,10 @@ export function plan({
     steps.push(
       ...rustSteps({
         ...rust,
-        changedFiles,
+        changedFiles: toolFiles({
+          tool: "rust",
+          changedFiles: changedFiles && [...changedFiles, ...removedFiles]
+        }),
         isFix
       })
     );
@@ -297,7 +347,10 @@ export function plan({
     steps.push(
       ...cppSteps({
         ...cpp,
-        changedFiles,
+        changedFiles: toolFiles({
+          tool: "cpp",
+          changedFiles
+        }),
         isFix
       })
     );
@@ -307,7 +360,10 @@ export function plan({
     steps.push(
       ...csharpSteps({
         ...csharp,
-        changedFiles,
+        changedFiles: toolFiles({
+          tool: "csharp",
+          changedFiles
+        }),
         isFix
       })
     );
@@ -384,7 +440,10 @@ function languageSteps({ hasFile, languages, changedFiles, isParallel, exemption
   for (const language of languages) {
     const config = `${AST_GREP_PACK}/${language}/sgconfig.yml`;
     const isPackInstalled = hasFile(config);
-    const files = changedFiles?.filter(file => LANGUAGE_PATTERNS[language].test(file) && !isIgnoredPath(file));
+    const files = toolFiles({
+      tool: "astGrep",
+      changedFiles
+    })?.filter(file => LANGUAGE_PATTERNS[language].test(file) && !isIgnoredPath(file));
     const isSkipped = files?.length === 0;
     if (!isAstGrepInstalled || !isPackInstalled || isSkipped) {
       continue;
@@ -401,7 +460,10 @@ function languageSteps({ hasFile, languages, changedFiles, isParallel, exemption
     );
   }
 
-  const textFiles = changedFiles?.filter(file => isTextCheckedFile(file));
+  const textFiles = toolFiles({
+    tool: "text",
+    changedFiles
+  })?.filter(file => isTextCheckedFile(file));
   const isWanted =
     languages.length > 0 ||
     hasBinary({

@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { argumentBudget, batchCommands, runSequentially } from "#src/batch.js";
-import { changedFiles, mergeBase, stagedFiles } from "#src/changed-files.js";
+import { changedFiles, mergeBase, removedStagedFiles, stagedFiles } from "#src/changed-files.js";
 import { CPP_LOCAL_FILE, CPP_PRESET_DIRECTORY, planCppConfig, staleCppFiles } from "#src/cpp-config.js";
 import { runCppTidy } from "#src/cpp-tidy.js";
 import { cppDependencies, locateLlvmTools, visualStudioEnvironment } from "#src/cpp-tools.js";
@@ -49,6 +49,7 @@ import {
   staleRustFiles
 } from "#src/rust-config.js";
 import { probeRustTools, rustNotices } from "#src/rust.js";
+import { affectsLanguage } from "#src/scope.js";
 import { findingsOf, isTextChecked, parseExemptions, withoutExempted } from "#src/text-check.js";
 
 const args = process.argv.slice(2);
@@ -353,6 +354,8 @@ if (isStaged) {
   files = changedFiles();
 }
 
+const removedFiles = isStaged ? removedStagedFiles() : [];
+
 const SVELTE_GLOB = "*.svelte";
 const VUE_GLOB = "*.vue";
 
@@ -384,6 +387,18 @@ function presetIgnores() {
 }
 
 const languages = detectLanguages(repoHasMarker);
+
+/** Whether a language's checks can say something new, so its tools are probed and fetched only then. */
+function isAffected(language) {
+  return (
+    languages.includes(language) &&
+    affectsLanguage({
+      language,
+      changedFiles: files,
+      removedFiles
+    })
+  );
+}
 
 const IS_KOTLIN_REQUIRED = process.env["AVI12_LINT_REQUIRE_KOTLIN"] === "1";
 const KOTLIN_TOOLS_FILE = `${KOTLIN_PRESET_DIRECTORY}/tools.json`;
@@ -445,7 +460,7 @@ async function prepareKotlin() {
   }
 }
 
-const kotlinPreparation = languages.includes("kotlin") ? await prepareKotlin() : { notices: [] };
+const kotlinPreparation = isAffected("kotlin") ? await prepareKotlin() : { notices: [] };
 
 const IS_RUST_REQUIRED = process.env["AVI12_LINT_REQUIRE_RUST"] === "1";
 function isRunnable(probeArguments) {
@@ -488,7 +503,7 @@ function prepareRust() {
   };
 }
 
-const rustPreparation = languages.includes("rust") ? prepareRust() : { notices: [] };
+const rustPreparation = isAffected("rust") ? prepareRust() : { notices: [] };
 
 const IS_CPP_REQUIRED = process.env["AVI12_LINT_REQUIRE_CPP"] === "1";
 
@@ -529,7 +544,7 @@ function prepareCpp() {
   };
 }
 
-const cppPreparation = languages.includes("cpp") ? prepareCpp() : { notices: [] };
+const cppPreparation = isAffected("cpp") ? prepareCpp() : { notices: [] };
 
 const IS_CSHARP_REQUIRED = process.env["AVI12_LINT_REQUIRE_CSHARP"] === "1";
 
@@ -572,7 +587,7 @@ function prepareCsharp() {
   };
 }
 
-const csharpPreparation = languages.includes("csharp") ? prepareCsharp() : { notices: [] };
+const csharpPreparation = isAffected("csharp") ? prepareCsharp() : { notices: [] };
 
 const steps = plan({
   hasFile: existsSync,
@@ -581,6 +596,8 @@ const steps = plan({
   isFix: args.includes("--fix"),
   concurrency: requested,
   changedFiles: files,
+  removedFiles,
+  isStaged,
   fallowBase: isChanged && !isStaged ? mergeBase() : undefined,
   isFallowFull: args.includes("--full") || process.env["AVI12_LINT_FALLOW_FULL"] === "1",
   isNestedConfigAllowed: process.env["AVI12_LINT_NESTED_CONFIG"] === "1" || args.includes("--nested-config"),

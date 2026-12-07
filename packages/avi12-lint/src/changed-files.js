@@ -25,6 +25,11 @@ export function stagedFiles() {
   return git(["diff", "--cached", ...LIST_FLAGS]);
 }
 
+/** The files a commit removes, a renamed file's old path among them: they change what a type or crate check says. */
+export function removedStagedFiles() {
+  return git(["diff", "--cached", "--no-renames", "--name-only", "--diff-filter=D"]);
+}
+
 /** The files that differ from the merge base with `main`, in the working tree, plus the untracked ones. */
 export function changedFiles() {
   const tracked = git(["diff", ...LIST_FLAGS, mergeBase()]);

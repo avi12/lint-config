@@ -68,6 +68,24 @@ function ownerOf({ file, crates }) {
     .pop();
 }
 
+/** The changed crates and every crate that builds on one of them, which the change can break. */
+function withDependents({ crates, all }) {
+  const affected = new Set(crates);
+  const names = new Set([...crates].map(crate => crate.name));
+  let isGrowing = true;
+  while (isGrowing) {
+    const next = all.filter(crate => !affected.has(crate) && crate.dependencies?.some(name => names.has(name)));
+    for (const crate of next) {
+      affected.add(crate);
+      names.add(crate.name);
+    }
+
+    isGrowing = next.length > 0;
+  }
+
+  return [...affected];
+}
+
 function scopeOf({ root, changedFiles }) {
   if (!changedFiles) {
     return {
@@ -104,7 +122,10 @@ function scopeOf({ root, changedFiles }) {
     isFull,
     isSkipped: relevant.length === 0,
     hasManifestChange: relevant.some(file => /Cargo\.(?:toml|lock)$/.test(file)),
-    crates: [...owners]
+    crates: withDependents({
+      crates: owners,
+      all: root.crates
+    })
   };
 }
 
@@ -117,7 +138,7 @@ function packageFlags({ scope, isWorkspaceFlag }) {
  * root `cargo fmt --check` (`cargo fmt` with `isFix`), `cargo clippy --all-targets --all-features -- -D warnings`
  * (with `--fix --allow-dirty --allow-staged` with `isFix`), `cargo machete` and `cargo deny check`. `tools` says which
  * of `{ clippy, rustfmt, machete, deny }` are installed; a step of a missing tool is left out. `changedFiles` limits
- * a root to the crates that own a changed `.rs` file (a changed manifest, lock file or lint config means the whole
+ * a root to the crates that own a changed `.rs` file and the crates that depend on them (a changed manifest, lock file or lint config means the whole
  * root; no changed Rust file skips the root, and `cargo deny` runs only when a manifest or lock file changed).
  * clippy builds into `env.CARGO_TARGET_DIR` when the repo sets it, else into `RUST_TARGET_DIRECTORY`, unless
  * `AVI12_LINT_RUST_TARGET` is `shared`, which leaves Cargo's own default. `CLIPPY_CONF_DIR` points at the root so the

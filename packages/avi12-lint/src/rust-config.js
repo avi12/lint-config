@@ -33,10 +33,16 @@ function packageName(text) {
   return /^\s*\[package\][^[]*?^\s*name\s*=\s*"([^"]+)"/ms.exec(text)?.[1];
 }
 
+/** Whether a manifest names `name` among its dependencies: as a key, a table or the `package` of a renamed one. */
+function isDependency({ text, name }) {
+  return new RegExp(`^\\s*${name}\\s*[=.]|dependencies\\.${name}\\]|package\\s*=\\s*"${name}"`, "m").test(text);
+}
+
 /**
  * The Cargo roots of a repo, from its manifests (`{ path, text }`, repo-relative with `/`): every manifest with a
  * `[workspace]` table, plus each package that lies in no workspace. A root is `{ directory, manifest, isWorkspace,
- * crates }`, `crates` being `{ name, directory, manifest }` of every package under it. Pure.
+ * crates }`, `crates` being `{ name, directory, manifest,
+ * dependencies }` of every package under it, `dependencies` the repo's own packages it names. Pure.
  */
 export function cargoRoots(manifests) {
   const workspaces = manifests
@@ -61,6 +67,7 @@ export function cargoRoots(manifests) {
       isWorkspace: workspaces.includes(directoryOf(path))
     }));
   const owners = [...roots].sort((one, two) => one.directory.length - two.directory.length);
+  const names = manifests.map(({ text }) => packageName(text)).filter(Boolean);
   return roots.map(root => ({
     ...root,
     crates: manifests.flatMap(({ path, text }) => {
@@ -79,7 +86,15 @@ export function cargoRoots(manifests) {
             {
               name,
               directory: directoryOf(path),
-              manifest: path
+              manifest: path,
+              dependencies: names.filter(
+                other =>
+                  other !== name &&
+                  isDependency({
+                    text,
+                    name: other
+                  })
+              )
             }
           ]
         : [];
