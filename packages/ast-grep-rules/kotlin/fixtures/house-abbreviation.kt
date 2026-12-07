@@ -8,3 +8,11 @@ class Config(val outputDir: String) { // flag
     return message.length + msg.length + temporary
   }
 }
+
+class Checker : DirectoryChecker {
+  override fun isVcsDir(path: String): Boolean = path.isEmpty()
+
+  override fun load(msg: String): Int = msg.length // flag
+
+  fun isRootDir(path: String): Boolean = path.isEmpty() // flag
+}

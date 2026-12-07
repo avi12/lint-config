@@ -12,3 +12,12 @@ rule:
       - kind: parameter
       - kind: class_parameter
       - kind: function_declaration
+  not:
+    inside:
+      stopBy: neighbor
+      kind: function_declaration
+      has:
+        kind: modifiers
+        has:
+          kind: member_modifier
+          regex: "^override$"
