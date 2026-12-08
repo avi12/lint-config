@@ -172,6 +172,10 @@ Where one program or one build must see several packages, keep `@/` for the pack
 | the `Reflect` ban | `no-restricted-globals` |
 | `import-newlines`, the `formatter: "eslint"` layout rules | dropped: oxfmt formats |
 
+### Migrating from 0.14.0
+
+- `--staged` and `--changed` skip detekt when only Kotlin scripts changed, which crashed it, and give it every Kotlin source once one changed, so a false `RedundantSuspendModifier` on a call into an unchanged file disappears; nothing to change
+
 ### Migrating from 0.13.4
 
 - A hook that runs plain `avi12-lint` from lint-staged checks the whole repository, since file arguments are ignored: pass `--staged`
@@ -285,7 +289,7 @@ uses (see Install), and rename the paths
   - add `kotlin-config-avi12` as a devDependency (`github:avi12/lint-config#v0.7.0&path:/packages/kotlin-config`) and a Java 17 or newer runtime; the runner says so when either is missing and skips both tools (`AVI12_LINT_REQUIRE_KOTLIN=1` turns the skip into a failure)
   - the two CLI jars are downloaded once into `.verify/kotlin-tools` and checked against the SHA-256 pinned in `tools.json`; `.verify/` belongs in `.gitignore`
   - ktlint reads the preset `.editorconfig` as its default, so the repo's own `.editorconfig` wins on any property it sets; detekt reads the preset `detekt.yml` and then the repo's own `detekt.yml` (the shallowest one), whose keys win, so an exemption is a key in that file with a comment saying why
-  - `--fix` runs `ktlint --format`; detekt never autocorrects; `--changed` and `--staged` pass only the Kotlin files that changed; `--only=kotlin` runs these two steps alone
+  - `--fix` runs `ktlint --format`; detekt never autocorrects; `--changed` and `--staged` pass ktlint only the Kotlin files that changed; `--only=kotlin` runs these two steps alone
   - detekt gets its own jar as the classpath, so the rules that need type resolution (`BooleanPropertyNaming`, `VarCouldBeVal`, `UnsafeCast`, `UnnecessaryLet`, `ForbiddenAnnotation`) run against the Kotlin standard library; `AVI12_LINT_KOTLIN_TYPES=0` drops the classpath, which is three times faster and runs those rules not at all
   - `UnusedImports` and `UnnecessaryParentheses` are off (ktlint owns imports and its mixed-condition-operators needs the parentheses); `UnreachableCode` and `UnreachableCatchBlock` are off in the preset: with a partial classpath they flag every call into an unresolved library, and the Kotlin compiler reports them exactly
 - The matrix text for `max-nesting`, `identifier-length` and `no-unchecked-cast` now says what the Kotlin config does

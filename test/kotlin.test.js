@@ -96,9 +96,20 @@ test("changed files narrow both steps, drop ignored folders, and skip when no Ko
     changedFiles: ["app/src/Main.kt", "build/Generated.kt", "script.kts", "README.md", "generated/Api.kt"]
   });
   assert.deepEqual(ktlint.split.files, ["app/src/Main.kt", "script.kts"]);
-  assert.equal(detekt.argumentFile.text, "--input\napp/src/Main.kt\n");
+  assert.equal(detekt.argumentFile.text, "--input\napp/src/Main.kt,app/Main.kt,ui/View.kt\n");
   assert.deepEqual(steps({ changedFiles: ["README.md", "build/X.kt"] }), []);
   assert.deepEqual(steps({ projectFiles: ["generated/Api.kt", ".gradle/X.kt"] }), []);
+});
+
+test("a change of Kotlin scripts alone runs ktlint only", () => {
+  const [ktlint, ...others] = steps({ changedFiles: ["build.gradle.kts", "settings.gradle.kts"] });
+  assert.equal(ktlint.name, "ktlint");
+  assert.deepEqual(others, []);
+});
+
+test("detekt reads every source once one changed, so a call into an unchanged file still resolves", () => {
+  const [, detekt] = steps({ changedFiles: ["app/Main.kt"] });
+  assert.equal(detekt.argumentFile.text, "--input\napp/Main.kt,ui/View.kt\n");
 });
 
 test("detekt analyses a long file list in one run, so type resolution sees every file", () => {
@@ -106,7 +117,8 @@ test("detekt analyses a long file list in one run, so type resolution sees every
   const [, detekt] = steps({ changedFiles: files });
   assert.equal(detekt.commands, undefined);
   assert.ok(detekt.command.join(" ").length < 1000);
-  assert.deepEqual(detekt.argumentFile.text.split("\n")[1].split(","), files);
+  const [, input] = detekt.argumentFile.text.split("\n");
+  assert.deepEqual(input.split(",").slice(0, files.length), files);
 });
 
 test("plan adds the Kotlin steps only when the runner prepared them", () => {

@@ -43,6 +43,14 @@ function javaArguments({ jar, tail }) {
   return [...KOTLIN_JVM_FLAGS, "-jar", jar, ...tail];
 }
 
+function isSource(file) {
+  return !SCRIPT_PATTERN.test(file);
+}
+
+function kotlinFiles(candidates) {
+  return candidates.filter(file => LANGUAGE_PATTERNS.kotlin.test(file) && !isIgnoredPath(file));
+}
+
 /**
  * The ktlint and detekt steps for a repo that holds Kotlin, or none when `changedFiles` has no Kotlin file.
  * `java` is the command, `tools` the jar paths `{ ktlint, detekt }`, `presetDirectory` the shared preset and
@@ -51,9 +59,9 @@ function javaArguments({ jar, tail }) {
  * detekt jar as its classpath (unless `isTypeResolved` is false, which is faster), so the rules that need type
  * resolution run on the Kotlin standard library. Both are serial, so one JVM runs at a time. ktlint is given the files
  * in batches that fit the command line; detekt runs once, with its list in `argumentFile` (`{ path, text }`, which the
- * runner writes first), because type resolution only sees the files of its own run. Both read the `changedFiles` or
- * else every `projectFiles` (the repo's own files, so ignored trees are never walked), minus build, dependency,
- * generated and vendored folders; with none the steps are skipped. Pure.
+ * runner writes first), because type resolution only sees the files of its own run, so it reads every source of
+ * `projectFiles` once any source changed. ktlint reads the `changedFiles` or else every `projectFiles` (the repo's own files, so ignored trees are never walked), minus build, dependency,
+ * generated and vendored folders; with none the steps are skipped, and detekt is skipped when none is a source (a `.kts` script is not). Pure.
  */
 export function kotlinSteps({
   java,
@@ -65,9 +73,7 @@ export function kotlinSteps({
   isFix,
   isTypeResolved = true
 }) {
-  const files = (changedFiles ?? projectFiles).filter(
-    file => LANGUAGE_PATTERNS.kotlin.test(file) && !isIgnoredPath(file)
-  );
+  const files = kotlinFiles(changedFiles ?? projectFiles);
   const isSkipped = files.length === 0;
   if (isSkipped) {
     return [];
@@ -95,8 +101,10 @@ export function kotlinSteps({
       ]
     })
   ];
-  const detektFiles = files.filter(file => !SCRIPT_PATTERN.test(file));
-  return [
+  // Without a changed source there is nothing for detekt to say, and it crashes on an empty input list
+  const hasSource = files.some(isSource);
+  const detektFiles = [...new Set([...files, ...kotlinFiles(projectFiles)])].filter(isSource);
+  const steps = [
     {
       name: "ktlint",
       command: [...ktlintHead, ...files],
@@ -127,6 +135,7 @@ export function kotlinSteps({
       isParallel: false
     }
   ];
+  return hasSource ? steps : steps.filter(step => step.name !== "detekt");
 }
 
 /**
