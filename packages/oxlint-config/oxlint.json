@@ -252,7 +252,7 @@
   },
   "overrides": [
     {
-      "files": ["*.config.{js,mjs,ts}", "**/vite.config.ts"],
+      "files": ["*.config.{js,mjs,ts}", "**/vite.config.ts", "**/entrypoints/**"],
       "rules": {
         "no-restricted-exports": "off"
       }
