@@ -28,7 +28,7 @@ It is consumed straight from GitHub and never published to npm
 One package, installed from a tag of this repository
 
 ```sh
-bun add -d github:avi12/lint-config#v0.13.4
+bun add -d github:avi12/lint-config#v0.15.0
 ```
 
 It carries the oxlint JS plugins; every tool and framework plugin is an optional
@@ -173,6 +173,8 @@ Where one program or one build must see several packages, keep `@/` for the pack
 | `import-newlines`, the `formatter: "eslint"` layout rules | dropped: oxfmt formats |
 
 ### Migrating from 0.14.1
+
+- `entrypoints/**` may `export default` in every oxlint preset, like `*.config.ts`; a local override for it can go
 
 - `--staged` checks the staged content in a tree of its own, so another person's unstaged or untracked file in a shared checkout can no longer fail your commit, and `--fix --staged` stages its fixes itself; nothing to change, and nothing to add to `.gitignore`, since the trees live in the system temporary folder
 
