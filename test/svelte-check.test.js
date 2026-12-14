@@ -29,3 +29,18 @@ test("the patched source is still valid JavaScript", () => {
 test("a svelte-check whose lookup changed is rejected instead of left half-patched", () => {
   assert.throws(() => patchSvelteCheck("function somethingElse() {}"), /lookup changed/);
 });
+
+const SVELTE_CHECK_4_8_SOURCE = `const TS7_ALIAS = '@typescript/native';
+const TSRS = 'tsrs';
+function findCompiler(projectDirectory) {
+    for (const moduleName of [TS7_ALIAS, '@typescript/native-preview', TSRS]) {
+        const found = findPackage(moduleName, projectDirectory);
+        if (found) {
+            return found;
+        }
+    }
+}`;
+
+test("svelte-check 4.8+, which already looks tsrs up, is left unchanged", () => {
+  assert.equal(patchSvelteCheck(SVELTE_CHECK_4_8_SOURCE), SVELTE_CHECK_4_8_SOURCE);
+});
