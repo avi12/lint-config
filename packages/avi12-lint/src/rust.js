@@ -136,7 +136,7 @@ function packageFlags({ scope, isWorkspaceFlag }) {
 /**
  * The Rust steps for the repo's Cargo `roots` (see `cargoRoots`), each one a serial, guarded, direct step: per
  * root `cargo fmt --check` (`cargo fmt` with `isFix`), `cargo clippy --all-targets --all-features -- -D warnings`
- * (with `--fix --allow-dirty --allow-staged` with `isFix`), `cargo machete` and `cargo deny check`. `tools` says which
+ * (with `--fix --allow-dirty --allow-staged --allow-no-vcs` with `isFix`, since `--staged` runs in a tree with no `.git`), `cargo machete` and `cargo deny check`. `tools` says which
  * of `{ clippy, rustfmt, machete, deny }` are installed; a step of a missing tool is left out. `changedFiles` limits
  * a root to the crates that own a changed `.rs` file and the crates that depend on them (a changed manifest, lock file or lint config means the whole
  * root; no changed Rust file skips the root, and `cargo deny` runs only when a manifest or lock file changed).
@@ -219,7 +219,7 @@ export function rustSteps({ roots, tools, changedFiles, isFix, env = {}, cwd = "
             "--all-targets",
             "--all-features",
             "--keep-going",
-            ...(isFix ? ["--fix", "--allow-dirty", "--allow-staged"] : []),
+            ...(isFix ? ["--fix", "--allow-dirty", "--allow-staged", "--allow-no-vcs"] : []),
             "--",
             "-D",
             "warnings"
