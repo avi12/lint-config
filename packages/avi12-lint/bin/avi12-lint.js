@@ -50,6 +50,9 @@ import {
 } from "#src/rust-config.js";
 import { probeRustTools, rustNotices } from "#src/rust.js";
 import { affectsLanguage } from "#src/scope.js";
+import { snapshotStaged, writeBackFixes } from "#src/staged/fixes.js";
+import { rewritePaths } from "#src/staged/sync.js";
+import { materializeStagedTree } from "#src/staged/tree.js";
 import { findingsOf, isTextChecked, parseExemptions, withoutExempted } from "#src/text-check.js";
 
 const args = process.argv.slice(2);
@@ -82,9 +85,21 @@ function writeFallowConfig() {
 }
 
 const CONFIG_FILE = "avi12-lint.config.json";
+/** The repository the run started in: Git is asked there even after the run moves into a staged tree. */
+const REPO_ROOT = process.cwd();
+/** Set by a staged run for the tools it starts in the staged tree, which is no Git repository: the index's files. */
+const FILE_LIST_VARIABLE = "AVI12_LINT_FILE_LIST";
 
 function listProjectFiles() {
-  const { stdout } = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], { encoding: "utf8" });
+  const fileList = process.env[FILE_LIST_VARIABLE];
+  if (fileList) {
+    return readFileSync(fileList, "utf8").split("\n").filter(Boolean);
+  }
+
+  const { stdout } = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard"], {
+    cwd: REPO_ROOT,
+    encoding: "utf8"
+  });
   return stdout.split("\n").filter(Boolean);
 }
 
@@ -361,6 +376,7 @@ const VUE_GLOB = "*.vue";
 
 function repoHas(glob) {
   const { stdout, status } = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "--", glob], {
+    cwd: REPO_ROOT,
     encoding: "utf8"
   });
   return status === 0 ? stdout.trim() !== "" : true;
@@ -370,7 +386,10 @@ function repoHasMarker(pathspec) {
   const { stdout, status } = spawnSync(
     "git",
     ["ls-files", "--cached", "--others", "--exclude-standard", "--", `:(glob)**/${pathspec}`],
-    { encoding: "utf8" }
+    {
+      cwd: REPO_ROOT,
+      encoding: "utf8"
+    }
   );
   return status === 0 && stdout.trim() !== "";
 }
@@ -387,6 +406,45 @@ function presetIgnores() {
 }
 
 const languages = detectLanguages(repoHasMarker);
+const hasSvelte = repoHas(SVELTE_GLOB);
+const hasVue = repoHas(VUE_GLOB);
+
+/**
+ * A staged run checks the index, not the working tree: it is materialized into a tree outside the repository and every
+ * step runs there, so another person's unstaged edit or untracked file can never fail this commit.
+ */
+function enterStagedTree() {
+  const isWanted = isStaged && process.env["AVI12_LINT_STAGED_TREE"] !== "0" && files.length + removedFiles.length > 0;
+  if (!isWanted) {
+    return undefined;
+  }
+
+  try {
+    const prefix = spawnSync("git", ["rev-parse", "--show-prefix"], { encoding: "utf8" }).stdout.trim();
+    if (prefix !== "") {
+      throw new Error("avi12-lint runs from a subfolder of the repository");
+    }
+
+    const staged = materializeStagedTree({ root: REPO_ROOT });
+    process.env[FILE_LIST_VARIABLE] = staged.fileList;
+    process.chdir(staged.tree);
+    return {
+      ...staged,
+      snapshot: snapshotStaged({
+        tree: staged.tree,
+        files
+      })
+    };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message.split("\n")[0] : String(error);
+    console.log(
+      `avi12-lint: could not build the staged tree (${reason}), so the working tree is checked; unstaged and untracked files can fail this run`
+    );
+    return undefined;
+  }
+}
+
+const stagedTree = enterStagedTree();
 
 /** Whether a language's checks can say something new, so its tools are probed and fetched only then. */
 function isAffected(language) {
@@ -591,8 +649,8 @@ const csharpPreparation = isAffected("csharp") ? prepareCsharp() : { notices: []
 
 const steps = plan({
   hasFile: existsSync,
-  hasSvelte: repoHas(SVELTE_GLOB),
-  hasVue: repoHas(VUE_GLOB),
+  hasSvelte,
+  hasVue,
   isFix: args.includes("--fix"),
   concurrency: requested,
   changedFiles: files,
@@ -732,14 +790,21 @@ function run({ name, command, env, rawEnv, limits, isFirst, isGuarded, isDirect,
       }
 
       const output = Buffer.concat(chunks);
+      const text = reporter
+        ? formatReport({
+            tool: reporter,
+            text: output.toString(),
+            cwd: process.cwd()
+          })
+        : output.toString();
       process.stdout.write(
-        reporter
-          ? formatReport({
-              tool: reporter,
-              text: output.toString(),
-              cwd: process.cwd()
+        stagedTree
+          ? rewritePaths({
+              text,
+              from: stagedTree.tree,
+              to: REPO_ROOT
             })
-          : output
+          : text
       );
 
       if (failure) {
@@ -827,6 +892,38 @@ const results = await Promise.all(parallel.map(runStep));
 for (const step of serial) {
   results.push(await runStep(step));
 }
+/** Carries the fixes made in the staged tree to the index and the working tree; a fix that overlaps unstaged edits fails. */
+function finishStagedTree() {
+  if (!stagedTree) {
+    return 0;
+  }
+
+  process.chdir(REPO_ROOT);
+  const { applied, conflicts } = args.includes("--fix")
+    ? writeBackFixes({
+        root: REPO_ROOT,
+        tree: stagedTree.tree,
+        entries: stagedTree.entries,
+        snapshot: stagedTree.snapshot
+      })
+    : {
+        applied: [],
+        conflicts: []
+      };
+  stagedTree.release();
+
+  if (applied.length > 0) {
+    console.log(`avi12-lint: fixed and staged ${applied.join(", ")}`);
+  }
+
+  for (const file of conflicts) {
+    console.log(`avi12-lint: ${file}: the fix overlaps your unstaged edits, so it was not applied; fix it by hand`);
+  }
+
+  return conflicts.length > 0 ? 1 : 0;
+}
+
+results.push(finishStagedTree());
 const isKotlinSkipped = IS_KOTLIN_REQUIRED && kotlinPreparation.notices.length > 0;
 const isRustBlocked = IS_RUST_REQUIRED && rustPreparation.notices.length > 0;
 const isCppBlocked = IS_CPP_REQUIRED && cppPreparation.notices.length > 0;
