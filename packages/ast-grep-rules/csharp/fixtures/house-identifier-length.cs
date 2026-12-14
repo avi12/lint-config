@@ -9,4 +9,8 @@ class Names {
   int Go() { // flag
     return 1;
   }
+
+  protected override void OnKeyDown(object e) {
+    var ab = e; // flag
+  }
 }

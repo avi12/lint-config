@@ -1,12 +1,23 @@
 id: house-identifier-length
 language: csharp
 severity: error
-message: "house rule identifier-length: names have at least 3 characters (allowed: i, j, x, y, id, to, on, ok, _)"
+message: "house rule identifier-length: names have at least 3 characters (allowed: i, j, x, y, id, to, on, ok, _); an override's parameters keep the base names (CA1725)"
 rule:
   kind: identifier
   regex: ^[A-Za-z_][A-Za-z0-9_]?$
   not:
-    regex: ^(i|j|x|y|id|to|on|ok|_)$
+    any:
+      - regex: ^(i|j|x|y|id|to|on|ok|_)$
+      # An override's parameter keeps the name the base method gives it (CA1725), such as OnKeyDown(KeyEventArgs e)
+      - inside:
+          kind: parameter
+          inside:
+            kind: parameter_list
+            inside:
+              kind: method_declaration
+              has:
+                kind: modifier
+                regex: ^override$
   inside:
     field: name
     stopBy: neighbor
