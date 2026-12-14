@@ -172,6 +172,10 @@ Where one program or one build must see several packages, keep `@/` for the pack
 | the `Reflect` ban | `no-restricted-globals` |
 | `import-newlines`, the `formatter: "eslint"` layout rules | dropped: oxfmt formats |
 
+### Migrating from 0.14.1
+
+- `--staged` checks the staged content in a tree of its own, so another person's unstaged or untracked file in a shared checkout can no longer fail your commit, and `--fix --staged` stages its fixes itself; nothing to change, and nothing to add to `.gitignore`, since the trees live in the system temporary folder
+
 ### Migrating from 0.14.0
 
 - `--staged` and `--changed` skip detekt when only Kotlin scripts changed, which crashed it, and give it every Kotlin source once one changed, so a false `RedundantSuspendModifier` on a call into an unchanged file disappears; nothing to change
@@ -427,7 +431,7 @@ Output is printed per tool when it finishes, so lines never interleave
 |---|---|
 | `--fix` | fixes instead of checking; tools then run one after another, so fixers never race |
 | `--changed` | only the files that differ from the merge base with `main`, plus untracked ones; fallow audits against that base |
-| `--staged` | only the staged files, for lint-staged; fallow is skipped |
+| `--staged` | only the staged files, as they are in the index, for lint-staged; fallow is skipped |
 | `--full` | also runs fallow over the whole tree, under the memory guard |
 | `--nested-config` | lets oxlint load nested `.oxlintrc.json` files |
 | `--concurrency N` | ESLint workers, clamped to 1-4 |
@@ -441,6 +445,13 @@ Output is printed per tool when it finishes, so lines never interleave
 - A changed lock file, or a tool's own config (`.oxlintrc.json`, `tsconfig*.json`, `detekt.yml`, `.editorconfig`, ...), makes that tool check the whole project
 - With `--staged`, type-aware oxlint also checks the whole project without fixing, removed files count, and `cargo clippy` includes the crates that depend on a changed one
 - In lint-staged use a function, which gets no file list: `export default { "*": () => "avi12-lint --fix --staged" };`
+- `--staged` checks the index, not the working tree, so in a checkout several people or agents share, one person's half-written file never fails another person's commit:
+  - the index is materialized into a tree outside the repository (`git read-tree --reset -u` of `git write-tree` with a private index, so the repository's own index is never written), every step runs there, and the output names the real files
+  - unstaged edits and untracked files are invisible to every tool, the type check and type-aware oxlint included; ignored paths (`node_modules`, `dist`, `target`, generated files) are linked in, folders as junctions or symlinks, files up to 8 MB copied
+  - per-file tools still get only the staged files; whole-project checks (tsrs, type-aware oxlint, detekt, clippy) see the staged state of every file, so they report what the staged change breaks anywhere and nothing that another person's unstaged work breaks
+  - with `--fix`, the fixers run in that tree; a staged file a fixer changed gets the fixed blob in the index and the same change in the working tree (merged into unstaged edits with `git merge-file`); a fix that overlaps unstaged edits is not applied and fails the run, naming the file
+  - the trees live in `<temp>/avi12-lint-staged/<repo>/slot-N` (`AVI12_LINT_STAGED_DIR` moves them), up to 4 per repository, each locked by one run, and are synced incrementally: the first run writes every file, a later one only what changed, which costs about 0.5 to 1 s on a 3800-file repository
+  - when the tree cannot be built (an index with conflicts, every slot busy, a run from a subfolder), the run says why and checks the working tree as before; `AVI12_LINT_STAGED_TREE=0` turns the tree off
 - Rust, C++, C# and Kotlin: a language is detected by its marker file; each gets its own `ast-grep` step over its changed files outside `target`, `build`, `bin`, `obj`, `vendor` and other build or dependency folders (the whole project with those folders excluded otherwise), plus one `text-check` step; both are guarded like fallow (`AVI12_LINT_FALLOW_MEMORY_MB`, `AVI12_LINT_FALLOW_TIME_LIMIT_MS`)
 - Kotlin: `ktlint` and `detekt` run from cached CLI jars over the repo's Kotlin files (changed ones with `--changed`), in the same watchdog; ktlint is batched to fit a Windows command line and detekt runs once with its list in an argument file; the report is one line per finding, `file:line:column  tool/rule  message`, then a count; Java 17 or newer is required
 - Rust: per Cargo root, `cargo fmt --check`, `cargo clippy`, `cargo machete` and `cargo deny check` as serial guarded steps, with the report as the tool prints it; a stale generated config or a manifest with its own `[lints]` fails the run
