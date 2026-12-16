@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { FIXTURES, findingsOf, materialize, runCli, TOOLS } from "./support/cpp.js";
+import { findingsOf, FIXTURES, materialize, runCli, TOOLS } from "./support/cpp.js";
 
 const FLAG = /\/\/ flag(-next)?: (.+)$/;
 const SUPPORTED_MAJOR = 22;
@@ -111,7 +111,9 @@ test("clang-tidy --fix is opt in: a finding stays unless AVI12_LINT_TIDY_FIX is 
   const fixing = runCli({
     directory,
     args: ["--fix"],
-    env: { AVI12_LINT_TIDY_FIX: "1" }
+    env: {
+      AVI12_LINT_TIDY_FIX: "1"
+    }
   });
   assert.match(readFileSync(source, "utf8"), /void\* none = nullptr;/, fixing.output);
 });

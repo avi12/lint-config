@@ -8,7 +8,7 @@ import { oxlintFindings, TS_ONLY } from "./support/tools.js";
 
 const SOURCE = "export const some_value = { x_y: 1 };\n";
 
-function lintWithOptions(options, source = SOURCE) {
+function lintWithOptions({ options, source = SOURCE }) {
   const directory = mkdtempSync(join(tmpdir(), "naming-"));
   try {
     const config = {
@@ -32,7 +32,11 @@ function lintWithOptions(options, source = SOURCE) {
 }
 
 test("a name is reported until an allowedNames entry carries it with a reason", () => {
-  assert.ok(lintWithOptions({}).length > 0);
+  assert.ok(
+    lintWithOptions({
+      options: {}
+    }).length > 0
+  );
   const allowed = {
     allowedNames: [
       {
@@ -41,7 +45,7 @@ test("a name is reported until an allowedNames entry carries it with a reason", 
       }
     ]
   };
-  assert.deepEqual(lintWithOptions(allowed), []);
+  assert.deepEqual(lintWithOptions({ options: allowed }), []);
 });
 
 test("a fileOverrides entry silences its files", () => {
@@ -53,11 +57,15 @@ test("a fileOverrides entry silences its files", () => {
       }
     ]
   };
-  assert.deepEqual(lintWithOptions(overridden), []);
+  assert.deepEqual(lintWithOptions({ options: overridden }), []);
 });
 
 test("an entry without a reason makes the rule fail loudly", () => {
-  const findings = lintWithOptions({ allowedNames: [{ names: ["some_value", "x_y"] }] });
+  const findings = lintWithOptions({
+    options: {
+      allowedNames: [{ names: ["some_value", "x_y"] }]
+    }
+  });
   assert.deepEqual(findings, ["undefined@0"]);
 });
 
@@ -101,7 +109,12 @@ const SELECTOR_NAMES = [
 ];
 
 test("allowedNames applies to every selector the rule checks", () => {
-  assert.ok(lintWithOptions({}, SELECTOR_SOURCE).length >= SELECTOR_NAMES.length);
+  assert.ok(
+    lintWithOptions({
+      options: {},
+      source: SELECTOR_SOURCE
+    }).length >= SELECTOR_NAMES.length
+  );
   const options = {
     allowedNames: [
       {
@@ -110,7 +123,13 @@ test("allowedNames applies to every selector the rule checks", () => {
       }
     ]
   };
-  assert.deepEqual(lintWithOptions(options, SELECTOR_SOURCE), []);
+  assert.deepEqual(
+    lintWithOptions({
+      options,
+      source: SELECTOR_SOURCE
+    }),
+    []
+  );
 });
 
 test("allowedPatterns applies to every selector the rule checks", () => {
@@ -122,5 +141,11 @@ test("allowedPatterns applies to every selector the rule checks", () => {
       }
     ]
   };
-  assert.deepEqual(lintWithOptions(options, SELECTOR_SOURCE), []);
+  assert.deepEqual(
+    lintWithOptions({
+      options,
+      source: SELECTOR_SOURCE
+    }),
+    []
+  );
 });

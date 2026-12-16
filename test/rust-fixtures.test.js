@@ -150,8 +150,8 @@ test("cargo machete passes a clean crate", { skip: !hasCargoTool("machete") }, (
 test("rust-config writes into a repo, treats CRLF files as current and keeps their line endings", () => {
   const directory = mkdtempSync(join(tmpdir(), "avi12-rust-cli-"));
   cpSync(join(FIXTURES, "ok"), directory, { recursive: true });
-  const run = args =>
-    spawnSync(process.execPath, [CLI, ...args], {
+  function run(args) {
+    return spawnSync(process.execPath, [CLI, ...args], {
       cwd: directory,
       encoding: "utf8",
       env: {
@@ -159,6 +159,7 @@ test("rust-config writes into a repo, treats CRLF files as current and keeps the
         AVI12_LINT_RUST_PRESET: PRESET_DIRECTORY
       }
     });
+  }
   spawnSync("git", ["init", "-q"], { cwd: directory });
   spawnSync("git", ["add", "-A"], { cwd: directory });
   assert.equal(run(["rust-config", "--check"]).status, 1);

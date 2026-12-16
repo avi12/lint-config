@@ -190,7 +190,11 @@ test("a full run plans fmt, clippy, machete and deny per root, serially, with th
 test("fix mode formats and lets clippy fix; a repo's own target directory and the shared choice are respected", () => {
   const [fmt, clippy] = steps({ isFix: true });
   assert.equal(fmt.command.includes("--check"), false);
-  assert.ok(clippy.command.includes("--fix") && clippy.command.includes("--allow-dirty") && clippy.command.includes("--allow-no-vcs"));
+  assert.ok(
+    clippy.command.includes("--fix") &&
+      clippy.command.includes("--allow-dirty") &&
+      clippy.command.includes("--allow-no-vcs")
+  );
   assert.equal(
     steps({
       env: {

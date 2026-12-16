@@ -69,20 +69,24 @@ test("docs/non-ts-languages.md carries the matrix exactly as rules.json renders 
 test("every tool rule id a cell names is in the committed id list of that tool", () => {
   const lists = new Map();
   const missing = [];
-  for (const row of rules.rules) {
-    for (const language of LANGUAGES) {
-      const [, text] = row[language];
-      for (const [tool, id] of extractIds({
-        language,
-        text
-      })) {
-        if (!lists.has(tool)) {
-          lists.set(tool, readToolIds(tool));
-        }
+  const cells = rules.rules.flatMap(row =>
+    LANGUAGES.map(language => ({
+      row,
+      language
+    }))
+  );
+  for (const { row, language } of cells) {
+    const [, text] = row[language];
+    for (const [tool, id] of extractIds({
+      language,
+      text
+    })) {
+      if (!lists.has(tool)) {
+        lists.set(tool, readToolIds(tool));
+      }
 
-        if (!lists.get(tool).has(id)) {
-          missing.push(`${row.id}/${language}: ${tool} ${id}`);
-        }
+      if (!lists.get(tool).has(id)) {
+        missing.push(`${row.id}/${language}: ${tool} ${id}`);
       }
     }
   }

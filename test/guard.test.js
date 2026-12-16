@@ -8,9 +8,9 @@ import {
   processTableCommand,
   treeUsage,
   watchdog
-} from "../packages/avi12-lint/src/guard.js";
+} from "lint-config/avi12-lint/guard";
 
-const MB = 1024 * 1024;
+const MEGABYTE = 1024 * 1024;
 
 function fakeClock() {
   let time = 0;
@@ -76,7 +76,7 @@ test("the process table command is PowerShell on Windows and ps elsewhere", () =
 test("the tree sums the pid and its descendants only", () => {
   const rows = parseProcessTable({
     text: "1 0 100\r\n10 1 2\n11 10 3\n12 11 4\n20 1 1000\njunk line",
-    unit: MB
+    unit: MEGABYTE
   });
   const usage = treeUsage({
     rows,

@@ -176,10 +176,7 @@
     }
   },
   "generated": {
-    "globs": [
-      "**/obj/**.cs",
-      "*.{g,g.i,generated,designer}.cs"
-    ],
+    "globs": ["**/obj/**.cs", "*.{g,g.i,generated,designer}.cs"],
     "options": {
       "generated_code": "true",
       "dotnet_diagnostic.RS0030.severity": "none"

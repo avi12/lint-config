@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { argumentBudget, batchCommands } from "lint-config/avi12-lint/batch";
 import {
   buildscriptFlags,
   cacheKey,
@@ -21,7 +22,6 @@ import { applyReplacements, mergeReplacements, parseFixes } from "lint-config/av
 import { detectLanguages } from "lint-config/avi12-lint/languages";
 import { plan } from "lint-config/avi12-lint/plan";
 
-import { argumentBudget, batchCommands } from "../packages/avi12-lint/src/batch.js";
 import { presetJson } from "./support/cpp.js";
 
 const TOOLS = {
@@ -44,8 +44,14 @@ function stepsOf(overrides = {}) {
   return cppSteps({
     files: FILES,
     local: {
-      sources: { include: ["^src/", "^include/"] },
-      database: { flat: { standard: "17" } }
+      sources: {
+        include: ["^src/", "^include/"]
+      },
+      database: {
+        flat: {
+          standard: "17"
+        }
+      }
     },
     tools: TOOLS,
     isFix: false,
@@ -62,8 +68,20 @@ test("the preset renders into a clang-format and a clang-tidy file that are stab
   assert.match(files.get(".clang-tidy"), /^WarningsAsErrors: '\*'$/m);
   assert.match(files.get(".clang-tidy"), /^ {2}-\*,$/m);
   assert.match(files.get(".clang-tidy"), /^#   misc-include-cleaner: /m);
-  assert.deepEqual(staleCppFiles({ files, existing: new Map(files) }), []);
-  assert.deepEqual(staleCppFiles({ files, existing: new Map() }), [".clang-format", ".clang-tidy"]);
+  assert.deepEqual(
+    staleCppFiles({
+      files,
+      existing: new Map(files)
+    }),
+    []
+  );
+  assert.deepEqual(
+    staleCppFiles({
+      files,
+      existing: new Map()
+    }),
+    [".clang-format", ".clang-tidy"]
+  );
 });
 
 test("a local file adds checks, switches checks off with a reason and sets options and format keys", () => {
@@ -76,9 +94,15 @@ test("a local file adds checks, switches checks off with a reason and sets optio
       },
       tidy: {
         enable: ["misc-include-cleaner"],
-        disable: { "readability-magic-numbers": "offsets mirror the reversed binary" },
-        options: { "readability-function-size.LineThreshold": "120" },
-        optionReasons: { "readability-function-size.LineThreshold": "the state machines are long by design" },
+        disable: {
+          "readability-magic-numbers": "offsets mirror the reversed binary"
+        },
+        options: {
+          "readability-function-size.LineThreshold": "120"
+        },
+        optionReasons: {
+          "readability-function-size.LineThreshold": "the state machines are long by design"
+        },
         headerFilterRegex: "^src/"
       }
     }
@@ -101,8 +125,12 @@ test("a disabled check without a reason, and an unknown key, are problems", () =
     preset: presetJson(),
     local: {
       tidy: {
-        disable: { "misc-no-recursion": " " },
-        options: { "readability-function-size.LineThreshold": "1" },
+        disable: {
+          "misc-no-recursion": " "
+        },
+        options: {
+          "readability-function-size.LineThreshold": "1"
+        },
         unknown: 1
       },
       extra: true
@@ -116,7 +144,11 @@ test("a disabled check without a reason, and an unknown key, are problems", () =
 test("the scope drops vendored and build folders and keeps the repo's include patterns", () => {
   const scope = cppScope({
     files: FILES,
-    local: { sources: { include: ["^src/", "^include/"] } }
+    local: {
+      sources: {
+        include: ["^src/", "^include/"]
+      }
+    }
   });
   assert.deepEqual(scope.units, ["src/a.cpp", "src/b.cpp"]);
   assert.deepEqual(scope.headers, ["src/a.h", "include/b.hpp"]);
@@ -124,7 +156,11 @@ test("the scope drops vendored and build folders and keeps the repo's include pa
   assert.deepEqual(everything.units, ["src/a.cpp", "src/b.cpp", "tests/t.cpp"]);
   const excluded = cppScope({
     files: FILES,
-    local: { sources: { exclude: ["^tests/"] } }
+    local: {
+      sources: {
+        exclude: ["^tests/"]
+      }
+    }
   });
   assert.deepEqual(excluded.units, ["src/a.cpp", "src/b.cpp"]);
 });
@@ -153,7 +189,9 @@ test("a fix run formats in place, and clang-tidy fix is opt in", () => {
   assert.equal(tidy.tidy.isFix, false);
   const [fixing, formatAfter] = stepsOf({
     isFix: true,
-    env: { AVI12_LINT_TIDY_FIX: "1" }
+    env: {
+      AVI12_LINT_TIDY_FIX: "1"
+    }
   });
   assert.equal(fixing.tidy.isFix, true);
   assert.equal(formatAfter.name, "clang-format");
@@ -170,10 +208,30 @@ test("a changed run limits both steps to the changed covered files, and a config
 });
 
 test("a missing tool or database leaves its step out, and says so", () => {
-  const [only] = stepsOf({ tools: { format: "clang-format" } });
+  const [only] = stepsOf({
+    tools: {
+      format: "clang-format"
+    }
+  });
   assert.equal(only.name, "clang-format");
-  assert.equal(stepsOf({ tools: { tidy: "clang-tidy" } }).length, 1);
-  assert.equal(stepsOf({ local: { sources: { include: ["^src/"] } } }).length, 1);
+  assert.equal(
+    stepsOf({
+      tools: {
+        tidy: "clang-tidy"
+      }
+    }).length,
+    1
+  );
+  assert.equal(
+    stepsOf({
+      local: {
+        sources: {
+          include: ["^src/"]
+        }
+      }
+    }).length,
+    1
+  );
   assert.deepEqual(
     cppNotices({
       tools: {},
@@ -183,7 +241,13 @@ test("a missing tool or database leaves its step out, and says so", () => {
     }).length,
     5
   );
-  assert.deepEqual(cppNotices({ tools: TOOLS, isPresetInstalled: true }), []);
+  assert.deepEqual(
+    cppNotices({
+      tools: TOOLS,
+      isPresetInstalled: true
+    }),
+    []
+  );
 });
 
 test("the planner adds the C++ steps next to the other languages", () => {
@@ -193,7 +257,11 @@ test("the planner adds the C++ steps next to the other languages", () => {
     cpp: {
       files: FILES,
       local: {
-        database: { flat: { standard: "17" } }
+        database: {
+          flat: {
+            standard: "17"
+          }
+        }
       },
       tools: TOOLS,
       env: {}
@@ -215,11 +283,49 @@ test("C++ is detected by CMake, a build file, a vcxproj or the lint config", () 
 });
 
 test("the pool is bounded by cpus, by memory, by the unit count and by the override", () => {
-  assert.equal(tidyPoolSize({ freeMegabytes: 64000, cpus: 32, unitCount: 100 }), 32);
-  assert.equal(tidyPoolSize({ freeMegabytes: 4500, cpus: 32, unitCount: 100 }), 10);
-  assert.equal(tidyPoolSize({ freeMegabytes: 100, cpus: 32, unitCount: 100 }), 1);
-  assert.equal(tidyPoolSize({ freeMegabytes: 64000, cpus: 32, unitCount: 3 }), 3);
-  assert.equal(tidyPoolSize({ freeMegabytes: 64000, cpus: 32, unitCount: 100, env: { AVI12_LINT_TIDY_JOBS: "4" } }), 4);
+  assert.equal(
+    tidyPoolSize({
+      freeMegabytes: 64000,
+      cpus: 32,
+      unitCount: 100
+    }),
+    32
+  );
+  assert.equal(
+    tidyPoolSize({
+      freeMegabytes: 4500,
+      cpus: 32,
+      unitCount: 100
+    }),
+    10
+  );
+  assert.equal(
+    tidyPoolSize({
+      freeMegabytes: 100,
+      cpus: 32,
+      unitCount: 100
+    }),
+    1
+  );
+  assert.equal(
+    tidyPoolSize({
+      freeMegabytes: 64000,
+      cpus: 32,
+      unitCount: 3
+    }),
+    3
+  );
+  assert.equal(
+    tidyPoolSize({
+      freeMegabytes: 64000,
+      cpus: 32,
+      unitCount: 100,
+      env: {
+        AVI12_LINT_TIDY_JOBS: "4"
+      }
+    }),
+    4
+  );
 });
 
 test("a command line splits on spaces outside quotes", () => {
@@ -327,9 +433,30 @@ test("a change reaches a unit directly or through a header it includes", () => {
     ["b.cpp", ["b.cpp"]]
   ]);
   const units = ["a.cpp", "b.cpp"];
-  assert.deepEqual(changedUnits({ units, closures, changedFiles: ["shared.h"] }), ["a.cpp"]);
-  assert.deepEqual(changedUnits({ units, closures, changedFiles: ["b.cpp"] }), ["b.cpp"]);
-  assert.deepEqual(changedUnits({ units, closures, changedFiles: ["other.h"] }), []);
+  assert.deepEqual(
+    changedUnits({
+      units,
+      closures,
+      changedFiles: ["shared.h"]
+    }),
+    ["a.cpp"]
+  );
+  assert.deepEqual(
+    changedUnits({
+      units,
+      closures,
+      changedFiles: ["b.cpp"]
+    }),
+    ["b.cpp"]
+  );
+  assert.deepEqual(
+    changedUnits({
+      units,
+      closures,
+      changedFiles: ["other.h"]
+    }),
+    []
+  );
 });
 
 test("the cache key changes with the tool, the config, the flags and any file in the closure", () => {
@@ -337,14 +464,48 @@ test("the cache key changes with the tool, the config, the flags and any file in
     toolVersion: "22.1.7",
     configHash: "c",
     argumentsList: ["clang-cl", "a.cpp"],
-    fileHashes: [{ file: "a.cpp", hash: "1" }]
+    fileHashes: [
+      {
+        file: "a.cpp",
+        hash: "1"
+      }
+    ]
   };
   const key = cacheKey(base);
   assert.equal(cacheKey({ ...base }), key);
-  assert.notEqual(cacheKey({ ...base, toolVersion: "22.1.8" }), key);
-  assert.notEqual(cacheKey({ ...base, configHash: "d" }), key);
-  assert.notEqual(cacheKey({ ...base, argumentsList: ["clang-cl", "/DX", "a.cpp"] }), key);
-  assert.notEqual(cacheKey({ ...base, fileHashes: [{ file: "a.cpp", hash: "2" }] }), key);
+  assert.notEqual(
+    cacheKey({
+      ...base,
+      toolVersion: "22.1.8"
+    }),
+    key
+  );
+  assert.notEqual(
+    cacheKey({
+      ...base,
+      configHash: "d"
+    }),
+    key
+  );
+  assert.notEqual(
+    cacheKey({
+      ...base,
+      argumentsList: ["clang-cl", "/DX", "a.cpp"]
+    }),
+    key
+  );
+  assert.notEqual(
+    cacheKey({
+      ...base,
+      fileHashes: [
+        {
+          file: "a.cpp",
+          hash: "2"
+        }
+      ]
+    }),
+    key
+  );
 });
 
 test("diagnostics repeat across units and collapse to one block each, without the summary lines", () => {
@@ -383,20 +544,56 @@ test("exported fixes parse, merge across units without duplicates or overlaps, a
   ].join("\n");
   const [diagnostic] = parseFixes(yaml);
   assert.deepEqual(diagnostic.replacements, [
-    { file: "C:/r/a.h", offset: 4, length: 3, text: "it's" },
-    { file: "C:/r/a.h", offset: 10, length: 1, text: "X\nA" }
+    {
+      file: "C:/r/a.h",
+      offset: 4,
+      length: 3,
+      text: "it's"
+    },
+    {
+      file: "C:/r/a.h",
+      offset: 10,
+      length: 1,
+      text: "X\nA"
+    }
   ]);
   const clash = {
     replacements: [
-      { file: "C:/r/a.h", offset: 5, length: 1, text: "overlap" },
-      { file: "C:/r/a.h", offset: 20, length: 1, text: "never applied alone" }
+      {
+        file: "C:/r/a.h",
+        offset: 5,
+        length: 1,
+        text: "overlap"
+      },
+      {
+        file: "C:/r/a.h",
+        offset: 20,
+        length: 1,
+        text: "never applied alone"
+      }
     ]
   };
   assert.deepEqual(mergeReplacements([diagnostic, diagnostic, clash]).get("C:/r/a.h"), diagnostic.replacements);
   const bytes = Buffer.from("int foo = 1;");
-  const renamed = applyReplacements({ bytes, replacements: [{ file: "f", offset: 4, length: 3, text: "bar" }] });
+  const renamed = applyReplacements({
+    bytes,
+    replacements: [
+      {
+        file: "f",
+        offset: 4,
+        length: 3,
+        text: "bar"
+      }
+    ]
+  });
   assert.equal(renamed.toString(), "int bar = 1;");
-  assert.equal(applyReplacements({ bytes, replacements: [] }).toString(), "int foo = 1;");
+  assert.equal(
+    applyReplacements({
+      bytes,
+      replacements: []
+    }).toString(),
+    "int foo = 1;"
+  );
 });
 
 test("a folder gets its own .clang-tidy that inherits the root one and changes only what it names", () => {
@@ -406,12 +603,20 @@ test("a folder gets its own .clang-tidy that inherits the root one and changes o
       tidy: {
         directories: {
           "app/test": {
-            disable: { "readability-magic-numbers": "tests state their expected numbers" },
-            options: { "readability-function-size.LineThreshold": "300" },
-            optionReasons: { "readability-function-size.LineThreshold": "a table of cases is long" }
+            disable: {
+              "readability-magic-numbers": "tests state their expected numbers"
+            },
+            options: {
+              "readability-function-size.LineThreshold": "300"
+            },
+            optionReasons: {
+              "readability-function-size.LineThreshold": "a table of cases is long"
+            }
           },
           "app/other": {
-            disable: { "misc-no-recursion": "" }
+            disable: {
+              "misc-no-recursion": ""
+            }
           }
         }
       }
@@ -428,7 +633,8 @@ test("a folder gets its own .clang-tidy that inherits the root one and changes o
 });
 
 test("two spellings of one header merge into one file, so its fixes apply once", () => {
-  const diagnostic = file => `  - DiagnosticName: x
+  function diagnostic(file) {
+    return `  - DiagnosticName: x
     DiagnosticMessage:
       Replacements:
         - FilePath:        '${file}'
@@ -436,6 +642,7 @@ test("two spellings of one header merge into one file, so its fixes apply once",
           Length:          3
           ReplacementText: 'bar'
 `;
+  }
   const merged = mergeReplacements([
     ...parseFixes(`---\nDiagnostics:\n${diagnostic("c:/r/test/../src/a.h")}`),
     ...parseFixes(`---\nDiagnostics:\n${diagnostic("C:/r/src/a.h")}`)

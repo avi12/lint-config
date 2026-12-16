@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { mergeFallowConfig } from "../packages/avi12-lint/src/fallow-config.js";
+import { mergeFallowConfig } from "lint-config/avi12-lint/fallow-config";
 
 const ROOT = join(import.meta.dirname, "..");
 const BIN = join(ROOT, "packages", "avi12-lint", "bin", "avi12-lint.js");

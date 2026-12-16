@@ -16,7 +16,8 @@
     {
       "files": ["test/**"],
       "rules": {
-        "no-magic-numbers": "off"
+        "no-magic-numbers": "off",
+        "house/no-magic-numbers": "off"
       }
     }
   ]

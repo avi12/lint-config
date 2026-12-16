@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { patchSvelteCheck } from "../packages/avi12-lint/src/svelte-check.js";
+import { patchSvelteCheck } from "lint-config/avi12-lint/svelte-check";
 
 const SVELTE_CHECK_SOURCE = `function tryParseTsGoVersion(tsconfigPath) {
     const pkg = tryParsePkg(tsconfigPath, '@typescript/native') ??

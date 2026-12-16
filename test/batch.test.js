@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { argumentBudget, batchCommands, runSequentially } from "../packages/avi12-lint/src/batch.js";
-import { plan } from "../packages/avi12-lint/src/plan.js";
+import { argumentBudget, batchCommands, runSequentially } from "lint-config/avi12-lint/batch";
+import { plan } from "lint-config/avi12-lint/plan";
 
 const MANY_FILES = Array.from({ length: 400 }, (_, i) => `packages/some/deep/folder/file-${i}.ts`);
 

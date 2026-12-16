@@ -122,11 +122,12 @@ test("detekt analyses a long file list in one run, so type resolution sees every
 });
 
 test("plan adds the Kotlin steps only when the runner prepared them", () => {
-  const names = given =>
-    plan({
+  function names(given) {
+    return plan({
       hasFile: () => false,
       ...given
     }).map(step => step.name);
+  }
   assert.deepEqual(names({ languages: ["kotlin"] }), ["text-check"]);
   assert.deepEqual(
     names({

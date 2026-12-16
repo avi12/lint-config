@@ -24,7 +24,7 @@ function makeWorld(texts) {
     exists: path => files.has(path),
     makeDirectory: () => undefined,
     hashText: text => createHash("sha256").update(text).digest("hex"),
-    run: async ({ command }) => {
+    async run({ command }) {
       if (command[1] === "--version") {
         return {
           status: 0,
@@ -69,7 +69,14 @@ function tidyOf(overrides = {}) {
   return {
     units: ["src/a.cpp", "src/b.cpp", "src/c.cpp"],
     changedFiles: undefined,
-    local: { database: { flat: { standard: "17", includes: ["src"] } } },
+    local: {
+      database: {
+        flat: {
+          standard: "17",
+          includes: ["src"]
+        }
+      }
+    },
     tool: "clang-tidy",
     isFix: false,
     limits: LIMITS,
@@ -88,18 +95,33 @@ const SOURCES = {
 
 test("the second run takes every unit from the cache and starts no clang-tidy", async () => {
   const world = makeWorld(SOURCES);
-  assert.equal(await runCppTidy({ tidy: tidyOf(), deps: world.deps }), 0);
+  assert.equal(
+    await runCppTidy({
+      tidy: tidyOf(),
+      deps: world.deps
+    }),
+    0
+  );
   assert.equal(world.runs.length, 3);
   assert.match(world.logs.at(-1), /3 units, 0 cached, 3 analysed/);
   world.runs.length = 0;
-  assert.equal(await runCppTidy({ tidy: tidyOf(), deps: world.deps }), 0);
+  assert.equal(
+    await runCppTidy({
+      tidy: tidyOf(),
+      deps: world.deps
+    }),
+    0
+  );
   assert.equal(world.runs.length, 0);
   assert.match(world.logs.at(-1), /3 units, 3 cached, 0 analysed/);
 });
 
 test("the compile database is written under .verify with one entry per unit", async () => {
   const world = makeWorld(SOURCES);
-  await runCppTidy({ tidy: tidyOf(), deps: world.deps });
+  await runCppTidy({
+    tidy: tidyOf(),
+    deps: world.deps
+  });
   const entries = JSON.parse(world.files.get("/r/.verify/clang-tidy/compile_commands.json"));
   assert.deepEqual(
     entries.map(({ file }) => file),
@@ -111,36 +133,63 @@ test("the compile database is written under .verify with one entry per unit", as
 
 test("editing a unit reruns only it, and editing a shared header reruns every unit that includes it", async () => {
   const world = makeWorld(SOURCES);
-  await runCppTidy({ tidy: tidyOf(), deps: world.deps });
+  await runCppTidy({
+    tidy: tidyOf(),
+    deps: world.deps
+  });
   world.runs.length = 0;
   world.files.set("/r/src/c.cpp", "int main() { return 0; }\n");
-  await runCppTidy({ tidy: tidyOf(), deps: world.deps });
+  await runCppTidy({
+    tidy: tidyOf(),
+    deps: world.deps
+  });
   assert.deepEqual(
     world.runs.map(command => command.at(-1)),
     ["/r/src/c.cpp"]
   );
   world.runs.length = 0;
   world.files.set("/r/src/shared.h", "#pragma once\nint x;\n");
-  await runCppTidy({ tidy: tidyOf(), deps: world.deps });
+  await runCppTidy({
+    tidy: tidyOf(),
+    deps: world.deps
+  });
   assert.deepEqual(world.runs.map(command => command.at(-1)).sort(), ["/r/src/a.cpp", "/r/src/b.cpp"]);
 });
 
 test("a changed config invalidates every unit", async () => {
   const world = makeWorld(SOURCES);
-  await runCppTidy({ tidy: tidyOf(), deps: world.deps });
+  await runCppTidy({
+    tidy: tidyOf(),
+    deps: world.deps
+  });
   world.runs.length = 0;
   world.files.set("/r/.clang-tidy", "Checks: y\n");
-  await runCppTidy({ tidy: tidyOf(), deps: world.deps });
+  await runCppTidy({
+    tidy: tidyOf(),
+    deps: world.deps
+  });
   assert.equal(world.runs.length, 3);
 });
 
 test("a failing unit is reported once, fails the run and is not cached", async () => {
   const world = makeWorld(SOURCES);
   world.failing.add("/r/src/c.cpp");
-  assert.equal(await runCppTidy({ tidy: tidyOf(), deps: world.deps }), 1);
+  assert.equal(
+    await runCppTidy({
+      tidy: tidyOf(),
+      deps: world.deps
+    }),
+    1
+  );
   assert.equal(world.logs.filter(text => text.includes("bad [some-check")).length, 1);
   world.runs.length = 0;
-  assert.equal(await runCppTidy({ tidy: tidyOf(), deps: world.deps }), 1);
+  assert.equal(
+    await runCppTidy({
+      tidy: tidyOf(),
+      deps: world.deps
+    }),
+    1
+  );
   assert.deepEqual(
     world.runs.map(command => command.at(-1)),
     ["/r/src/c.cpp"]
@@ -203,7 +252,10 @@ test("a fix run merges the fixes of every unit and applies them once, so a renam
 
     return run({ command });
   };
-  await runCppTidy({ tidy: tidyOf({ isFix: true }), deps: world.deps });
+  await runCppTidy({
+    tidy: tidyOf({ isFix: true }),
+    deps: world.deps
+  });
   assert.equal(written.get("/r/src/shared.h"), "int oldName;\n");
   assert.match(written.get("/r/src/a.cpp"), /^\/\/ seen\n#include/);
   assert.ok(world.runs.every(command => command.some(argument => argument.startsWith(EXPORT_FLAG))));
@@ -214,7 +266,10 @@ test("a fix run merges the fixes of every unit and applies them once, so a renam
 
 test("the pool runs units in parallel up to the cpu count", async () => {
   const world = makeWorld(SOURCES);
-  await runCppTidy({ tidy: tidyOf(), deps: world.deps });
+  await runCppTidy({
+    tidy: tidyOf(),
+    deps: world.deps
+  });
   assert.ok(world.peak() > 1 && world.peak() <= 3);
 });
 
@@ -225,7 +280,10 @@ test("the pool stops starting units while memory is over the limit and something
   world.deps.wait = async () => {
     isFull = false;
   };
-  await runCppTidy({ tidy: tidyOf(), deps: world.deps });
+  await runCppTidy({
+    tidy: tidyOf(),
+    deps: world.deps
+  });
   assert.equal(world.runs.length, 3);
 });
 
@@ -245,7 +303,10 @@ test("a heavy unit shrinks the pool: admission follows the measured cost of the 
   };
   world.deps.usageMegabytes = () => live * 3000;
   world.deps.wait = () => new Promise(done => setTimeout(done, 1));
-  await runCppTidy({ tidy: tidyOf({ units }), deps: world.deps });
+  await runCppTidy({
+    tidy: tidyOf({ units }),
+    deps: world.deps
+  });
   assert.equal(world.runs.length, 6);
   assert.ok(world.peak() <= 2, `peak ${world.peak()}`);
 });
@@ -289,11 +350,25 @@ test("findings inside an ignored path do not fail a unit, and one of ours still 
   };
   const tidy = tidyOf({
     local: {
-      database: { flat: { standard: "17" } },
-      tidy: { ignoredPaths: { "/build/": "generated" } }
+      database: {
+        flat: {
+          standard: "17"
+        }
+      },
+      tidy: {
+        ignoredPaths: {
+          "/build/": "generated"
+        }
+      }
     }
   });
-  assert.equal(await runCppTidy({ tidy, deps: world.deps }), 1);
+  assert.equal(
+    await runCppTidy({
+      tidy,
+      deps: world.deps
+    }),
+    1
+  );
   assert.deepEqual(
     world.logs.filter(text => text.includes("error:")),
     ["/r/src/b.cpp:1:1: error: mine [x,-warnings-as-errors]"]
