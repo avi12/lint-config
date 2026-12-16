@@ -1,0 +1,59 @@
+[
+  {
+    "name": "duplicate attributes are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-duplicate-attributes",
+        "message": "Duplicate attribute 'foo'.",
+        "line": 2,
+        "column": 25,
+        "endLine": 2,
+        "endColumn": 32
+      },
+      {
+        "ruleId": "vue/no-duplicate-attributes",
+        "message": "Duplicate attribute 'class'.",
+        "line": 3,
+        "column": 18,
+        "endLine": 3,
+        "endColumn": 27
+      },
+      {
+        "ruleId": "vue/no-duplicate-attributes",
+        "message": "Duplicate attribute 'style'.",
+        "line": 3,
+        "column": 39,
+        "endLine": 3,
+        "endColumn": 49
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "class and style coexistence can be disallowed",
+    "messages": [
+      {
+        "ruleId": "vue/no-duplicate-attributes",
+        "message": "Duplicate attribute 'class'.",
+        "line": 2,
+        "column": 18,
+        "endLine": 2,
+        "endColumn": 28
+      },
+      {
+        "ruleId": "vue/no-duplicate-attributes",
+        "message": "Duplicate attribute 'style'.",
+        "line": 2,
+        "column": 39,
+        "endLine": 2,
+        "endColumn": 49
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a static and bound class or style coexist by default",
+    "messages": [],
+    "output": null
+  }
+]

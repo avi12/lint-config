@@ -1,0 +1,49 @@
+[
+  {
+    "name": "a lone template is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-lone-template",
+        "message": "`<template>` require directive.",
+        "line": 3,
+        "column": 5,
+        "endLine": 3,
+        "endColumn": 15
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "v-if and slot templates pass",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "an id template is reported by default",
+    "messages": [
+      {
+        "ruleId": "vue/no-lone-template",
+        "message": "`<template>` require directive.",
+        "line": 3,
+        "column": 5,
+        "endLine": 3,
+        "endColumn": 22
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "ignoreAccessible lets id and ref through",
+    "messages": [
+      {
+        "ruleId": "vue/no-lone-template",
+        "message": "`<template>` require directive.",
+        "line": 5,
+        "column": 5,
+        "endLine": 5,
+        "endColumn": 25
+      }
+    ],
+    "output": null
+  }
+]

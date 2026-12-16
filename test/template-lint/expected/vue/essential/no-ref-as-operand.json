@@ -1,0 +1,133 @@
+[
+  {
+    "name": "refs used as operands are reported and fixed",
+    "messages": [
+      {
+        "ruleId": "vue/no-ref-as-operand",
+        "message": "Must use `.value` to read or write the value wrapped by `ref()`.",
+        "line": 4,
+        "column": 31,
+        "endLine": 4,
+        "endColumn": 36
+      },
+      {
+        "ruleId": "vue/no-ref-as-operand",
+        "message": "Must use `.value` to read or write the value wrapped by `ref()`.",
+        "line": 5,
+        "column": 1,
+        "endLine": 5,
+        "endColumn": 6
+      },
+      {
+        "ruleId": "vue/no-ref-as-operand",
+        "message": "Must use `.value` to read or write the value wrapped by `ref()`.",
+        "line": 6,
+        "column": 1,
+        "endLine": 6,
+        "endColumn": 6
+      },
+      {
+        "ruleId": "vue/no-ref-as-operand",
+        "message": "Must use `.value` to read or write the value wrapped by `ref()`.",
+        "line": 7,
+        "column": 5,
+        "endLine": 7,
+        "endColumn": 10
+      },
+      {
+        "ruleId": "vue/no-ref-as-operand",
+        "message": "Must use `.value` to read or write the value wrapped by `ref()`.",
+        "line": 8,
+        "column": 17,
+        "endLine": 8,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "vue/no-ref-as-operand",
+        "message": "Must use `.value` to read or write the value wrapped by `ref()`.",
+        "line": 9,
+        "column": 15,
+        "endLine": 9,
+        "endColumn": 20
+      }
+    ],
+    "output": "<script setup>\nimport { ref, computed } from \"vue\";\nconst count = ref(0);\nconst double = computed(() => count.value * 2);\ncount.value++;\ncount.value = 1;\nif (count.value) {}\nconst text = `${count.value}`;\nconst other = count.value.toFixed();\n</script>\n"
+  },
+  {
+    "name": "logical and conditional tests are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-ref-as-operand",
+        "message": "Must use `.value` to read or write the value wrapped by `ref()`.",
+        "line": 4,
+        "column": 11,
+        "endLine": 4,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "vue/no-ref-as-operand",
+        "message": "Must use `.value` to read or write the value wrapped by `ref()`.",
+        "line": 5,
+        "column": 11,
+        "endLine": 5,
+        "endColumn": 15
+      }
+    ],
+    "output": "<script setup>\nimport { ref } from \"vue\";\nconst flag = ref(false);\nconst a = flag.value || 1;\nconst b = flag.value ? 1 : 2;\n</script>\n"
+  },
+  {
+    "name": "emit arguments are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-ref-as-operand",
+        "message": "Must use `.value` to read or write the value wrapped by `ref()`.",
+        "line": 5,
+        "column": 16,
+        "endLine": 5,
+        "endColumn": 21
+      }
+    ],
+    "output": "<script setup>\nimport { ref } from \"vue\";\nconst emit = defineEmits([\"change\"]);\nconst value = ref(1);\nemit(\"change\", value.value);\n</script>\n"
+  },
+  {
+    "name": "setup context emit arguments are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-ref-as-operand",
+        "message": "Must use `.value` to read or write the value wrapped by `ref()`.",
+        "line": 6,
+        "column": 28,
+        "endLine": 6,
+        "endColumn": 33
+      }
+    ],
+    "output": "<script>\nimport { ref } from \"vue\";\nexport default {\n  setup(props, context) {\n    const value = ref(1);\n    context.emit(\"change\", value.value);\n    return {};\n  }\n};\n</script>\n"
+  },
+  {
+    "name": "toRefs and defineModel are tracked",
+    "messages": [
+      {
+        "ruleId": "vue/no-ref-as-operand",
+        "message": "Must use `.value` to read or write the value wrapped by `toRefs()`.",
+        "line": 5,
+        "column": 11,
+        "endLine": 5,
+        "endColumn": 12
+      },
+      {
+        "ruleId": "vue/no-ref-as-operand",
+        "message": "Must use `.value` to read or write the value wrapped by `defineModel()`.",
+        "line": 6,
+        "column": 11,
+        "endLine": 6,
+        "endColumn": 16
+      }
+    ],
+    "output": "<script setup>\nimport { toRefs, reactive } from \"vue\";\nconst { a } = toRefs(reactive({ a: 1 }));\nconst model = defineModel();\nconst c = a.value + 1;\nconst d = model.value + 1;\n</script>\n"
+  },
+  {
+    "name": "value access passes",
+    "messages": [],
+    "output": null
+  }
+]

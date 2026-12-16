@@ -1,0 +1,45 @@
+[
+  {
+    "name": "exports in script setup are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-export-in-script-setup",
+        "message": "`<script setup>` cannot contain ES module exports.",
+        "line": 2,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 7
+      },
+      {
+        "ruleId": "vue/no-export-in-script-setup",
+        "message": "`<script setup>` cannot contain ES module exports.",
+        "line": 3,
+        "column": 1,
+        "endLine": 3,
+        "endColumn": 25
+      },
+      {
+        "ruleId": "vue/no-export-in-script-setup",
+        "message": "`<script setup>` cannot contain ES module exports.",
+        "line": 4,
+        "column": 1,
+        "endLine": 4,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "vue/no-export-in-script-setup",
+        "message": "`<script setup>` cannot contain ES module exports.",
+        "line": 5,
+        "column": 1,
+        "endLine": 5,
+        "endColumn": 19
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "type exports and exports in a normal script are allowed",
+    "messages": [],
+    "output": null
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "name": "keycode modifiers are reported and fixed when known",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-v-on-number-modifiers",
+        "message": "'KeyboardEvent.keyCode' modifier on 'v-on' directive is deprecated. Using 'KeyboardEvent.key' instead.",
+        "line": 2,
+        "column": 17,
+        "endLine": 2,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "vue/no-deprecated-v-on-number-modifiers",
+        "message": "'KeyboardEvent.keyCode' modifier on 'v-on' directive is deprecated. Using 'KeyboardEvent.key' instead.",
+        "line": 2,
+        "column": 39,
+        "endLine": 2,
+        "endColumn": 41
+      },
+      {
+        "ruleId": "vue/no-deprecated-v-on-number-modifiers",
+        "message": "'KeyboardEvent.keyCode' modifier on 'v-on' directive is deprecated. Using 'KeyboardEvent.key' instead.",
+        "line": 2,
+        "column": 55,
+        "endLine": 2,
+        "endColumn": 58
+      }
+    ],
+    "output": "<template>\n  <input @keyup.enter=\"onEnter\" @keydown.a=\"onA\" @keyup.999=\"onOther\" />\n</template>\n"
+  },
+  {
+    "name": "digit modifiers and named keys are allowed",
+    "messages": [],
+    "output": null
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "name": "an object data is reported and wrapped in a function",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-data-object-declaration",
+        "message": "Object declaration on 'data' property is deprecated. Using function declaration instead.",
+        "line": 3,
+        "column": 3,
+        "endLine": 5,
+        "endColumn": 4
+      }
+    ],
+    "output": "<script>\nexport default {\n  data: function() {\nreturn {\n    count: 0\n  };\n}\n};\n</script>\n"
+  },
+  {
+    "name": "parentheses around the object are kept inside the function",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-data-object-declaration",
+        "message": "Object declaration on 'data' property is deprecated. Using function declaration instead.",
+        "line": 3,
+        "column": 3,
+        "endLine": 3,
+        "endColumn": 23
+      }
+    ],
+    "output": "<script>\nnew Vue({\n  data: function() {\nreturn ({ count: 0 });\n}\n});\n</script>\n"
+  },
+  {
+    "name": "function, arrow and identifier data are allowed",
+    "messages": [],
+    "output": null
+  }
+]

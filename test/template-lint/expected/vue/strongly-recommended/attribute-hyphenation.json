@@ -1,0 +1,87 @@
+[
+  {
+    "name": "camelCase attributes on components are reported",
+    "messages": [
+      {
+        "ruleId": "vue/attribute-hyphenation",
+        "message": "Attribute 'myProp' must be hyphenated.",
+        "line": 2,
+        "column": 11,
+        "endLine": 2,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "vue/attribute-hyphenation",
+        "message": "Attribute ':otherProp' must be hyphenated.",
+        "line": 2,
+        "column": 22,
+        "endLine": 2,
+        "endColumn": 36
+      },
+      {
+        "ruleId": "vue/attribute-hyphenation",
+        "message": "Attribute 'v-model:modelThing' must be hyphenated.",
+        "line": 2,
+        "column": 37,
+        "endLine": 2,
+        "endColumn": 59
+      }
+    ],
+    "output": "<template>\n  <MyComp my-prop=\"a\" :other-prop=\"b\" v-model:model-thing=\"c\" data-fooBar=\"d\" />\n</template>\n"
+  },
+  {
+    "name": "hyphenated and native attributes pass",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "unfixable names are reported without a fix",
+    "messages": [
+      {
+        "ruleId": "vue/attribute-hyphenation",
+        "message": "Attribute ':fooBar.sync' must be hyphenated.",
+        "line": 2,
+        "column": 23,
+        "endLine": 2,
+        "endColumn": 39
+      },
+      {
+        "ruleId": "vue/attribute-hyphenation",
+        "message": "Attribute ':MyProp' must be hyphenated.",
+        "line": 2,
+        "column": 40,
+        "endLine": 2,
+        "endColumn": 51
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "never reports hyphens",
+    "messages": [
+      {
+        "ruleId": "vue/attribute-hyphenation",
+        "message": "Attribute 'my-prop' can't be hyphenated.",
+        "line": 2,
+        "column": 11,
+        "endLine": 2,
+        "endColumn": 22
+      }
+    ],
+    "output": "<template>\n  <MyComp myProp=\"a\" myOther=\"b\" />\n</template>\n"
+  },
+  {
+    "name": "ignore and ignoreTags apply",
+    "messages": [
+      {
+        "ruleId": "vue/attribute-hyphenation",
+        "message": "Attribute 'someProp' must be hyphenated.",
+        "line": 5,
+        "column": 11,
+        "endLine": 5,
+        "endColumn": 23
+      }
+    ],
+    "output": "<template>\n  <div>\n    <MyComp fooBar=\"a\" />\n    <OtherComp barBaz=\"b\" />\n    <slot some-prop=\"c\" />\n  </div>\n</template>\n"
+  }
+]

@@ -1,0 +1,54 @@
+[
+  {
+    "name": "an unused ref is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-unused-refs",
+        "message": "'unused' is defined as ref, but never used.",
+        "line": 4,
+        "column": 16,
+        "endLine": 4,
+        "endColumn": 24
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "refs read in options script count as used",
+    "messages": [
+      {
+        "ruleId": "vue/no-unused-refs",
+        "message": "'c' is defined as ref, but never used.",
+        "line": 14,
+        "column": 12,
+        "endLine": 14,
+        "endColumn": 15
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "script setup bindings and useTemplateRef count as used",
+    "messages": [
+      {
+        "ruleId": "vue/no-unused-refs",
+        "message": "'stray' is defined as ref, but never used.",
+        "line": 11,
+        "column": 12,
+        "endLine": 11,
+        "endColumn": 19
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "an unknown $refs access disables the rule",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "setup return values count as used",
+    "messages": [],
+    "output": null
+  }
+]

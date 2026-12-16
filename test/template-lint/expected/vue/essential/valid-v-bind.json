@@ -1,0 +1,40 @@
+[
+  {
+    "name": "valid",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "bad modifier",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-bind",
+        "message": "'v-bind' directives don't support the modifier 'unknown'.",
+        "line": 2,
+        "column": 13,
+        "endLine": 2,
+        "endColumn": 20
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "missing value",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "empty value",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-bind",
+        "message": "'v-bind' directives require an attribute value.",
+        "line": 2,
+        "column": 8,
+        "endLine": 2,
+        "endColumn": 15
+      }
+    ],
+    "output": null
+  }
+]

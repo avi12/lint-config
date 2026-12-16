@@ -1,0 +1,100 @@
+[
+  {
+    "name": "reserved names in options are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-reserved-component-names",
+        "message": "Name \"div\" is reserved in HTML.",
+        "line": 3,
+        "column": 9,
+        "endLine": 3,
+        "endColumn": 14
+      },
+      {
+        "ruleId": "vue/no-reserved-component-names",
+        "message": "Name \"Button\" is reserved in HTML.",
+        "line": 5,
+        "column": 5,
+        "endLine": 5,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "vue/no-reserved-component-names",
+        "message": "Name \"font\" is reserved.",
+        "line": 6,
+        "column": 5,
+        "endLine": 6,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "vue/no-reserved-component-names",
+        "message": "Name \"annotation-xml\" is reserved.",
+        "line": 7,
+        "column": 5,
+        "endLine": 7,
+        "endColumn": 25
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "Vue.component with a reserved name is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-reserved-component-names",
+        "message": "Name \"Section\" is reserved in HTML.",
+        "line": 2,
+        "column": 15,
+        "endLine": 2,
+        "endColumn": 24
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "built-in components are reserved only when asked",
+    "messages": [
+      {
+        "ruleId": "vue/no-reserved-component-names",
+        "message": "Name \"transition\" is reserved in Vue.js.",
+        "line": 4,
+        "column": 5,
+        "endLine": 4,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "vue/no-reserved-component-names",
+        "message": "Name \"Teleport\" is reserved in Vue.js 3.x.",
+        "line": 5,
+        "column": 5,
+        "endLine": 5,
+        "endColumn": 17
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "htmlElementCaseSensitive allows capitalized names",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "defineOptions name is checked",
+    "messages": [
+      {
+        "ruleId": "vue/no-reserved-component-names",
+        "message": "Name \"table\" is reserved in HTML.",
+        "line": 2,
+        "column": 23,
+        "endLine": 2,
+        "endColumn": 30
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "ordinary names pass",
+    "messages": [],
+    "output": null
+  }
+]

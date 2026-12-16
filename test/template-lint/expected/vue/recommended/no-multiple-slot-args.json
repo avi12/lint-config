@@ -1,0 +1,37 @@
+[
+  {
+    "name": "multiple and spread slot args are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-multiple-slot-args",
+        "message": "Unexpected multiple arguments.",
+        "line": 5,
+        "column": 24,
+        "endLine": 5,
+        "endColumn": 25
+      },
+      {
+        "ruleId": "vue/no-multiple-slot-args",
+        "message": "Unexpected spread argument.",
+        "line": 6,
+        "column": 27,
+        "endLine": 6,
+        "endColumn": 34
+      },
+      {
+        "ruleId": "vue/no-multiple-slot-args",
+        "message": "Unexpected multiple arguments.",
+        "line": 7,
+        "column": 13,
+        "endLine": 7,
+        "endColumn": 14
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a single argument passes",
+    "messages": [],
+    "output": null
+  }
+]

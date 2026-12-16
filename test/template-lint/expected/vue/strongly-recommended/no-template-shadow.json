@@ -1,0 +1,64 @@
+[
+  {
+    "name": "v-for shadowing data is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-template-shadow",
+        "message": "Variable 'item' is already declared in the upper scope.",
+        "line": 14,
+        "column": 17,
+        "endLine": 14,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "message": "Variable 'idx' is already declared in the upper scope.",
+        "line": 14,
+        "column": 23,
+        "endLine": 14,
+        "endColumn": 26
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "message": "Variable 'item' is already declared in the upper scope.",
+        "line": 15,
+        "column": 20,
+        "endLine": 15,
+        "endColumn": 24
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "script setup bindings are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-template-shadow",
+        "message": "Variable 'row' is already declared in the upper scope.",
+        "line": 9,
+        "column": 16,
+        "endLine": 9,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "vue/no-template-shadow",
+        "message": "Variable 'cell' is already declared in the upper scope.",
+        "line": 10,
+        "column": 20,
+        "endLine": 10,
+        "endColumn": 24
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "allow lets a name through",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "unique names pass",
+    "messages": [],
+    "output": null
+  }
+]

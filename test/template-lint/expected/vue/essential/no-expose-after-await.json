@@ -1,0 +1,49 @@
+[
+  {
+    "name": "expose after await in setup is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-expose-after-await",
+        "message": "`expose` is forbidden after an `await` expression.",
+        "line": 7,
+        "column": 5,
+        "endLine": 7,
+        "endColumn": 21
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "context.expose after await is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-expose-after-await",
+        "message": "`expose` is forbidden after an `await` expression.",
+        "line": 5,
+        "column": 5,
+        "endLine": 5,
+        "endColumn": 21
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "defineExpose after await in script setup is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-expose-after-await",
+        "message": "`defineExpose` is forbidden after an `await` expression.",
+        "line": 3,
+        "column": 1,
+        "endLine": 3,
+        "endColumn": 23
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "expose before await and inside nested functions is allowed",
+    "messages": [],
+    "output": null
+  }
+]

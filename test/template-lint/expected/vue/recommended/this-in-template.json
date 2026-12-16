@@ -1,0 +1,56 @@
+[
+  {
+    "name": "this is reported and fixed by default",
+    "messages": [
+      {
+        "ruleId": "vue/this-in-template",
+        "message": "Unexpected usage of 'this'.",
+        "line": 2,
+        "column": 16,
+        "endLine": 2,
+        "endColumn": 20
+      },
+      {
+        "ruleId": "vue/this-in-template",
+        "message": "Unexpected usage of 'this'.",
+        "line": 2,
+        "column": 29,
+        "endLine": 2,
+        "endColumn": 33
+      }
+    ],
+    "output": "<template>\n  <div :class=\"cls\">{{ msg }} {{ this['foo-bar'] }} {{ this.default }}</div>\n</template>\n"
+  },
+  {
+    "name": "shadowed and plain names pass",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "always requires this",
+    "messages": [
+      {
+        "ruleId": "vue/this-in-template",
+        "message": "Expected 'this'.",
+        "line": 3,
+        "column": 24,
+        "endLine": 3,
+        "endColumn": 29
+      },
+      {
+        "ruleId": "vue/this-in-template",
+        "message": "Expected 'this'.",
+        "line": 3,
+        "column": 57,
+        "endLine": 3,
+        "endColumn": 60
+      }
+    ],
+    "output": "<template>\n  <ul>\n    <li v-for=\"item in this.items\" :key=\"item\">{{ item }} {{ this.msg }}</li>\n  </ul>\n</template>\n"
+  },
+  {
+    "name": "always is fine with this",
+    "messages": [],
+    "output": null
+  }
+]

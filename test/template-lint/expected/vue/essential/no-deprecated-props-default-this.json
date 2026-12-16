@@ -1,0 +1,29 @@
+[
+  {
+    "name": "this in a prop default factory is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-props-default-this",
+        "message": "Props default value factory functions no longer have access to `this`.",
+        "line": 7,
+        "column": 16,
+        "endLine": 7,
+        "endColumn": 20
+      },
+      {
+        "ruleId": "vue/no-deprecated-props-default-this",
+        "message": "Props default value factory functions no longer have access to `this`.",
+        "line": 12,
+        "column": 25,
+        "endLine": 12,
+        "endColumn": 29
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "Function props, nested functions and arrows are allowed",
+    "messages": [],
+    "output": null
+  }
+]

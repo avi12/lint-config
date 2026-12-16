@@ -1,0 +1,43 @@
+[
+  {
+    "name": "child content under v-html and v-text is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-child-content",
+        "message": "Child content is disallowed because it will be overwritten by the v-html directive.",
+        "line": 2,
+        "column": 22,
+        "endLine": 2,
+        "endColumn": 27
+      },
+      {
+        "ruleId": "vue/no-child-content",
+        "message": "Child content is disallowed because it will be overwritten by the v-text directive.",
+        "line": 3,
+        "column": 22,
+        "endLine": 6,
+        "endColumn": 3
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "additionalDirectives are checked",
+    "messages": [
+      {
+        "ruleId": "vue/no-child-content",
+        "message": "Child content is disallowed because it will be overwritten by the v-t directive.",
+        "line": 2,
+        "column": 18,
+        "endLine": 2,
+        "endColumn": 23
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "empty or whitespace children are allowed",
+    "messages": [],
+    "output": null
+  }
+]

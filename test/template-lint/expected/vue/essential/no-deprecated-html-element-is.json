@@ -1,0 +1,38 @@
+[
+  {
+    "name": "is and :is on HTML elements are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-html-element-is",
+        "message": "The `is` attribute on HTML element are deprecated.",
+        "line": 3,
+        "column": 12,
+        "endLine": 3,
+        "endColumn": 25
+      },
+      {
+        "ruleId": "vue/no-deprecated-html-element-is",
+        "message": "The `is` attribute on HTML element are deprecated.",
+        "line": 4,
+        "column": 9,
+        "endLine": 4,
+        "endColumn": 19
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "vue: prefixed is, components and SVG names are handled",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-html-element-is",
+        "message": "The `is` attribute on HTML element are deprecated.",
+        "line": 6,
+        "column": 18,
+        "endLine": 6,
+        "endColumn": 28
+      }
+    ],
+    "output": null
+  }
+]

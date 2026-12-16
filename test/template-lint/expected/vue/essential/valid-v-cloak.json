@@ -1,0 +1,37 @@
+[
+  {
+    "name": "valid",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "argument modifier value",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-cloak",
+        "message": "'v-cloak' directives require no argument.",
+        "line": 2,
+        "column": 16,
+        "endLine": 2,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "vue/valid-v-cloak",
+        "message": "'v-cloak' directives require no modifier.",
+        "line": 2,
+        "column": 20,
+        "endLine": 2,
+        "endColumn": 27
+      },
+      {
+        "ruleId": "vue/valid-v-cloak",
+        "message": "'v-cloak' directives require no attribute value.",
+        "line": 2,
+        "column": 28,
+        "endLine": 2,
+        "endColumn": 31
+      }
+    ],
+    "output": null
+  }
+]

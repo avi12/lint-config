@@ -1,0 +1,51 @@
+[
+  {
+    "name": "validators that never return true are reported",
+    "messages": [
+      {
+        "ruleId": "vue/return-in-emits-validator",
+        "message": "Expected to return a true value in \"a\" emits validator.",
+        "line": 4,
+        "column": 8,
+        "endLine": 4,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "vue/return-in-emits-validator",
+        "message": "Expected to return a true value in \"b\" emits validator.",
+        "line": 5,
+        "column": 6,
+        "endLine": 9,
+        "endColumn": 6
+      },
+      {
+        "ruleId": "vue/return-in-emits-validator",
+        "message": "Expected to return a boolean value in \"c\" emits validator.",
+        "line": 10,
+        "column": 8,
+        "endLine": 10,
+        "endColumn": 22
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "defineEmits validators are checked",
+    "messages": [
+      {
+        "ruleId": "vue/return-in-emits-validator",
+        "message": "Expected to return a boolean value in \"save\" emits validator.",
+        "line": 3,
+        "column": 9,
+        "endLine": 5,
+        "endColumn": 4
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "validators that can return true pass",
+    "messages": [],
+    "output": null
+  }
+]

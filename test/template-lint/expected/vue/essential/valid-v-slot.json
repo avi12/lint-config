@@ -1,0 +1,160 @@
+[
+  {
+    "name": "valid",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "owner not custom",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-slot",
+        "message": "'v-slot' directive must be owned by a custom element, but 'div' is not.",
+        "line": 2,
+        "column": 8,
+        "endLine": 2,
+        "endColumn": 18
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "named not on template",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-slot",
+        "message": "Named slots must use '<template>' on a custom element.",
+        "line": 2,
+        "column": 11,
+        "endLine": 2,
+        "endColumn": 25
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "default with named children",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-slot",
+        "message": "Default slot must use '<template>' on a custom element when there are other named slots.",
+        "line": 2,
+        "column": 11,
+        "endLine": 2,
+        "endColumn": 21
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "duplicate on element",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-slot",
+        "message": "Named slots must use '<template>' on a custom element.",
+        "line": 2,
+        "column": 22,
+        "endLine": 2,
+        "endColumn": 36
+      },
+      {
+        "ruleId": "vue/valid-v-slot",
+        "message": "An element cannot have multiple 'v-slot' directives.",
+        "line": 2,
+        "column": 22,
+        "endLine": 2,
+        "endColumn": 36
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "duplicate children",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-slot",
+        "message": "An element cannot have multiple '<template>' elements which are distributed to the same slot.",
+        "line": 2,
+        "column": 48,
+        "endLine": 2,
+        "endColumn": 52
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "scope arg",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-slot",
+        "message": "Dynamic argument of 'v-slot' directive cannot use that slot parameter.",
+        "line": 2,
+        "column": 21,
+        "endLine": 2,
+        "endColumn": 35
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "modifier",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-slot",
+        "message": "'v-slot' directive doesn't support any modifier.",
+        "line": 2,
+        "column": 32,
+        "endLine": 2,
+        "endColumn": 35
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "allowModifiers",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "require value",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-slot",
+        "message": "'v-slot' directive on a custom element requires that attribute value.",
+        "line": 2,
+        "column": 11,
+        "endLine": 2,
+        "endColumn": 17
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "v-for without var",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-slot",
+        "message": "An element cannot have multiple '<template>' elements which are distributed to the same slot.",
+        "line": 2,
+        "column": 39,
+        "endLine": 2,
+        "endColumn": 43
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "v-for with var",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-slot",
+        "message": "An element cannot have multiple '<template>' elements which are distributed to the same slot.",
+        "line": 2,
+        "column": 84,
+        "endLine": 2,
+        "endColumn": 88
+      }
+    ],
+    "output": null
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "in is reported and fixed to of",
+    "messages": [
+      {
+        "ruleId": "vue/v-for-delimiter-style",
+        "message": "Expected 'of' instead of 'in' in 'v-for'.",
+        "line": 3,
+        "column": 15,
+        "endLine": 3,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "vue/v-for-delimiter-style",
+        "message": "Expected 'of' instead of 'in' in 'v-for'.",
+        "line": 4,
+        "column": 15,
+        "endLine": 4,
+        "endColumn": 27
+      }
+    ],
+    "output": "<template>\n  <div>\n    <p v-for=\"x of xs\">{{ x }}</p>\n    <p v-for=\"(x, i) of xs\">{{ i }}</p>\n    <p v-for=\"x of xs\">{{ x }}</p>\n  </div>\n</template>\n"
+  },
+  {
+    "name": "the default prefers in",
+    "messages": [
+      {
+        "ruleId": "vue/v-for-delimiter-style",
+        "message": "Expected 'in' instead of 'of' in 'v-for'.",
+        "line": 3,
+        "column": 15,
+        "endLine": 3,
+        "endColumn": 22
+      }
+    ],
+    "output": "<template>\n  <div>\n    <p v-for=\"x in xs\">{{ x }}</p>\n    <p v-for=\"x in xs\">{{ x }}</p>\n  </div>\n</template>\n"
+  }
+]

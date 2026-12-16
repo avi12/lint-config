@@ -1,0 +1,40 @@
+[
+  {
+    "name": "valid",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "no child",
+    "messages": [
+      {
+        "ruleId": "vue/valid-template-root",
+        "message": "The template requires child element.",
+        "line": 1,
+        "column": 1,
+        "endLine": 3,
+        "endColumn": 12
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "src with children",
+    "messages": [
+      {
+        "ruleId": "vue/valid-template-root",
+        "message": "The template root with 'src' attribute is required to be empty.",
+        "line": 2,
+        "column": 3,
+        "endLine": 2,
+        "endColumn": 15
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "src empty",
+    "messages": [],
+    "output": null
+  }
+]

@@ -1,0 +1,49 @@
+[
+  {
+    "name": "slot-scope on a template is fixed to v-slot",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-slot-scope-attribute",
+        "message": "`slot-scope` are deprecated.",
+        "line": 3,
+        "column": 15,
+        "endLine": 3,
+        "endColumn": 25
+      }
+    ],
+    "output": "<template>\n  <LinkList>\n    <template v-slot=\"{ a }\">{{ a }}</template>\n  </LinkList>\n</template>\n"
+  },
+  {
+    "name": "slot-scope on an element is wrapped in a template",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-slot-scope-attribute",
+        "message": "`slot-scope` are deprecated.",
+        "line": 3,
+        "column": 8,
+        "endLine": 3,
+        "endColumn": 18
+      }
+    ],
+    "output": "<template>\n  <LinkList>\n    <template v-slot=\"{ a }\">\n<a>{{ a }}</a>\n</template>\n  </LinkList>\n</template>\n"
+  },
+  {
+    "name": "slot-scope next to slot is reported but not fixed",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-slot-scope-attribute",
+        "message": "`slot-scope` are deprecated.",
+        "line": 3,
+        "column": 20,
+        "endLine": 3,
+        "endColumn": 30
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "v-slot is allowed",
+    "messages": [],
+    "output": null
+  }
+]

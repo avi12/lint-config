@@ -1,0 +1,29 @@
+[
+  {
+    "name": "a key on a plain template is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-template-key",
+        "message": "'<template>' cannot be keyed. Place the key on real elements instead.",
+        "line": 4,
+        "column": 15,
+        "endLine": 4,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "vue/no-template-key",
+        "message": "'<template>' cannot be keyed. Place the key on real elements instead.",
+        "line": 5,
+        "column": 15,
+        "endLine": 5,
+        "endColumn": 23
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a key on a v-for template is allowed",
+    "messages": [],
+    "output": null
+  }
+]

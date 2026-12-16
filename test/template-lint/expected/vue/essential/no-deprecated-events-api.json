@@ -1,0 +1,45 @@
+[
+  {
+    "name": "$on, $off and $once on this are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-events-api",
+        "message": "The Events api `$on`, `$off` `$once` is deprecated. Using external library instead, for example mitt.",
+        "line": 4,
+        "column": 10,
+        "endLine": 4,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "vue/no-deprecated-events-api",
+        "message": "The Events api `$on`, `$off` `$once` is deprecated. Using external library instead, for example mitt.",
+        "line": 5,
+        "column": 10,
+        "endLine": 5,
+        "endColumn": 14
+      },
+      {
+        "ruleId": "vue/no-deprecated-events-api",
+        "message": "The Events api `$on`, `$off` `$once` is deprecated. Using external library instead, for example mitt.",
+        "line": 6,
+        "column": 11,
+        "endLine": 6,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "vue/no-deprecated-events-api",
+        "message": "The Events api `$on`, `$off` `$once` is deprecated. Using external library instead, for example mitt.",
+        "line": 7,
+        "column": 10,
+        "endLine": 7,
+        "endColumn": 15
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "$emit, optional calls and other objects are allowed",
+    "messages": [],
+    "output": null
+  }
+]

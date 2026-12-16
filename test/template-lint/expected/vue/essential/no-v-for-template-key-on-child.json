@@ -1,0 +1,21 @@
+[
+  {
+    "name": "a key using the iteration variable on a child is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-v-for-template-key-on-child",
+        "message": "`<template v-for>` key should be placed on the `<template>` tag.",
+        "line": 3,
+        "column": 10,
+        "endLine": 3,
+        "endColumn": 24
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "keys on the template, conditional children or unrelated keys are allowed",
+    "messages": [],
+    "output": null
+  }
+]

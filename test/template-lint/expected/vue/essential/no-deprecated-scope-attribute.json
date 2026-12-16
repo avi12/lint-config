@@ -1,0 +1,21 @@
+[
+  {
+    "name": "scope is reported and fixed to slot-scope",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-scope-attribute",
+        "message": "`scope` attributes are deprecated.",
+        "line": 3,
+        "column": 15,
+        "endLine": 3,
+        "endColumn": 20
+      }
+    ],
+    "output": "<template>\n  <ListComponent>\n    <template slot-scope=\"props\">{{ props.title }}</template>\n  </ListComponent>\n</template>\n"
+  },
+  {
+    "name": "slot-scope and v-slot are allowed",
+    "messages": [],
+    "output": null
+  }
+]

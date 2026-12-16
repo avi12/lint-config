@@ -1,0 +1,71 @@
+[
+  {
+    "name": "valid",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "style first",
+    "messages": [
+      {
+        "ruleId": "vue/block-order",
+        "message": "'<template>' should be above '<style>' on line 1.",
+        "line": 5,
+        "column": 1,
+        "endLine": 7,
+        "endColumn": 12
+      },
+      {
+        "ruleId": "vue/block-order",
+        "message": "'<script setup>' should be above '<template>' on line 5.",
+        "line": 9,
+        "column": 1,
+        "endLine": 11,
+        "endColumn": 10
+      }
+    ],
+    "output": "<script setup>\nconst a = 1;\n</script>\n\n<template>\n  <div>x</div>\n</template>\n\n<style>\n.a {}\n</style>\n"
+  },
+  {
+    "name": "attribute selector",
+    "messages": [
+      {
+        "ruleId": "vue/block-order",
+        "message": "'<script setup>' should be above '<template>' on line 1.",
+        "line": 5,
+        "column": 1,
+        "endLine": 7,
+        "endColumn": 10
+      }
+    ],
+    "output": "<script setup>\nconst a = 1;\n</script>\n\n<template>\n  <div>x</div>\n</template>\n"
+  },
+  {
+    "name": "bad selector",
+    "messages": [
+      {
+        "ruleId": "vue/block-order",
+        "message": "Unsupported pseudo selector: :hover.",
+        "line": 0,
+        "column": 1,
+        "endLine": 0,
+        "endColumn": 1
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "default order",
+    "messages": [
+      {
+        "ruleId": "vue/block-order",
+        "message": "'<template>' should be above '<style scoped>' on line 1.",
+        "line": 5,
+        "column": 1,
+        "endLine": 7,
+        "endColumn": 12
+      }
+    ],
+    "output": "<template>\n  <div>x</div>\n</template>\n\n<style scoped>\n.a {}\n</style>\n"
+  }
+]

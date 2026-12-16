@@ -1,0 +1,35 @@
+[
+  {
+    "name": "an object data is reported and wrapped",
+    "messages": [
+      {
+        "ruleId": "vue/no-shared-component-data",
+        "message": "`data` property in component must be a function.",
+        "line": 3,
+        "column": 3,
+        "endLine": 5,
+        "endColumn": 4
+      }
+    ],
+    "output": "<script>\nexport default {\n  data: function() {\nreturn {\n    count: 0\n  };\n}\n};\n</script>\n"
+  },
+  {
+    "name": "parentheses are wrapped too",
+    "messages": [
+      {
+        "ruleId": "vue/no-shared-component-data",
+        "message": "`data` property in component must be a function.",
+        "line": 3,
+        "column": 3,
+        "endLine": 3,
+        "endColumn": 23
+      }
+    ],
+    "output": "<script>\nVue.component(\"a\", {\n  data: function() {\nreturn ({ count: 0 });\n}\n});\n</script>\n"
+  },
+  {
+    "name": "function data passes",
+    "messages": [],
+    "output": null
+  }
+]

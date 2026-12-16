@@ -1,0 +1,90 @@
+[
+  {
+    "name": "longform is reported with shorthand",
+    "messages": [
+      {
+        "ruleId": "vue/v-bind-style",
+        "message": "Unexpected 'v-bind' before ':'.",
+        "line": 2,
+        "column": 8,
+        "endLine": 2,
+        "endColumn": 24
+      },
+      {
+        "ruleId": "vue/v-bind-style",
+        "message": "Unexpected 'v-bind' before ':'.",
+        "line": 2,
+        "column": 25,
+        "endLine": 2,
+        "endColumn": 42
+      }
+    ],
+    "output": "<template>\n  <div :foo=\"bar\" :a.prop=\"b\" />\n</template>\n"
+  },
+  {
+    "name": "shorthand is reported with longform",
+    "messages": [
+      {
+        "ruleId": "vue/v-bind-style",
+        "message": "Expected 'v-bind' before ':'.",
+        "line": 2,
+        "column": 8,
+        "endLine": 2,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "vue/v-bind-style",
+        "message": "Expected 'v-bind:' instead of '.'.",
+        "line": 2,
+        "column": 19,
+        "endLine": 2,
+        "endColumn": 29
+      }
+    ],
+    "output": "<template>\n  <div v-bind:foo=\"bar\" v-bind:baz.prop=\"qux\" />\n</template>\n"
+  },
+  {
+    "name": "same-name always",
+    "messages": [
+      {
+        "ruleId": "vue/v-bind-style",
+        "message": "Expected same-name shorthand.",
+        "line": 2,
+        "column": 8,
+        "endLine": 2,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "vue/v-bind-style",
+        "message": "Expected same-name shorthand.",
+        "line": 2,
+        "column": 19,
+        "endLine": 2,
+        "endColumn": 36
+      }
+    ],
+    "output": "<template>\n  <div :foo :my-name :other=\"x\" />\n</template>\n"
+  },
+  {
+    "name": "same-name never",
+    "messages": [
+      {
+        "ruleId": "vue/v-bind-style",
+        "message": "Unexpected same-name shorthand.",
+        "line": 2,
+        "column": 8,
+        "endLine": 2,
+        "endColumn": 12
+      },
+      {
+        "ruleId": "vue/v-bind-style",
+        "message": "Unexpected same-name shorthand.",
+        "line": 2,
+        "column": 13,
+        "endLine": 2,
+        "endColumn": 21
+      }
+    ],
+    "output": "<template>\n  <div :foo=\"foo\" :bar-baz=\"barBaz\" />\n</template>\n"
+  }
+]

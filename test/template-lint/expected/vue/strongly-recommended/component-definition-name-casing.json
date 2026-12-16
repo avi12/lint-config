@@ -1,0 +1,63 @@
+[
+  {
+    "name": "kebab names are reported and fixed",
+    "messages": [
+      {
+        "ruleId": "vue/component-definition-name-casing",
+        "message": "Property name \"my-component\" is not PascalCase.",
+        "line": 3,
+        "column": 9,
+        "endLine": 3,
+        "endColumn": 23
+      }
+    ],
+    "output": "<script>\nexport default {\n  name: \"MyComponent\"\n};\n</script>\n\n<template>\n  <div />\n</template>\n"
+  },
+  {
+    "name": "Vue.component names are checked",
+    "messages": [
+      {
+        "ruleId": "vue/component-definition-name-casing",
+        "message": "Property name \"my-comp\" is not PascalCase.",
+        "line": 2,
+        "column": 15,
+        "endLine": 2,
+        "endColumn": 24
+      }
+    ],
+    "output": "<script>\nVue.component(\"MyComp\", {});\nVue.component(\"Fine\", {});\n</script>\n\n<template>\n  <div />\n</template>\n"
+  },
+  {
+    "name": "kebab-case option",
+    "messages": [
+      {
+        "ruleId": "vue/component-definition-name-casing",
+        "message": "Property name \"MyComponent\" is not kebab-case.",
+        "line": 3,
+        "column": 9,
+        "endLine": 3,
+        "endColumn": 22
+      }
+    ],
+    "output": "<script>\nexport default {\n  name: \"my-component\"\n};\n</script>\n\n<template>\n  <div />\n</template>\n"
+  },
+  {
+    "name": "defineOptions name is checked",
+    "messages": [
+      {
+        "ruleId": "vue/component-definition-name-casing",
+        "message": "Property name \"foo-bar\" is not PascalCase.",
+        "line": 2,
+        "column": 23,
+        "endLine": 2,
+        "endColumn": 32
+      }
+    ],
+    "output": "<script setup lang=\"ts\">\ndefineOptions({ name: \"FooBar\" });\n</script>\n\n<template>\n  <div />\n</template>\n"
+  },
+  {
+    "name": "PascalCase passes",
+    "messages": [],
+    "output": null
+  }
+]

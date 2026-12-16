@@ -1,0 +1,29 @@
+[
+  {
+    "name": "native modifier is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-v-on-native-modifier",
+        "message": "'.native' modifier on 'v-on' directive is deprecated.",
+        "line": 2,
+        "column": 27,
+        "endLine": 2,
+        "endColumn": 33
+      },
+      {
+        "ruleId": "vue/no-deprecated-v-on-native-modifier",
+        "message": "'.native' modifier on 'v-on' directive is deprecated.",
+        "line": 2,
+        "column": 57,
+        "endLine": 2,
+        "endColumn": 63
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "native as an argument and other modifiers are allowed",
+    "messages": [],
+    "output": null
+  }
+]

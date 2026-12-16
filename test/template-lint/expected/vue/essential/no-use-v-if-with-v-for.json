@@ -1,0 +1,54 @@
+[
+  {
+    "name": "a v-if not using the iteration variable is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-use-v-if-with-v-for",
+        "message": "This 'v-if' should be moved to the wrapper element.",
+        "line": 4,
+        "column": 31,
+        "endLine": 4,
+        "endColumn": 43
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a v-if using the iteration variable of an identifier is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-use-v-if-with-v-for",
+        "message": "The 'items' variable inside 'v-for' directive should be replaced with a computed property that returns filtered array instead. You should not mix 'v-for' with 'v-if'.",
+        "line": 4,
+        "column": 31,
+        "endLine": 4,
+        "endColumn": 45
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a v-if using the iteration variable of an expression is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-use-v-if-with-v-for",
+        "message": "The 'list.items' expression inside 'v-for' directive should be replaced with a computed property that returns filtered array instead. You should not mix 'v-for' with 'v-if'.",
+        "line": 4,
+        "column": 36,
+        "endLine": 4,
+        "endColumn": 50
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "allowUsingIterationVar allows the iteration variable",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "v-if on a wrapper passes",
+    "messages": [],
+    "output": null
+  }
+]

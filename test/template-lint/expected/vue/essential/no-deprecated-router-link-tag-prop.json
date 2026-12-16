@@ -1,0 +1,43 @@
+[
+  {
+    "name": "tag and bound tag on RouterLink and router-link are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-router-link-tag-prop",
+        "message": "'tag' property on 'RouterLink' component is deprecated. Use scoped slots instead.",
+        "line": 2,
+        "column": 22,
+        "endLine": 2,
+        "endColumn": 25
+      },
+      {
+        "ruleId": "vue/no-deprecated-router-link-tag-prop",
+        "message": "'tag' property on 'router-link' component is deprecated. Use scoped slots instead.",
+        "line": 3,
+        "column": 24,
+        "endLine": 3,
+        "endColumn": 27
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a custom component list is checked",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-router-link-tag-prop",
+        "message": "'tag' property on 'NuxtLink' component is deprecated. Use scoped slots instead.",
+        "line": 2,
+        "column": 20,
+        "endLine": 2,
+        "endColumn": 23
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "RouterLink without tag is allowed",
+    "messages": [],
+    "output": null
+  }
+]

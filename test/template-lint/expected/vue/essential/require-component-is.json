@@ -1,0 +1,29 @@
+[
+  {
+    "name": "a component without v-bind:is is reported",
+    "messages": [
+      {
+        "ruleId": "vue/require-component-is",
+        "message": "Expected '<component>' elements to have 'v-bind:is' attribute.",
+        "line": 4,
+        "column": 5,
+        "endLine": 4,
+        "endColumn": 28
+      },
+      {
+        "ruleId": "vue/require-component-is",
+        "message": "Expected '<component>' elements to have 'v-bind:is' attribute.",
+        "line": 5,
+        "column": 5,
+        "endLine": 5,
+        "endColumn": 37
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "bound is passes",
+    "messages": [],
+    "output": null
+  }
+]

@@ -1,0 +1,21 @@
+[
+  {
+    "name": "v-is is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-v-is",
+        "message": "`v-is` directive is deprecated.",
+        "line": 2,
+        "column": 8,
+        "endLine": 2,
+        "endColumn": 12
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "is is allowed",
+    "messages": [],
+    "output": null
+  }
+]

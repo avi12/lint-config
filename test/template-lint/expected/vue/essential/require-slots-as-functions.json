@@ -1,0 +1,29 @@
+[
+  {
+    "name": "slots used as values are reported",
+    "messages": [
+      {
+        "ruleId": "vue/require-slots-as-functions",
+        "message": "Property in `$slots` should be used as function.",
+        "line": 5,
+        "column": 34,
+        "endLine": 5,
+        "endColumn": 41
+      },
+      {
+        "ruleId": "vue/require-slots-as-functions",
+        "message": "Property in `$slots` should be used as function.",
+        "line": 6,
+        "column": 31,
+        "endLine": 6,
+        "endColumn": 38
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "slots called as functions are allowed",
+    "messages": [],
+    "output": null
+  }
+]

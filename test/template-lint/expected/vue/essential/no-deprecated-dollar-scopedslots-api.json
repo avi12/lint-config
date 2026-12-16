@@ -1,0 +1,29 @@
+[
+  {
+    "name": "$scopedSlots is reported and fixed to $slots",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-dollar-scopedslots-api",
+        "message": "The `$scopedSlots` is deprecated.",
+        "line": 4,
+        "column": 17,
+        "endLine": 4,
+        "endColumn": 29
+      },
+      {
+        "ruleId": "vue/no-deprecated-dollar-scopedslots-api",
+        "message": "The `$scopedSlots` is deprecated.",
+        "line": 10,
+        "column": 14,
+        "endLine": 10,
+        "endColumn": 26
+      }
+    ],
+    "output": "<script>\nexport default {\n  render() {\n    return this.$slots.default();\n  }\n};\n</script>\n\n<template>\n  <div v-if=\"$slots.header\">x</div>\n</template>\n"
+  },
+  {
+    "name": "$slots is allowed",
+    "messages": [],
+    "output": null
+  }
+]

@@ -1,0 +1,145 @@
+[
+  {
+    "name": "valid",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "require key",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-for",
+        "message": "Custom elements in iteration require 'v-bind:key' directives.",
+        "line": 2,
+        "column": 8,
+        "endLine": 2,
+        "endColumn": 37
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "key not using var",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-for",
+        "message": "Expected 'v-bind:key' directive to use the variables which are defined by the 'v-for' directive.",
+        "line": 2,
+        "column": 34,
+        "endLine": 2,
+        "endColumn": 44
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "template child key",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-for",
+        "message": "Custom elements in iteration require 'v-bind:key' directives.",
+        "line": 2,
+        "column": 36,
+        "endLine": 2,
+        "endColumn": 44
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "argument modifier",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-for",
+        "message": "'v-for' directives require no argument.",
+        "line": 2,
+        "column": 19,
+        "endLine": 2,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "vue/valid-v-for",
+        "message": "'v-for' directives require no modifier.",
+        "line": 2,
+        "column": 23,
+        "endLine": 2,
+        "endColumn": 26
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "missing value",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-for",
+        "message": "'v-for' directives require that attribute value.",
+        "line": 2,
+        "column": 13,
+        "endLine": 2,
+        "endColumn": 18
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "unexpected expression",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "empty alias",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-for",
+        "message": "Invalid empty alias.",
+        "line": 2,
+        "column": 20,
+        "endLine": 2,
+        "endColumn": 34
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "invalid alias",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-for",
+        "message": "Invalid alias '{b}'.",
+        "line": 2,
+        "column": 23,
+        "endLine": 2,
+        "endColumn": 26
+      },
+      {
+        "ruleId": "vue/valid-v-for",
+        "message": "Invalid alias '[c]'.",
+        "line": 2,
+        "column": 27,
+        "endLine": 2,
+        "endColumn": 30
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "empty key alias",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-for",
+        "message": "Invalid empty alias.",
+        "line": 2,
+        "column": 20,
+        "endLine": 2,
+        "endColumn": 34
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "allowEmptyAlias",
+    "messages": [],
+    "output": null
+  }
+]

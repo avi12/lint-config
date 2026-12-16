@@ -1,0 +1,37 @@
+[
+  {
+    "name": "$listeners in the template and on this is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-dollar-listeners-api",
+        "message": "The `$listeners` is deprecated.",
+        "line": 6,
+        "column": 20,
+        "endLine": 6,
+        "endColumn": 30
+      },
+      {
+        "ruleId": "vue/no-deprecated-dollar-listeners-api",
+        "message": "The `$listeners` is deprecated.",
+        "line": 6,
+        "column": 35,
+        "endLine": 6,
+        "endColumn": 45
+      },
+      {
+        "ruleId": "vue/no-deprecated-dollar-listeners-api",
+        "message": "The `$listeners` is deprecated.",
+        "line": 13,
+        "column": 16,
+        "endLine": 13,
+        "endColumn": 26
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a local $listeners and code outside a component are allowed",
+    "messages": [],
+    "output": null
+  }
+]

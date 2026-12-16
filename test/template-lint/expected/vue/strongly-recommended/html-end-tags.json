@@ -1,0 +1,21 @@
+[
+  {
+    "name": "missing end tags are reported and fixed",
+    "messages": [
+      {
+        "ruleId": "vue/html-end-tags",
+        "message": "'<p>' should have end tag.",
+        "line": 3,
+        "column": 5,
+        "endLine": 3,
+        "endColumn": 8
+      }
+    ],
+    "output": "<template>\n  <div>\n    <p>text\n  </p></div>\n</template>\n"
+  },
+  {
+    "name": "void and self-closing elements pass",
+    "messages": [],
+    "output": null
+  }
+]

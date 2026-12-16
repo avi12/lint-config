@@ -1,0 +1,37 @@
+[
+  {
+    "name": "valid",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "argument modifier value",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-once",
+        "message": "'v-once' directives require no argument.",
+        "line": 2,
+        "column": 15,
+        "endLine": 2,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "vue/valid-v-once",
+        "message": "'v-once' directives require no modifier.",
+        "line": 2,
+        "column": 19,
+        "endLine": 2,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "vue/valid-v-once",
+        "message": "'v-once' directives require no attribute value.",
+        "line": 2,
+        "column": 23,
+        "endLine": 2,
+        "endColumn": 26
+      }
+    ],
+    "output": null
+  }
+]

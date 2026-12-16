@@ -1,0 +1,50 @@
+[
+  {
+    "name": "directives in the template produce no findings",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "reportUnusedDisableDirectives reports unused directives",
+    "messages": [
+      {
+        "ruleId": "vue/comment-directive",
+        "message": "Unused eslint-disable directive (no problems were reported).",
+        "line": 2,
+        "column": 3,
+        "endLine": 2,
+        "endColumn": 26
+      },
+      {
+        "ruleId": "vue/comment-directive",
+        "message": "Unused eslint-disable directive (no problems were reported from 'vue/a').",
+        "line": 5,
+        "column": 23,
+        "endLine": 5,
+        "endColumn": 28
+      },
+      {
+        "ruleId": "vue/comment-directive",
+        "message": "Unused eslint-disable directive (no problems were reported from 'vue/b').",
+        "line": 5,
+        "column": 29,
+        "endLine": 5,
+        "endColumn": 34
+      },
+      {
+        "ruleId": "vue/comment-directive",
+        "message": "Unused eslint-disable-next-line directive (no problems were reported from 'vue/c').",
+        "line": 6,
+        "column": 33,
+        "endLine": 6,
+        "endColumn": 38
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a file without directives produces no findings",
+    "messages": [],
+    "output": null
+  }
+]

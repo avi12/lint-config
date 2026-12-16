@@ -1,0 +1,35 @@
+[
+  {
+    "name": "an element without a key is reported",
+    "messages": [
+      {
+        "ruleId": "vue/require-v-for-key",
+        "message": "Elements in iteration expect to have 'v-bind:key' directives.",
+        "line": 4,
+        "column": 5,
+        "endLine": 4,
+        "endColumn": 31
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a template forwards the check to its children",
+    "messages": [
+      {
+        "ruleId": "vue/require-v-for-key",
+        "message": "Elements in iteration expect to have 'v-bind:key' directives.",
+        "line": 5,
+        "column": 7,
+        "endLine": 5,
+        "endColumn": 11
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "keyed elements and custom components pass",
+    "messages": [],
+    "output": null
+  }
+]

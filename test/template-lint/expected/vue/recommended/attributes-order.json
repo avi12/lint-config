@@ -1,0 +1,136 @@
+[
+  {
+    "name": "valid",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "out of order fixes",
+    "messages": [
+      {
+        "ruleId": "vue/attributes-order",
+        "message": "Attribute \"v-if\" should go before \"class\".",
+        "line": 2,
+        "column": 18,
+        "endLine": 2,
+        "endColumn": 26
+      },
+      {
+        "ruleId": "vue/attributes-order",
+        "message": "Attribute \"id\" should go before \"@click\".",
+        "line": 2,
+        "column": 38,
+        "endLine": 2,
+        "endColumn": 44
+      }
+    ],
+    "output": "<template>\n  <div v-if=\"b\" id=\"d\" class=\"a\" @click=\"c\"></div>\n</template>\n"
+  },
+  {
+    "name": "v-bind object suggestion",
+    "messages": [
+      {
+        "ruleId": "vue/attributes-order",
+        "message": "Attribute \"v-if\" should go before \"class\".",
+        "line": 2,
+        "column": 31,
+        "endLine": 2,
+        "endColumn": 39
+      }
+    ],
+    "output": "<template>\n  <div v-if=\"b\" v-bind=\"obj\" class=\"a\"></div>\n</template>\n"
+  },
+  {
+    "name": "alphabetical",
+    "messages": [
+      {
+        "ruleId": "vue/attributes-order",
+        "message": "Attribute \"alt\" should go before \"class\".",
+        "line": 2,
+        "column": 18,
+        "endLine": 2,
+        "endColumn": 25
+      }
+    ],
+    "output": "<template>\n  <div alt=\"b\" class=\"a\"></div>\n</template>\n"
+  },
+  {
+    "name": "custom order",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "other attr",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "custom order fails",
+    "messages": [
+      {
+        "ruleId": "vue/attributes-order",
+        "message": "Attribute \"@click\" should go before \"v-if\".",
+        "line": 2,
+        "column": 17,
+        "endLine": 2,
+        "endColumn": 27
+      }
+    ],
+    "output": "<template>\n  <div @click=\"a\" v-if=\"b\"></div>\n</template>\n"
+  },
+  {
+    "name": "grouped other attr fails",
+    "messages": [
+      {
+        "ruleId": "vue/attributes-order",
+        "message": "Attribute \"class\" should go before \"v-if\".",
+        "line": 2,
+        "column": 17,
+        "endLine": 2,
+        "endColumn": 26
+      }
+    ],
+    "output": "<template>\n  <div class=\"a\" v-if=\"b\"></div>\n</template>\n"
+  },
+  {
+    "name": "sortLineLength",
+    "messages": [
+      {
+        "ruleId": "vue/attributes-order",
+        "message": "Attribute \"id\" should go before \"class\".",
+        "line": 2,
+        "column": 21,
+        "endLine": 2,
+        "endColumn": 27
+      },
+      {
+        "ruleId": "vue/attributes-order",
+        "message": "Attribute \"title\" should go before \"class\".",
+        "line": 2,
+        "column": 28,
+        "endLine": 2,
+        "endColumn": 38
+      }
+    ],
+    "output": "<template>\n  <div id=\"b\" title=\"cc\" class=\"aaaa\"></div>\n</template>\n"
+  },
+  {
+    "name": "ignoreVBindObject",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "same name alphabetical",
+    "messages": [
+      {
+        "ruleId": "vue/attributes-order",
+        "message": "Attribute \"class\" should go before \":class\".",
+        "line": 2,
+        "column": 19,
+        "endLine": 2,
+        "endColumn": 28
+      }
+    ],
+    "output": "<template>\n  <div class=\"b\" :class=\"a\"></div>\n</template>\n"
+  }
+]

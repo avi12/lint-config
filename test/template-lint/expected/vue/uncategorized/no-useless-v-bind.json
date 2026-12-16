@@ -1,0 +1,64 @@
+[
+  {
+    "name": "string literal bindings are reported and fixed",
+    "messages": [
+      {
+        "ruleId": "vue/no-useless-v-bind",
+        "message": "Unexpected `v-bind` with a string literal value.",
+        "line": 3,
+        "column": 8,
+        "endLine": 3,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "vue/no-useless-v-bind",
+        "message": "Unexpected `v-bind` with a string literal value.",
+        "line": 3,
+        "column": 20,
+        "endLine": 3,
+        "endColumn": 40
+      },
+      {
+        "ruleId": "vue/no-useless-v-bind",
+        "message": "Unexpected `v-bind` with a string literal value.",
+        "line": 3,
+        "column": 41,
+        "endLine": 3,
+        "endColumn": 51
+      }
+    ],
+    "output": "<template>\n  <div>\n    <p id=\"foo\" title=\"bar\" alt='q' />\n    <p :data-a=\"'a\\\"b'\" />\n  </div>\n</template>\n"
+  },
+  {
+    "name": "comments and escapes are reported without a fix",
+    "messages": [
+      {
+        "ruleId": "vue/no-useless-v-bind",
+        "message": "Unexpected `v-bind` with a string literal value.",
+        "line": 3,
+        "column": 8,
+        "endLine": 3,
+        "endColumn": 27
+      },
+      {
+        "ruleId": "vue/no-useless-v-bind",
+        "message": "Unexpected `v-bind` with a string literal value.",
+        "line": 3,
+        "column": 28,
+        "endLine": 3,
+        "endColumn": 43
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "ignore options skip comments and escapes",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "dynamic values and modifiers are allowed",
+    "messages": [],
+    "output": null
+  }
+]

@@ -1,0 +1,43 @@
+[
+  {
+    "name": "an element without a toggle inside transition is reported",
+    "messages": [
+      {
+        "ruleId": "vue/require-toggle-inside-transition",
+        "message": "The element inside `<transition>` is expected to have a `v-if` or `v-show` directive.",
+        "line": 2,
+        "column": 15,
+        "endLine": 2,
+        "endColumn": 32
+      },
+      {
+        "ruleId": "vue/require-toggle-inside-transition",
+        "message": "The element inside `<transition>` is expected to have a `v-if` or `v-show` directive.",
+        "line": 3,
+        "column": 31,
+        "endLine": 3,
+        "endColumn": 36
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "additionalDirectives extend the list",
+    "messages": [
+      {
+        "ruleId": "vue/require-toggle-inside-transition",
+        "message": "The element inside `<transition>` is expected to have a `v-if`, `v-show`, `v-custom` or `v-other` directive.",
+        "line": 2,
+        "column": 15,
+        "endLine": 2,
+        "endColumn": 22
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "toggled elements, components, slots and appear are allowed",
+    "messages": [],
+    "output": null
+  }
+]

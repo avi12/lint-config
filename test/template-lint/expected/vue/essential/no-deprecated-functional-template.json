@@ -1,0 +1,21 @@
+[
+  {
+    "name": "a functional template is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-functional-template",
+        "message": "The `functional` template are deprecated.",
+        "line": 1,
+        "column": 11,
+        "endLine": 1,
+        "endColumn": 21
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a plain template is allowed",
+    "messages": [],
+    "output": null
+  }
+]

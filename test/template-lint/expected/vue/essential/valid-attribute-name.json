@@ -1,0 +1,40 @@
+[
+  {
+    "name": "valid",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "invalid static",
+    "messages": [
+      {
+        "ruleId": "vue/valid-attribute-name",
+        "message": "Attribute name 0abc is not valid.",
+        "line": 2,
+        "column": 8,
+        "endLine": 2,
+        "endColumn": 16
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "invalid bind",
+    "messages": [
+      {
+        "ruleId": "vue/valid-attribute-name",
+        "message": "Attribute name 0abc is not valid.",
+        "line": 2,
+        "column": 8,
+        "endLine": 2,
+        "endColumn": 17
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "component ignored",
+    "messages": [],
+    "output": null
+  }
+]

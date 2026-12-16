@@ -1,0 +1,127 @@
+[
+  {
+    "name": "empty elements must self-close with defaults",
+    "messages": [
+      {
+        "ruleId": "vue/html-self-closing",
+        "message": "Require self-closing on HTML elements (<span>).",
+        "line": 3,
+        "column": 11,
+        "endLine": 3,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "vue/html-self-closing",
+        "message": "Require self-closing on Vue.js custom components (<MyComp>).",
+        "line": 5,
+        "column": 13,
+        "endLine": 5,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "vue/html-self-closing",
+        "message": "Require self-closing on SVG elements (<path>).",
+        "line": 6,
+        "column": 16,
+        "endLine": 6,
+        "endColumn": 23
+      },
+      {
+        "ruleId": "vue/html-self-closing",
+        "message": "Require self-closing on MathML elements (<mi>).",
+        "line": 7,
+        "column": 15,
+        "endLine": 7,
+        "endColumn": 20
+      }
+    ],
+    "output": "<template>\n  <div>\n    <span />\n    <img>\n    <MyComp />\n    <svg><path /></svg>\n    <math><mi /></math>\n  </div>\n</template>\n"
+  },
+  {
+    "name": "void self-closing is disallowed by default",
+    "messages": [
+      {
+        "ruleId": "vue/html-self-closing",
+        "message": "Disallow self-closing on HTML void elements (<img/>).",
+        "line": 3,
+        "column": 9,
+        "endLine": 3,
+        "endColumn": 11
+      }
+    ],
+    "output": "<template>\n  <div>\n    <img>\n  </div>\n</template>\n"
+  },
+  {
+    "name": "preset options",
+    "messages": [
+      {
+        "ruleId": "vue/html-self-closing",
+        "message": "Require self-closing on HTML elements (<span>).",
+        "line": 3,
+        "column": 11,
+        "endLine": 3,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "vue/html-self-closing",
+        "message": "Require self-closing on HTML void elements (<img>).",
+        "line": 4,
+        "column": 5,
+        "endLine": 4,
+        "endColumn": 10
+      },
+      {
+        "ruleId": "vue/html-self-closing",
+        "message": "Require self-closing on Vue.js custom components (<MyComp>).",
+        "line": 6,
+        "column": 13,
+        "endLine": 6,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "vue/html-self-closing",
+        "message": "Require self-closing on Vue.js custom components (<template>).",
+        "line": 7,
+        "column": 24,
+        "endLine": 7,
+        "endColumn": 35
+      }
+    ],
+    "output": "<template>\n  <div>\n    <span />\n    <img />\n    <br/>\n    <MyComp />\n    <template v-if=\"a\" />\n  </div>\n</template>\n"
+  },
+  {
+    "name": "never disallows self-closing",
+    "messages": [
+      {
+        "ruleId": "vue/html-self-closing",
+        "message": "Disallow self-closing on HTML elements (<span/>).",
+        "line": 3,
+        "column": 11,
+        "endLine": 3,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "vue/html-self-closing",
+        "message": "Disallow self-closing on Vue.js custom components (<MyComp/>).",
+        "line": 4,
+        "column": 12,
+        "endLine": 4,
+        "endColumn": 14
+      },
+      {
+        "ruleId": "vue/html-self-closing",
+        "message": "Disallow self-closing on SVG elements (<path/>).",
+        "line": 5,
+        "column": 16,
+        "endLine": 5,
+        "endColumn": 18
+      }
+    ],
+    "output": "<template>\n  <div>\n    <span ></span>\n    <MyComp></MyComp>\n    <svg><path ></path></svg>\n  </div>\n</template>\n"
+  },
+  {
+    "name": "non-empty elements pass",
+    "messages": [],
+    "output": null
+  }
+]

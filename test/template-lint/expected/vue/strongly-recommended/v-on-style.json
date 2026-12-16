@@ -1,0 +1,30 @@
+[
+  {
+    "name": "longform is reported",
+    "messages": [
+      {
+        "ruleId": "vue/v-on-style",
+        "message": "Expected '@' instead of 'v-on:'.",
+        "line": 2,
+        "column": 8,
+        "endLine": 2,
+        "endColumn": 23
+      }
+    ],
+    "output": "<template>\n  <div @click=\"go\" @input=\"go\" />\n</template>\n"
+  },
+  {
+    "name": "shorthand is reported with longform",
+    "messages": [
+      {
+        "ruleId": "vue/v-on-style",
+        "message": "Expected 'v-on:' instead of '@'.",
+        "line": 2,
+        "column": 8,
+        "endLine": 2,
+        "endColumn": 19
+      }
+    ],
+    "output": "<template>\n  <div v-on:click=\"go\" v-on:input=\"go\" />\n</template>\n"
+  }
+]

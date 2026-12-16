@@ -1,0 +1,87 @@
+[
+  {
+    "name": "props without defaults are reported",
+    "messages": [
+      {
+        "ruleId": "vue/require-default-prop",
+        "message": "Prop 'a' requires default value to be set.",
+        "line": 4,
+        "column": 5,
+        "endLine": 4,
+        "endColumn": 14
+      },
+      {
+        "ruleId": "vue/require-default-prop",
+        "message": "Prop 'b' requires default value to be set.",
+        "line": 5,
+        "column": 5,
+        "endLine": 5,
+        "endColumn": 24
+      },
+      {
+        "ruleId": "vue/require-default-prop",
+        "message": "Prop '[key]' requires default value to be set.",
+        "line": 10,
+        "column": 5,
+        "endLine": 10,
+        "endColumn": 18
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "type props without withDefaults are not checked",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "withDefaults gaps are reported",
+    "messages": [
+      {
+        "ruleId": "vue/require-default-prop",
+        "message": "Prop 'b' requires default value to be set.",
+        "line": 2,
+        "column": 40,
+        "endLine": 2,
+        "endColumn": 51
+      },
+      {
+        "ruleId": "vue/require-default-prop",
+        "message": "Prop 'd' requires default value to be set.",
+        "line": 2,
+        "column": 65,
+        "endLine": 2,
+        "endColumn": 75
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "props destructure defaults",
+    "messages": [
+      {
+        "ruleId": "vue/require-default-prop",
+        "message": "Prop 'b' requires default value to be set.",
+        "line": 2,
+        "column": 48,
+        "endLine": 2,
+        "endColumn": 58
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "runtime defineProps",
+    "messages": [
+      {
+        "ruleId": "vue/require-default-prop",
+        "message": "Prop 'a' requires default value to be set.",
+        "line": 3,
+        "column": 3,
+        "endLine": 3,
+        "endColumn": 12
+      }
+    ],
+    "output": null
+  }
+]

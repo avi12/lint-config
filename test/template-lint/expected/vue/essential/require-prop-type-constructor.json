@@ -1,0 +1,67 @@
+[
+  {
+    "name": "string types are reported and fixed",
+    "messages": [
+      {
+        "ruleId": "vue/require-prop-type-constructor",
+        "message": "The \"a\" property should be a constructor.",
+        "line": 4,
+        "column": 8,
+        "endLine": 4,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "vue/require-prop-type-constructor",
+        "message": "The \"b\" property should be a constructor.",
+        "line": 5,
+        "column": 16,
+        "endLine": 5,
+        "endColumn": 24
+      },
+      {
+        "ruleId": "vue/require-prop-type-constructor",
+        "message": "The \"c\" property should be a constructor.",
+        "line": 6,
+        "column": 9,
+        "endLine": 6,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "vue/require-prop-type-constructor",
+        "message": "The \"d\" property should be a constructor.",
+        "line": 7,
+        "column": 8,
+        "endLine": 7,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "vue/require-prop-type-constructor",
+        "message": "The \"e\" property should be a constructor.",
+        "line": 8,
+        "column": 8,
+        "endLine": 8,
+        "endColumn": 13
+      }
+    ],
+    "output": "<script>\nexport default {\n  props: {\n    a: String,\n    b: { type: Number },\n    c: [Boolean, Array],\n    d: Object,\n    e: 1 + 1,\n    f: null\n  }\n};\n</script>\n"
+  },
+  {
+    "name": "defineProps is checked",
+    "messages": [
+      {
+        "ruleId": "vue/require-prop-type-constructor",
+        "message": "The \"a\" property should be a constructor.",
+        "line": 2,
+        "column": 26,
+        "endLine": 2,
+        "endColumn": 34
+      }
+    ],
+    "output": "<script setup>\ndefineProps({ a: { type: String } });\n</script>\n"
+  },
+  {
+    "name": "constructors pass",
+    "messages": [],
+    "output": null
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "name": "two components are reported",
+    "messages": [
+      {
+        "ruleId": "vue/one-component-per-file",
+        "message": "There is more than one component in this file.",
+        "line": 2,
+        "column": 20,
+        "endLine": 2,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "vue/one-component-per-file",
+        "message": "There is more than one component in this file.",
+        "line": 3,
+        "column": 20,
+        "endLine": 3,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "vue/one-component-per-file",
+        "message": "There is more than one component in this file.",
+        "line": 4,
+        "column": 16,
+        "endLine": 4,
+        "endColumn": 18
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "mixins do not count",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "one component passes",
+    "messages": [],
+    "output": null
+  }
+]

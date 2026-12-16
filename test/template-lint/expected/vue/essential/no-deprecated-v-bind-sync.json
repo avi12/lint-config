@@ -1,0 +1,51 @@
+[
+  {
+    "name": "sync is reported and fixed to v-model",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-v-bind-sync",
+        "message": "'.sync' modifier on 'v-bind' directive is deprecated. Use 'v-model:propName' instead.",
+        "line": 2,
+        "column": 16,
+        "endLine": 2,
+        "endColumn": 42
+      },
+      {
+        "ruleId": "vue/no-deprecated-v-bind-sync",
+        "message": "'.sync' modifier on 'v-bind' directive is deprecated. Use 'v-model:propName' instead.",
+        "line": 3,
+        "column": 16,
+        "endLine": 3,
+        "endColumn": 36
+      }
+    ],
+    "output": "<template>\n  <MyComponent v-model:propName=\"foo\" />\n  <MyComponent v-model:propName=\"foo\" />\n</template>\n"
+  },
+  {
+    "name": "sync with other modifiers or a dynamic argument is reported only",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-v-bind-sync",
+        "message": "'.sync' modifier on 'v-bind' directive is deprecated. Use 'v-model:propName' instead.",
+        "line": 2,
+        "column": 16,
+        "endLine": 2,
+        "endColumn": 42
+      },
+      {
+        "ruleId": "vue/no-deprecated-v-bind-sync",
+        "message": "'.sync' modifier on 'v-bind' directive is deprecated. Use 'v-model:propName' instead.",
+        "line": 3,
+        "column": 16,
+        "endLine": 3,
+        "endColumn": 33
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "v-model and plain binds are allowed",
+    "messages": [],
+    "output": null
+  }
+]

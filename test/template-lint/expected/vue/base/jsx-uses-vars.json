@@ -1,0 +1,7 @@
+[
+  {
+    "name": "a component without JSX produces no findings",
+    "messages": [],
+    "output": null
+  }
+]

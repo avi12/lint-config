@@ -1,0 +1,37 @@
+[
+  {
+    "name": "valid",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "argument modifier value",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-pre",
+        "message": "'v-pre' directives require no argument.",
+        "line": 2,
+        "column": 14,
+        "endLine": 2,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "vue/valid-v-pre",
+        "message": "'v-pre' directives require no modifier.",
+        "line": 2,
+        "column": 18,
+        "endLine": 2,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "vue/valid-v-pre",
+        "message": "'v-pre' directives require no attribute value.",
+        "line": 2,
+        "column": 22,
+        "endLine": 2,
+        "endColumn": 25
+      }
+    ],
+    "output": null
+  }
+]

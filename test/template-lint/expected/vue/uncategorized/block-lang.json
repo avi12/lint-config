@@ -1,0 +1,93 @@
+[
+  {
+    "name": "a missing script lang is reported with the preset",
+    "messages": [
+      {
+        "ruleId": "vue/block-lang",
+        "message": "The 'lang' attribute of '<script>' is missing.",
+        "line": 1,
+        "column": 1,
+        "endLine": 1,
+        "endColumn": 15
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a wrong script lang is reported with the preset",
+    "messages": [
+      {
+        "ruleId": "vue/block-lang",
+        "message": "Only 'ts' can be used for the 'lang' attribute of '<script>'.",
+        "line": 1,
+        "column": 15,
+        "endLine": 1,
+        "endColumn": 25
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "ts passes with the preset",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "the defaults report any explicit lang",
+    "messages": [
+      {
+        "ruleId": "vue/block-lang",
+        "message": "Do not explicitly specify the default language for the 'lang' attribute of '<script>'.",
+        "line": 1,
+        "column": 9,
+        "endLine": 1,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "vue/block-lang",
+        "message": "Do not specify the 'lang' attribute of '<template>'.",
+        "line": 4,
+        "column": 11,
+        "endLine": 4,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "vue/block-lang",
+        "message": "Do not specify the 'lang' attribute of '<style>'.",
+        "line": 8,
+        "column": 8,
+        "endLine": 8,
+        "endColumn": 19
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "allowNoLang with several languages reports the phrase",
+    "messages": [
+      {
+        "ruleId": "vue/block-lang",
+        "message": "Only 'ts', and 'tsx' can be used for the 'lang' attribute of '<script>'. Or, not specifying the 'lang' attribute is allowed.",
+        "line": 1,
+        "column": 9,
+        "endLine": 1,
+        "endColumn": 22
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a required block that is missing is reported",
+    "messages": [
+      {
+        "ruleId": "vue/block-lang",
+        "message": "The '<script>' block is missing.",
+        "line": 1,
+        "column": 1,
+        "endLine": 1,
+        "endColumn": 1
+      }
+    ],
+    "output": null
+  }
+]

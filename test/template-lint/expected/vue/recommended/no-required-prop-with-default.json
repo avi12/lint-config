@@ -1,0 +1,91 @@
+[
+  {
+    "name": "a required options prop with a default is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-required-prop-with-default",
+        "message": "Prop \"name\" should be optional.",
+        "line": 4,
+        "column": 5,
+        "endLine": 8,
+        "endColumn": 6
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "autofix makes an options prop optional",
+    "messages": [
+      {
+        "ruleId": "vue/no-required-prop-with-default",
+        "message": "Prop \"name\" should be optional.",
+        "line": 4,
+        "column": 5,
+        "endLine": 8,
+        "endColumn": 6
+      }
+    ],
+    "output": "<script>\nexport default {\n  props: {\n    name: {\n      type: String,\n      required: false,\n      default: \"x\"\n    }\n  }\n};\n</script>\n"
+  },
+  {
+    "name": "withDefaults on a type literal is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-required-prop-with-default",
+        "message": "Prop \"name\" should be optional.",
+        "line": 2,
+        "column": 28,
+        "endLine": 2,
+        "endColumn": 41
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "autofix adds the question mark on an interface prop",
+    "messages": [
+      {
+        "ruleId": "vue/no-required-prop-with-default",
+        "message": "Prop \"name\" should be optional.",
+        "line": 3,
+        "column": 3,
+        "endLine": 3,
+        "endColumn": 16
+      }
+    ],
+    "output": "<script setup lang=\"ts\">\ninterface Props {\n  name?: string;\n  title: string;\n}\nconst props = withDefaults(defineProps<Props>(), {\n  name: \"x\"\n});\n</script>\n"
+  },
+  {
+    "name": "a destructured default is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-required-prop-with-default",
+        "message": "Prop \"name\" should be optional.",
+        "line": 2,
+        "column": 38,
+        "endLine": 2,
+        "endColumn": 50
+      }
+    ],
+    "output": "<script setup lang=\"ts\">\nconst { name = \"x\" } = defineProps<{ name?: string }>();\n</script>\n"
+  },
+  {
+    "name": "a runtime object defineProps with withDefaults is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-required-prop-with-default",
+        "message": "Prop \"name\" should be optional.",
+        "line": 2,
+        "column": 42,
+        "endLine": 2,
+        "endColumn": 80
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "optional props are allowed",
+    "messages": [],
+    "output": null
+  }
+]

@@ -1,0 +1,35 @@
+[
+  {
+    "name": "a filter in text is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-filter",
+        "message": "Filters are deprecated.",
+        "line": 2,
+        "column": 9,
+        "endLine": 2,
+        "endColumn": 25
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a filter in a binding is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-filter",
+        "message": "Filters are deprecated.",
+        "line": 2,
+        "column": 14,
+        "endLine": 2,
+        "endColumn": 33
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a bitwise or in parentheses is allowed",
+    "messages": [],
+    "output": null
+  }
+]

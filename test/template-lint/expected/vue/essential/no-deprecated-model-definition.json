@@ -1,0 +1,40 @@
+[
+  {
+    "name": "a model definition is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-model-definition",
+        "message": "`model` definition is deprecated.",
+        "line": 3,
+        "column": 3,
+        "endLine": 6,
+        "endColumn": 4
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "with allowVue3Compat a non-compatible model is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-model-definition",
+        "message": "`model` definition is deprecated. You may use the Vue 3-compatible `modelValue`/`update:modelValue` though.",
+        "line": 3,
+        "column": 3,
+        "endLine": 6,
+        "endColumn": 4
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "with allowVue3Compat a compatible model is allowed",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "a non-object model is allowed",
+    "messages": [],
+    "output": null
+  }
+]

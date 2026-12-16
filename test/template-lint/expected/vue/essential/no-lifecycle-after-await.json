@@ -1,0 +1,21 @@
+[
+  {
+    "name": "lifecycle hooks after await are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-lifecycle-after-await",
+        "message": "Lifecycle hooks are forbidden after an `await` expression.",
+        "line": 7,
+        "column": 5,
+        "endLine": 7,
+        "endColumn": 30
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "hooks before await or not from vue are allowed",
+    "messages": [],
+    "output": null
+  }
+]

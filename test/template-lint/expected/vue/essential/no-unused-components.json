@@ -1,0 +1,48 @@
+[
+  {
+    "name": "an unused registered component is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-unused-components",
+        "message": "The \"OtherThing\" component has been registered but not used.",
+        "line": 3,
+        "column": 28,
+        "endLine": 3,
+        "endColumn": 38
+      },
+      {
+        "ruleId": "vue/no-unused-components",
+        "message": "The \"kebab-item\" component has been registered but not used.",
+        "line": 3,
+        "column": 40,
+        "endLine": 3,
+        "endColumn": 63
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "components used through is pass",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "a dynamic binding suppresses reports by default",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "ignoreWhenBindingPresent false still reports",
+    "messages": [
+      {
+        "ruleId": "vue/no-unused-components",
+        "message": "The \"FooBar\" component has been registered but not used.",
+        "line": 3,
+        "column": 17,
+        "endLine": 3,
+        "endColumn": 23
+      }
+    ],
+    "output": null
+  }
+]

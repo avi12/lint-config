@@ -1,0 +1,45 @@
+[
+  {
+    "name": "duplicate and covered conditions are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-dupe-v-else-if",
+        "message": "This branch can never execute. Its condition is a duplicate or covered by previous conditions in the `v-if` / `v-else-if` chain.",
+        "line": 4,
+        "column": 19,
+        "endLine": 4,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "vue/no-dupe-v-else-if",
+        "message": "This branch can never execute. Its condition is a duplicate or covered by previous conditions in the `v-if` / `v-else-if` chain.",
+        "line": 6,
+        "column": 19,
+        "endLine": 6,
+        "endColumn": 20
+      },
+      {
+        "ruleId": "vue/no-dupe-v-else-if",
+        "message": "This branch can never execute. Its condition is a duplicate or covered by previous conditions in the `v-if` / `v-else-if` chain.",
+        "line": 8,
+        "column": 24,
+        "endLine": 8,
+        "endColumn": 25
+      },
+      {
+        "ruleId": "vue/no-dupe-v-else-if",
+        "message": "This branch can never execute. Its condition is a duplicate or covered by previous conditions in the `v-if` / `v-else-if` chain.",
+        "line": 9,
+        "column": 19,
+        "endLine": 9,
+        "endColumn": 25
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "distinct conditions and broken chains are allowed",
+    "messages": [],
+    "output": null
+  }
+]

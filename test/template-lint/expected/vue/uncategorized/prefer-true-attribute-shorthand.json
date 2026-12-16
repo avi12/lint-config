@@ -1,0 +1,52 @@
+[
+  {
+    "name": "a true binding on a component is reported",
+    "messages": [
+      {
+        "ruleId": "vue/prefer-true-attribute-shorthand",
+        "message": "Boolean prop with 'true' value should be written in shorthand form.",
+        "line": 3,
+        "column": 13,
+        "endLine": 3,
+        "endColumn": 25
+      },
+      {
+        "ruleId": "vue/prefer-true-attribute-shorthand",
+        "message": "Boolean prop with 'true' value should be written in shorthand form.",
+        "line": 3,
+        "column": 26,
+        "endLine": 3,
+        "endColumn": 44
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "never reports the shorthand",
+    "messages": [
+      {
+        "ruleId": "vue/prefer-true-attribute-shorthand",
+        "message": "Boolean prop with 'true' value should be written in long form.",
+        "line": 3,
+        "column": 13,
+        "endLine": 3,
+        "endColumn": 17
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "except inverts the check",
+    "messages": [
+      {
+        "ruleId": "vue/prefer-true-attribute-shorthand",
+        "message": "Boolean prop with 'true' value should be written in long form.",
+        "line": 3,
+        "column": 18,
+        "endLine": 3,
+        "endColumn": 23
+      }
+    ],
+    "output": null
+  }
+]

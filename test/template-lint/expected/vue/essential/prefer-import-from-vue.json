@@ -1,0 +1,67 @@
+[
+  {
+    "name": "imports from @vue packages are reported and fixed",
+    "messages": [
+      {
+        "ruleId": "vue/prefer-import-from-vue",
+        "message": "Import from 'vue' instead of '@vue/reactivity'.",
+        "line": 2,
+        "column": 31,
+        "endLine": 2,
+        "endColumn": 48
+      },
+      {
+        "ruleId": "vue/prefer-import-from-vue",
+        "message": "Import from 'vue' instead of '@vue/runtime-dom'.",
+        "line": 3,
+        "column": 27,
+        "endLine": 3,
+        "endColumn": 45
+      },
+      {
+        "ruleId": "vue/prefer-import-from-vue",
+        "message": "Import from 'vue' instead of '@vue/runtime-core'.",
+        "line": 4,
+        "column": 21,
+        "endLine": 4,
+        "endColumn": 40
+      },
+      {
+        "ruleId": "vue/prefer-import-from-vue",
+        "message": "Import from 'vue' instead of '@vue/runtime-core'.",
+        "line": 5,
+        "column": 15,
+        "endLine": 5,
+        "endColumn": 34
+      }
+    ],
+    "output": "<script>\nimport { ref, computed } from \"vue\";\nimport { createApp } from \"vue\";\nexport { ref } from \"vue\";\nexport * from \"@vue/runtime-core\";\n</script>\n"
+  },
+  {
+    "name": "names vue does not export are not fixed or not reported",
+    "messages": [
+      {
+        "ruleId": "vue/prefer-import-from-vue",
+        "message": "Import from 'vue' instead of '@vue/shared'.",
+        "line": 2,
+        "column": 25,
+        "endLine": 2,
+        "endColumn": 38
+      },
+      {
+        "ruleId": "vue/prefer-import-from-vue",
+        "message": "Import from 'vue' instead of '@vue/reactivity'.",
+        "line": 4,
+        "column": 35,
+        "endLine": 4,
+        "endColumn": 52
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "imports from vue are allowed",
+    "messages": [],
+    "output": null
+  }
+]

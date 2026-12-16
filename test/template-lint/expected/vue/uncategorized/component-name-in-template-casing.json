@@ -1,0 +1,82 @@
+[
+  {
+    "name": "kebab-case registered components are reported and fixed",
+    "messages": [
+      {
+        "ruleId": "vue/component-name-in-template-casing",
+        "message": "Component name \"my-button\" is not PascalCase.",
+        "line": 9,
+        "column": 5,
+        "endLine": 9,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "vue/component-name-in-template-casing",
+        "message": "Component name \"my-button\" is not PascalCase.",
+        "line": 10,
+        "column": 5,
+        "endLine": 10,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "vue/component-name-in-template-casing",
+        "message": "Component name \"forms.text-input\" is not PascalCase.",
+        "line": 11,
+        "column": 5,
+        "endLine": 11,
+        "endColumn": 22
+      }
+    ],
+    "output": "<script setup lang=\"ts\">\nimport MyButton from \"./MyButton.vue\";\nimport type TypeOnly from \"./TypeOnly.vue\";\nimport * as Forms from \"./forms\";\n</script>\n\n<template>\n  <div>\n    <MyButton>x</MyButton>\n    <MyButton />\n    <Forms.text-input />\n    <type-only />\n    <unregistered-thing />\n    <MyButton />\n  </div>\n</template>\n"
+  },
+  {
+    "name": "components option registration counts",
+    "messages": [
+      {
+        "ruleId": "vue/component-name-in-template-casing",
+        "message": "Component name \"foo-bar\" is not PascalCase.",
+        "line": 9,
+        "column": 3,
+        "endLine": 9,
+        "endColumn": 11
+      }
+    ],
+    "output": "<script>\nimport FooBar from \"./FooBar.vue\";\nexport default {\n  components: { FooBar }\n};\n</script>\n\n<template>\n  <FooBar><component is=\"x\" /><transition /></FooBar>\n</template>\n"
+  },
+  {
+    "name": "kebab-case with every component checked",
+    "messages": [
+      {
+        "ruleId": "vue/component-name-in-template-casing",
+        "message": "Component name \"FooBar\" is not kebab-case.",
+        "line": 3,
+        "column": 5,
+        "endLine": 3,
+        "endColumn": 12
+      }
+    ],
+    "output": "<template>\n  <div>\n    <foo-bar />\n    <foo-bar />\n    <Ignored />\n  </div>\n</template>\n"
+  },
+  {
+    "name": "globals register names and patterns",
+    "messages": [
+      {
+        "ruleId": "vue/component-name-in-template-casing",
+        "message": "Component name \"router-link\" is not PascalCase.",
+        "line": 3,
+        "column": 5,
+        "endLine": 3,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "vue/component-name-in-template-casing",
+        "message": "Component name \"el-button\" is not PascalCase.",
+        "line": 4,
+        "column": 5,
+        "endLine": 4,
+        "endColumn": 15
+      }
+    ],
+    "output": "<template>\n  <div>\n    <RouterLink />\n    <ElButton />\n    <other-thing />\n  </div>\n</template>\n"
+  }
+]

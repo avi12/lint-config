@@ -1,0 +1,37 @@
+[
+  {
+    "name": "v-text and v-html on components are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-v-text-v-html-on-component",
+        "message": "Using v-text on component may break component's content.",
+        "line": 3,
+        "column": 18,
+        "endLine": 3,
+        "endColumn": 34
+      },
+      {
+        "ruleId": "vue/no-v-text-v-html-on-component",
+        "message": "Using v-html on component may break component's content.",
+        "line": 4,
+        "column": 19,
+        "endLine": 4,
+        "endColumn": 35
+      },
+      {
+        "ruleId": "vue/no-v-text-v-html-on-component",
+        "message": "Using v-html on component may break component's content.",
+        "line": 5,
+        "column": 17,
+        "endLine": 5,
+        "endColumn": 33
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "HTML elements and allowed components pass",
+    "messages": [],
+    "output": null
+  }
+]

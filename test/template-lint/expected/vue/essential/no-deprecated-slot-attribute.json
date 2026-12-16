@@ -1,0 +1,84 @@
+[
+  {
+    "name": "slot on a template is reported and fixed to v-slot",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-slot-attribute",
+        "message": "`slot` attributes are deprecated.",
+        "line": 3,
+        "column": 15,
+        "endLine": 3,
+        "endColumn": 19
+      }
+    ],
+    "output": "<template>\n  <LinkList>\n    <template v-slot:name>{{ props.title }}</template>\n  </LinkList>\n</template>\n"
+  },
+  {
+    "name": "slot with slot-scope on an element is wrapped in a template",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-slot-attribute",
+        "message": "`slot` attributes are deprecated.",
+        "line": 3,
+        "column": 8,
+        "endLine": 3,
+        "endColumn": 12
+      }
+    ],
+    "output": "<template>\n  <LinkList>\n    <template v-slot:name=\"{ item }\">\n<a  >{{ item }}</a>\n</template>\n  </LinkList>\n</template>\n"
+  },
+  {
+    "name": "bound slot is reported and fixed to a dynamic v-slot",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-slot-attribute",
+        "message": "`slot` attributes are deprecated.",
+        "line": 3,
+        "column": 15,
+        "endLine": 3,
+        "endColumn": 20
+      }
+    ],
+    "output": "<template>\n  <LinkList>\n    <template v-slot:[name]>A</template>\n  </LinkList>\n</template>\n"
+  },
+  {
+    "name": "a slot name with symbols and a duplicate slot are not fixed",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-slot-attribute",
+        "message": "`slot` attributes are deprecated.",
+        "line": 3,
+        "column": 15,
+        "endLine": 3,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "vue/no-deprecated-slot-attribute",
+        "message": "`slot` attributes are deprecated.",
+        "line": 4,
+        "column": 15,
+        "endLine": 4,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "vue/no-deprecated-slot-attribute",
+        "message": "`slot` attributes are deprecated.",
+        "line": 5,
+        "column": 15,
+        "endLine": 5,
+        "endColumn": 19
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "ignore and ignoreParents skip matching components",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "v-slot is allowed",
+    "messages": [],
+    "output": null
+  }
+]

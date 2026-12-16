@@ -1,0 +1,54 @@
+[
+  {
+    "name": "valid",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "bad modifier",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-on",
+        "message": "'v-on' directives don't support the modifier 'aaa'.",
+        "line": 2,
+        "column": 15,
+        "endLine": 2,
+        "endColumn": 18
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "keyword",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-on",
+        "message": "Avoid using JavaScript keyword as \"v-on\" value: \"delete\".",
+        "line": 2,
+        "column": 15,
+        "endLine": 2,
+        "endColumn": 23
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "no value",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-on",
+        "message": "'v-on' directives require a value or verb modifier (like 'stop' or 'prevent').",
+        "line": 2,
+        "column": 8,
+        "endLine": 2,
+        "endColumn": 14
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "custom modifier",
+    "messages": [],
+    "output": null
+  }
+]

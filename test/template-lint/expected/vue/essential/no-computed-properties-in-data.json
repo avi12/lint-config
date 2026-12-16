@@ -1,0 +1,29 @@
+[
+  {
+    "name": "computed properties read in data are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-computed-properties-in-data",
+        "message": "The computed property cannot be used in `data()` because it is before initialization.",
+        "line": 5,
+        "column": 17,
+        "endLine": 5,
+        "endColumn": 27
+      },
+      {
+        "ruleId": "vue/no-computed-properties-in-data",
+        "message": "The computed property cannot be used in `data()` because it is before initialization.",
+        "line": 5,
+        "column": 32,
+        "endLine": 5,
+        "endColumn": 40
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "props and nested functions in data are allowed",
+    "messages": [],
+    "output": null
+  }
+]

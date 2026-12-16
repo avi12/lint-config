@@ -1,0 +1,84 @@
+[
+  {
+    "name": "props without types are reported",
+    "messages": [
+      {
+        "ruleId": "vue/require-prop-types",
+        "message": "Prop \"a\" should define at least its type.",
+        "line": 4,
+        "column": 5,
+        "endLine": 4,
+        "endColumn": 10
+      },
+      {
+        "ruleId": "vue/require-prop-types",
+        "message": "Prop \"b\" should define at least its type.",
+        "line": 5,
+        "column": 5,
+        "endLine": 5,
+        "endColumn": 20
+      },
+      {
+        "ruleId": "vue/require-prop-types",
+        "message": "Prop \"f\" should define at least its type.",
+        "line": 9,
+        "column": 5,
+        "endLine": 9,
+        "endColumn": 16
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "array props are reported",
+    "messages": [
+      {
+        "ruleId": "vue/require-prop-types",
+        "message": "Prop \"a\" should define at least its type.",
+        "line": 3,
+        "column": 11,
+        "endLine": 3,
+        "endColumn": 14
+      },
+      {
+        "ruleId": "vue/require-prop-types",
+        "message": "Prop \"b\" should define at least its type.",
+        "line": 3,
+        "column": 16,
+        "endLine": 3,
+        "endColumn": 19
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "defineProps and defineModel",
+    "messages": [
+      {
+        "ruleId": "vue/require-prop-types",
+        "message": "Prop \"x\" should define at least its type.",
+        "line": 2,
+        "column": 14,
+        "endLine": 2,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "vue/require-prop-types",
+        "message": "Prop \"modelValue\" should define at least its type.",
+        "line": 3,
+        "column": 15,
+        "endLine": 3,
+        "endColumn": 28
+      },
+      {
+        "ruleId": "vue/require-prop-types",
+        "message": "Prop \"other\" should define at least its type.",
+        "line": 4,
+        "column": 36,
+        "endLine": 4,
+        "endColumn": 38
+      }
+    ],
+    "output": null
+  }
+]

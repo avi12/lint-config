@@ -1,0 +1,91 @@
+[
+  {
+    "name": "argument, modifiers, missing value and inside v-for are reported",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-memo",
+        "message": "'v-memo' directives require no argument.",
+        "line": 2,
+        "column": 15,
+        "endLine": 2,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "vue/valid-v-memo",
+        "message": "'v-memo' directives require no modifier.",
+        "line": 3,
+        "column": 15,
+        "endLine": 3,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "vue/valid-v-memo",
+        "message": "'v-memo' directives require that attribute value.",
+        "line": 4,
+        "column": 8,
+        "endLine": 4,
+        "endColumn": 14
+      },
+      {
+        "ruleId": "vue/valid-v-memo",
+        "message": "'v-memo' directive does not work inside 'v-for'.",
+        "line": 5,
+        "column": 35,
+        "endLine": 5,
+        "endColumn": 41
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "non-array values are reported",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-memo",
+        "message": "'v-memo' directives require the attribute value to be an array.",
+        "line": 2,
+        "column": 16,
+        "endLine": 2,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "vue/valid-v-memo",
+        "message": "'v-memo' directives require the attribute value to be an array.",
+        "line": 3,
+        "column": 16,
+        "endLine": 3,
+        "endColumn": 25
+      },
+      {
+        "ruleId": "vue/valid-v-memo",
+        "message": "'v-memo' directives require the attribute value to be an array.",
+        "line": 4,
+        "column": 29,
+        "endLine": 4,
+        "endColumn": 30
+      },
+      {
+        "ruleId": "vue/valid-v-memo",
+        "message": "'v-memo' directives require the attribute value to be an array.",
+        "line": 5,
+        "column": 20,
+        "endLine": 5,
+        "endColumn": 23
+      },
+      {
+        "ruleId": "vue/valid-v-memo",
+        "message": "'v-memo' directives require the attribute value to be an array.",
+        "line": 6,
+        "column": 20,
+        "endLine": 6,
+        "endColumn": 21
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "arrays and v-memo on the v-for element are allowed",
+    "messages": [],
+    "output": null
+  }
+]

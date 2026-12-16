@@ -1,0 +1,51 @@
+[
+  {
+    "name": "destroyed and beforeDestroy are reported and renamed",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-destroyed-lifecycle",
+        "message": "The `beforeDestroy` lifecycle hook is deprecated. Use `beforeUnmount` instead.",
+        "line": 3,
+        "column": 3,
+        "endLine": 3,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "vue/no-deprecated-destroyed-lifecycle",
+        "message": "The `destroyed` lifecycle hook is deprecated. Use `unmounted` instead.",
+        "line": 4,
+        "column": 3,
+        "endLine": 4,
+        "endColumn": 12
+      }
+    ],
+    "output": "<script>\nexport default {\n  beforeUnmount() {},\n  unmounted: function () {}\n};\n</script>\n"
+  },
+  {
+    "name": "shorthand and computed string keys are fixed",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-destroyed-lifecycle",
+        "message": "The `destroyed` lifecycle hook is deprecated. Use `unmounted` instead.",
+        "line": 5,
+        "column": 3,
+        "endLine": 5,
+        "endColumn": 12
+      },
+      {
+        "ruleId": "vue/no-deprecated-destroyed-lifecycle",
+        "message": "The `beforeDestroy` lifecycle hook is deprecated. Use `beforeUnmount` instead.",
+        "line": 6,
+        "column": 4,
+        "endLine": 6,
+        "endColumn": 19
+      }
+    ],
+    "output": "<script>\nimport { defineComponent } from \"vue\";\nconst destroyed = () => {};\nexport default defineComponent({\n  unmounted:destroyed,\n  [\"beforeUnmount\"]() {}\n});\n</script>\n"
+  },
+  {
+    "name": "unmounted is allowed",
+    "messages": [],
+    "output": null
+  }
+]

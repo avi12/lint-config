@@ -1,0 +1,95 @@
+[
+  {
+    "name": "valid",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "not a function fix",
+    "messages": [
+      {
+        "ruleId": "vue/valid-next-tick",
+        "message": "`nextTick` is a function.",
+        "line": 5,
+        "column": 11,
+        "endLine": 5,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "vue/valid-next-tick",
+        "message": "`nextTick` is a function.",
+        "line": 6,
+        "column": 10,
+        "endLine": 6,
+        "endColumn": 19
+      }
+    ],
+    "output": "<script>\nimport { nextTick } from \"vue\";\nexport default {\n  async mounted() {\n    await nextTick();\n    this.$nextTick().then(() => {});\n  }\n};\n</script>\n"
+  },
+  {
+    "name": "missing await",
+    "messages": [
+      {
+        "ruleId": "vue/valid-next-tick",
+        "message": "Await the Promise returned by `nextTick` or pass a callback function.",
+        "line": 4,
+        "column": 10,
+        "endLine": 4,
+        "endColumn": 19
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "too many",
+    "messages": [
+      {
+        "ruleId": "vue/valid-next-tick",
+        "message": "`nextTick` expects zero or one parameters.",
+        "line": 5,
+        "column": 5,
+        "endLine": 5,
+        "endColumn": 7
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "either",
+    "messages": [
+      {
+        "ruleId": "vue/valid-next-tick",
+        "message": "Either await the Promise or pass a callback function to `nextTick`.",
+        "line": 5,
+        "column": 15,
+        "endLine": 5,
+        "endColumn": 23
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "marked component",
+    "messages": [
+      {
+        "ruleId": "vue/valid-next-tick",
+        "message": "Await the Promise returned by `nextTick` or pass a callback function.",
+        "line": 5,
+        "column": 10,
+        "endLine": 5,
+        "endColumn": 19
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "foreign defineComponent ignored",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "outside component ignored",
+    "messages": [],
+    "output": null
+  }
+]

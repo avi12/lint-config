@@ -1,0 +1,37 @@
+[
+  {
+    "name": "calling computed values is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-use-computed-property-like-method",
+        "message": "Use this.total instead of this.total().",
+        "line": 17,
+        "column": 7,
+        "endLine": 17,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "vue/no-use-computed-property-like-method",
+        "message": "Use this.name instead of this.name().",
+        "line": 18,
+        "column": 7,
+        "endLine": 18,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "vue/no-use-computed-property-like-method",
+        "message": "Use total instead of total().",
+        "line": 25,
+        "column": 11,
+        "endLine": 25,
+        "endColumn": 18
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "computed values that return functions pass",
+    "messages": [],
+    "output": null
+  }
+]

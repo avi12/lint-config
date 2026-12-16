@@ -1,0 +1,21 @@
+[
+  {
+    "name": "inline-template is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-deprecated-inline-template",
+        "message": "`inline-template` are deprecated.",
+        "line": 2,
+        "column": 12,
+        "endLine": 2,
+        "endColumn": 27
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a bound inline-template is allowed",
+    "messages": [],
+    "output": null
+  }
+]

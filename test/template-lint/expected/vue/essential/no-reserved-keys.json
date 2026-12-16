@@ -1,0 +1,81 @@
+[
+  {
+    "name": "reserved keys and underscore data keys are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-reserved-keys",
+        "message": "Key '$el' is reserved.",
+        "line": 3,
+        "column": 11,
+        "endLine": 3,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "vue/no-reserved-keys",
+        "message": "Key '$on' is reserved.",
+        "line": 5,
+        "column": 5,
+        "endLine": 5,
+        "endColumn": 8
+      },
+      {
+        "ruleId": "vue/no-reserved-keys",
+        "message": "Keys starting with '_' are reserved in '_secret' group.",
+        "line": 8,
+        "column": 14,
+        "endLine": 8,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "vue/no-reserved-keys",
+        "message": "Key '$nextTick' is reserved.",
+        "line": 11,
+        "column": 5,
+        "endLine": 11,
+        "endColumn": 14
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "reserved prop names in defineProps are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-reserved-keys",
+        "message": "Key '$data' is reserved.",
+        "line": 2,
+        "column": 15,
+        "endLine": 2,
+        "endColumn": 28
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "custom reserved names and groups apply",
+    "messages": [
+      {
+        "ruleId": "vue/no-reserved-keys",
+        "message": "Key 'bar' is reserved.",
+        "line": 4,
+        "column": 5,
+        "endLine": 4,
+        "endColumn": 8
+      },
+      {
+        "ruleId": "vue/no-reserved-keys",
+        "message": "Key 'baz' is reserved.",
+        "line": 7,
+        "column": 5,
+        "endLine": 7,
+        "endColumn": 8
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "ordinary keys pass",
+    "messages": [],
+    "output": null
+  }
+]

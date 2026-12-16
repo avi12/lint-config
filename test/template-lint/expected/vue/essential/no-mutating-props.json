@@ -1,0 +1,159 @@
+[
+  {
+    "name": "mutations of options props are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"todo\" prop.",
+        "line": 2,
+        "column": 19,
+        "endLine": 2,
+        "endColumn": 28
+      },
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"count\" prop.",
+        "line": 3,
+        "column": 19,
+        "endLine": 3,
+        "endColumn": 26
+      },
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"items\" prop.",
+        "line": 4,
+        "column": 19,
+        "endLine": 4,
+        "endColumn": 24
+      },
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"todo\" prop.",
+        "line": 11,
+        "column": 7,
+        "endLine": 11,
+        "endColumn": 27
+      },
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"items\" prop.",
+        "line": 12,
+        "column": 7,
+        "endLine": 12,
+        "endColumn": 25
+      },
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"todo\" prop.",
+        "line": 13,
+        "column": 7,
+        "endLine": 13,
+        "endColumn": 28
+      },
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"count\" prop.",
+        "line": 17,
+        "column": 5,
+        "endLine": 17,
+        "endColumn": 20
+      },
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"items\" prop.",
+        "line": 18,
+        "column": 5,
+        "endLine": 18,
+        "endColumn": 23
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "mutations of script setup props are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"value\" prop.",
+        "line": 2,
+        "column": 19,
+        "endLine": 2,
+        "endColumn": 30
+      },
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"value\" prop.",
+        "line": 3,
+        "column": 19,
+        "endLine": 3,
+        "endColumn": 28
+      },
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"list\" prop.",
+        "line": 7,
+        "column": 1,
+        "endLine": 7,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"list\" prop.",
+        "line": 8,
+        "column": 1,
+        "endLine": 8,
+        "endColumn": 30
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "destructured setup props are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"list\" prop.",
+        "line": 3,
+        "column": 1,
+        "endLine": 3,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"nested\" prop.",
+        "line": 4,
+        "column": 1,
+        "endLine": 4,
+        "endColumn": 11
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "shallowOnly reports only direct assignments",
+    "messages": [
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"todo\" prop.",
+        "line": 3,
+        "column": 19,
+        "endLine": 3,
+        "endColumn": 23
+      },
+      {
+        "ruleId": "vue/no-mutating-props",
+        "message": "Unexpected mutation of \"todo\" prop.",
+        "line": 11,
+        "column": 7,
+        "endLine": 11,
+        "endColumn": 21
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "reading props and binding them is allowed",
+    "messages": [],
+    "output": null
+  }
+]

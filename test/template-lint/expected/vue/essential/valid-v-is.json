@@ -1,0 +1,53 @@
+[
+  {
+    "name": "argument, modifiers, missing value and component owner are reported",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-is",
+        "message": "'v-is' directives require no argument.",
+        "line": 2,
+        "column": 13,
+        "endLine": 2,
+        "endColumn": 14
+      },
+      {
+        "ruleId": "vue/valid-v-is",
+        "message": "'v-is' directives require no modifier.",
+        "line": 3,
+        "column": 13,
+        "endLine": 3,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "vue/valid-v-is",
+        "message": "'v-is' directives require that attribute value.",
+        "line": 4,
+        "column": 8,
+        "endLine": 4,
+        "endColumn": 12
+      },
+      {
+        "ruleId": "vue/valid-v-is",
+        "message": "'v-is' directives require that attribute value.",
+        "line": 5,
+        "column": 8,
+        "endLine": 5,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "vue/valid-v-is",
+        "message": "'v-is' directive must be owned by a native HTML element, but 'mycomponent' is not.",
+        "line": 6,
+        "column": 16,
+        "endLine": 6,
+        "endColumn": 26
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "v-is on a native element is allowed",
+    "messages": [],
+    "output": null
+  }
+]

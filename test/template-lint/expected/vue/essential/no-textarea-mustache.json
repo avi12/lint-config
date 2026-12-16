@@ -1,0 +1,21 @@
+[
+  {
+    "name": "a mustache in a textarea is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-textarea-mustache",
+        "message": "Unexpected mustache. Use 'v-model' instead.",
+        "line": 3,
+        "column": 13,
+        "endLine": 3,
+        "endColumn": 26
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "v-model and attribute bindings pass",
+    "messages": [],
+    "output": null
+  }
+]

@@ -1,0 +1,113 @@
+[
+  {
+    "name": "mismatched defaults are reported",
+    "messages": [
+      {
+        "ruleId": "vue/require-valid-default-prop",
+        "message": "Type of the default value for 'a' prop must be a string.",
+        "line": 4,
+        "column": 33,
+        "endLine": 4,
+        "endColumn": 34
+      },
+      {
+        "ruleId": "vue/require-valid-default-prop",
+        "message": "Type of the default value for 'b' prop must be a function.",
+        "line": 5,
+        "column": 32,
+        "endLine": 5,
+        "endColumn": 34
+      },
+      {
+        "ruleId": "vue/require-valid-default-prop",
+        "message": "Type of the default value for 'c' prop must be a number.",
+        "line": 6,
+        "column": 39,
+        "endLine": 6,
+        "endColumn": 42
+      },
+      {
+        "ruleId": "vue/require-valid-default-prop",
+        "message": "Type of the default value for 'd' prop must be a object.",
+        "line": 10,
+        "column": 16,
+        "endLine": 10,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "vue/require-valid-default-prop",
+        "message": "Type of the default value for 'e' prop must be a string or number.",
+        "line": 13,
+        "column": 43,
+        "endLine": 13,
+        "endColumn": 47
+      },
+      {
+        "ruleId": "vue/require-valid-default-prop",
+        "message": "Type of the default value for 'f' prop must be a function.",
+        "line": 14,
+        "column": 35,
+        "endLine": 14,
+        "endColumn": 36
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "withDefaults and destructure defaults are checked",
+    "messages": [
+      {
+        "ruleId": "vue/require-valid-default-prop",
+        "message": "Type of the default value for 'size' prop must be a number.",
+        "line": 2,
+        "column": 16,
+        "endLine": 2,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "vue/require-valid-default-prop",
+        "message": "Type of the default value for 'count' prop must be a number.",
+        "line": 3,
+        "column": 10,
+        "endLine": 3,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "vue/require-valid-default-prop",
+        "message": "Type of the default value for 'list' prop must be a function.",
+        "line": 4,
+        "column": 9,
+        "endLine": 4,
+        "endColumn": 11
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "defineModel defaults are checked",
+    "messages": [
+      {
+        "ruleId": "vue/require-valid-default-prop",
+        "message": "Type of the default value for 'modelValue' prop must be a string.",
+        "line": 2,
+        "column": 52,
+        "endLine": 2,
+        "endColumn": 53
+      },
+      {
+        "ruleId": "vue/require-valid-default-prop",
+        "message": "Type of the default value for 'other' prop must be a number.",
+        "line": 3,
+        "column": 55,
+        "endLine": 3,
+        "endColumn": 58
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "valid defaults pass",
+    "messages": [],
+    "output": null
+  }
+]

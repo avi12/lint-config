@@ -1,0 +1,103 @@
+[
+  {
+    "name": "missing options, type arguments and disallowed keys are reported",
+    "messages": [
+      {
+        "ruleId": "vue/valid-define-options",
+        "message": "Options are not defined.",
+        "line": 2,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 34
+      },
+      {
+        "ruleId": "vue/valid-define-options",
+        "message": "`defineOptions()` cannot accept type arguments.",
+        "line": 2,
+        "column": 14,
+        "endLine": 2,
+        "endColumn": 32
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "props, emits, expose and slots in options are reported",
+    "messages": [
+      {
+        "ruleId": "vue/valid-define-options",
+        "message": "`defineOptions()` cannot be used to declare `props`. Use `defineProps()` instead.",
+        "line": 2,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 63
+      },
+      {
+        "ruleId": "vue/valid-define-options",
+        "message": "`defineOptions()` cannot be used to declare `emits`. Use `defineEmits()` instead.",
+        "line": 2,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 63
+      },
+      {
+        "ruleId": "vue/valid-define-options",
+        "message": "`defineOptions()` cannot be used to declare `expose`. Use `defineExpose()` instead.",
+        "line": 2,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 63
+      },
+      {
+        "ruleId": "vue/valid-define-options",
+        "message": "`defineOptions()` cannot be used to declare `slots`. Use `defineSlots()` instead.",
+        "line": 2,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 63
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "referencing a local variable is reported",
+    "messages": [
+      {
+        "ruleId": "vue/valid-define-options",
+        "message": "`defineOptions` is referencing locally declared variables.",
+        "line": 3,
+        "column": 17,
+        "endLine": 3,
+        "endColumn": 21
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "calling defineOptions twice is reported",
+    "messages": [
+      {
+        "ruleId": "vue/valid-define-options",
+        "message": "`defineOptions` has been called multiple times.",
+        "line": 2,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 29
+      },
+      {
+        "ruleId": "vue/valid-define-options",
+        "message": "`defineOptions` has been called multiple times.",
+        "line": 3,
+        "column": 1,
+        "endLine": 3,
+        "endColumn": 39
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "imports, literals and module-level values are allowed",
+    "messages": [],
+    "output": null
+  }
+]

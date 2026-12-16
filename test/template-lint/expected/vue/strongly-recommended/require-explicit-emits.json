@@ -1,0 +1,141 @@
+[
+  {
+    "name": "undeclared template emits are reported",
+    "messages": [
+      {
+        "ruleId": "vue/require-explicit-emits",
+        "message": "The \"b\" event has been triggered but not declared on `emits` option.",
+        "line": 8,
+        "column": 34,
+        "endLine": 8,
+        "endColumn": 37
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "options api this.$emit",
+    "messages": [
+      {
+        "ruleId": "vue/require-explicit-emits",
+        "message": "The \"c\" event has been triggered but not declared on `emits` option.",
+        "line": 7,
+        "column": 18,
+        "endLine": 7,
+        "endColumn": 21
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "setup context emit",
+    "messages": [
+      {
+        "ruleId": "vue/require-explicit-emits",
+        "message": "The \"x\" event has been triggered but not declared on `emits` option.",
+        "line": 4,
+        "column": 10,
+        "endLine": 4,
+        "endColumn": 13
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "setup context member emit",
+    "messages": [
+      {
+        "ruleId": "vue/require-explicit-emits",
+        "message": "The \"y\" event has been triggered but not declared on `emits` option.",
+        "line": 4,
+        "column": 14,
+        "endLine": 4,
+        "endColumn": 17
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "no emits option at all",
+    "messages": [
+      {
+        "ruleId": "vue/require-explicit-emits",
+        "message": "The \"z\" event has been triggered but not declared on `emits` option.",
+        "line": 5,
+        "column": 18,
+        "endLine": 5,
+        "endColumn": 21
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "empty object",
+    "messages": [
+      {
+        "ruleId": "vue/require-explicit-emits",
+        "message": "The \"q\" event has been triggered but not declared on `emits` option.",
+        "line": 6,
+        "column": 22,
+        "endLine": 6,
+        "endColumn": 25
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "script setup defineEmits",
+    "messages": [
+      {
+        "ruleId": "vue/require-explicit-emits",
+        "message": "The \"nope\" event has been triggered but not declared on `defineEmits`.",
+        "line": 4,
+        "column": 6,
+        "endLine": 4,
+        "endColumn": 12
+      },
+      {
+        "ruleId": "vue/require-explicit-emits",
+        "message": "The \"bad\" event has been triggered but not declared on `defineEmits`.",
+        "line": 8,
+        "column": 21,
+        "endLine": 8,
+        "endColumn": 26
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "type defineEmits and defineModel",
+    "messages": [
+      {
+        "ruleId": "vue/require-explicit-emits",
+        "message": "The \"d\" event has been triggered but not declared on `defineEmits`.",
+        "line": 5,
+        "column": 6,
+        "endLine": 5,
+        "endColumn": 9
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "allowProps",
+    "messages": [
+      {
+        "ruleId": "vue/require-explicit-emits",
+        "message": "The \"bar\" event has been triggered but not declared on `emits` option.",
+        "line": 7,
+        "column": 18,
+        "endLine": 7,
+        "endColumn": 23
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "ignoreMixins",
+    "messages": [],
+    "output": null
+  }
+]

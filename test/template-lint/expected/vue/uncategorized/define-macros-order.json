@@ -1,0 +1,62 @@
+[
+  {
+    "name": "macros out of order are reported and moved",
+    "messages": [
+      {
+        "ruleId": "vue/define-macros-order",
+        "message": "defineOptions should be above defineEmits.",
+        "line": 6,
+        "column": 1,
+        "endLine": 6,
+        "endColumn": 30
+      }
+    ],
+    "output": "<script setup lang=\"ts\">\nimport { ref } from \"vue\";\n\ndefineOptions({ name: \"X\" });\nconst props = defineProps<{ a: string }>();\nconst emit = defineEmits([\"a\"]);\n</script>\n"
+  },
+  {
+    "name": "macros below other code are reported",
+    "messages": [
+      {
+        "ruleId": "vue/define-macros-order",
+        "message": "defineProps should be placed at the top of `<script setup>` (after any potential import statements or type definitions).",
+        "line": 4,
+        "column": 1,
+        "endLine": 4,
+        "endColumn": 41
+      }
+    ],
+    "output": "<script setup lang=\"ts\">\n// the props\nconst props = defineProps({ a: String })\nconst emit = defineEmits([\"a\"]);\nconst count = ref(0);\n</script>\n"
+  },
+  {
+    "name": "ordered macros after imports and types pass",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "the default order and defineExposeLast",
+    "messages": [
+      {
+        "ruleId": "vue/define-macros-order",
+        "message": "defineProps should be above defineEmits.",
+        "line": 3,
+        "column": 1,
+        "endLine": 3,
+        "endColumn": 42
+      },
+      {
+        "ruleId": "vue/define-macros-order",
+        "message": "`defineExpose` should be the last statement in `<script setup>`.",
+        "line": 4,
+        "column": 1,
+        "endLine": 4,
+        "endColumn": 24
+      }
+    ],
+    "output": "<script setup>\nconst props = defineProps({ a: String });\nconst emit = defineEmits([\"a\"]);\nconst model = defineModel();\ndefineExpose({ a: 1 });\nconst b = 2;\n</script>\n"
+  },
+  {
+    "name": "a file without script setup passes",
+    "messages": [],
+    "output": null
+  }
+]

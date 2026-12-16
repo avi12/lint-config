@@ -1,0 +1,64 @@
+[
+  {
+    "name": "computed properties without a return are reported",
+    "messages": [
+      {
+        "ruleId": "vue/return-in-computed-property",
+        "message": "Expected to return a value in \"foo\" computed property.",
+        "line": 4,
+        "column": 8,
+        "endLine": 8,
+        "endColumn": 6
+      },
+      {
+        "ruleId": "vue/return-in-computed-property",
+        "message": "Expected to return a value in \"bar\" computed property.",
+        "line": 10,
+        "column": 10,
+        "endLine": 12,
+        "endColumn": 8
+      },
+      {
+        "ruleId": "vue/return-in-computed-property",
+        "message": "Expected to return a value in \"baz\" computed property.",
+        "line": 14,
+        "column": 8,
+        "endLine": 16,
+        "endColumn": 6
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "computed functions without a return are reported",
+    "messages": [
+      {
+        "ruleId": "vue/return-in-computed-property",
+        "message": "Expected to return a value in computed function.",
+        "line": 3,
+        "column": 22,
+        "endLine": 5,
+        "endColumn": 2
+      },
+      {
+        "ruleId": "vue/return-in-computed-property",
+        "message": "Expected to return a value in computed function.",
+        "line": 7,
+        "column": 8,
+        "endLine": 7,
+        "endColumn": 22
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "treatUndefinedAsUnspecified false allows an empty return",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "returning computed properties pass",
+    "messages": [],
+    "output": null
+  }
+]

@@ -1,0 +1,57 @@
+[
+  {
+    "name": "camelCase events are reported without autofix",
+    "messages": [
+      {
+        "ruleId": "vue/v-on-event-hyphenation",
+        "message": "v-on event '@customEvent' must be hyphenated.",
+        "line": 2,
+        "column": 11,
+        "endLine": 2,
+        "endColumn": 27
+      },
+      {
+        "ruleId": "vue/v-on-event-hyphenation",
+        "message": "v-on event 'v-on:otherEvent' must be hyphenated.",
+        "line": 2,
+        "column": 28,
+        "endLine": 2,
+        "endColumn": 47
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "autofix converts",
+    "messages": [
+      {
+        "ruleId": "vue/v-on-event-hyphenation",
+        "message": "v-on event '@customEvent' must be hyphenated.",
+        "line": 2,
+        "column": 11,
+        "endLine": 2,
+        "endColumn": 27
+      }
+    ],
+    "output": "<template>\n  <MyComp @custom-event=\"h\" @my_event=\"h\" />\n</template>\n"
+  },
+  {
+    "name": "never with autofix",
+    "messages": [
+      {
+        "ruleId": "vue/v-on-event-hyphenation",
+        "message": "v-on event '@custom-event' can't be hyphenated.",
+        "line": 2,
+        "column": 11,
+        "endLine": 2,
+        "endColumn": 28
+      }
+    ],
+    "output": "<template>\n  <MyComp @customEvent=\"h\" />\n</template>\n"
+  },
+  {
+    "name": "native elements and ignores pass",
+    "messages": [],
+    "output": null
+  }
+]

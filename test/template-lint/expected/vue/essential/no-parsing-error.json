@@ -1,0 +1,73 @@
+[
+  {
+    "name": "a well-formed template passes",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "an attribute without a value after the equals sign is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-parsing-error",
+        "message": "Parsing error: missing-attribute-value.",
+        "line": 3,
+        "column": 11,
+        "endLine": 3,
+        "endColumn": 11
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "an unknown named character reference is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-parsing-error",
+        "message": "Parsing error: unknown-named-character-reference.",
+        "line": 3,
+        "column": 15,
+        "endLine": 3,
+        "endColumn": 15
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a stray end tag is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-parsing-error",
+        "message": "Parsing error: x-invalid-end-tag.",
+        "line": 3,
+        "column": 8,
+        "endLine": 3,
+        "endColumn": 8
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a disabled code is not reported",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "a trailing solidus on a div is not reported by default",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "a trailing solidus is reported when enabled",
+    "messages": [
+      {
+        "ruleId": "vue/no-parsing-error",
+        "message": "Parsing error: non-void-html-element-start-tag-with-trailing-solidus.",
+        "line": 3,
+        "column": 3,
+        "endLine": 3,
+        "endColumn": 3
+      }
+    ],
+    "output": null
+  }
+]

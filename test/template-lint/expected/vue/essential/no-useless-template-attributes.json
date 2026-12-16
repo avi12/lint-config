@@ -1,0 +1,37 @@
+[
+  {
+    "name": "attributes and directives on a fragment template are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-useless-template-attributes",
+        "message": "Unexpected useless attribute on `<template>`.",
+        "line": 4,
+        "column": 25,
+        "endLine": 4,
+        "endColumn": 34
+      },
+      {
+        "ruleId": "vue/no-useless-template-attributes",
+        "message": "Unexpected useless directive on `<template>`.",
+        "line": 4,
+        "column": 35,
+        "endLine": 4,
+        "endColumn": 42
+      },
+      {
+        "ruleId": "vue/no-useless-template-attributes",
+        "message": "Unexpected useless directive on `<template>`.",
+        "line": 4,
+        "column": 43,
+        "endLine": 4,
+        "endColumn": 53
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "key and fragment directives pass",
+    "messages": [],
+    "output": null
+  }
+]

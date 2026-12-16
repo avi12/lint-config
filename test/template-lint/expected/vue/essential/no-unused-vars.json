@@ -1,0 +1,62 @@
+[
+  {
+    "name": "unused v-for variables are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-unused-vars",
+        "message": "'index' is defined but never used.",
+        "line": 4,
+        "column": 23,
+        "endLine": 4,
+        "endColumn": 28
+      },
+      {
+        "ruleId": "vue/no-unused-vars",
+        "message": "'c' is defined but never used.",
+        "line": 5,
+        "column": 23,
+        "endLine": 5,
+        "endColumn": 24
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "unused slot props are reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-unused-vars",
+        "message": "'extra' is defined but never used.",
+        "line": 4,
+        "column": 33,
+        "endLine": 4,
+        "endColumn": 38
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "ignorePattern skips matching names and suggests underscores",
+    "messages": [
+      {
+        "ruleId": "vue/no-unused-vars",
+        "message": "'index' is defined but never used.",
+        "line": 4,
+        "column": 24,
+        "endLine": 4,
+        "endColumn": 29
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a variable used as a component tag passes",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "used variables pass",
+    "messages": [],
+    "output": null
+  }
+]

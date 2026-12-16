@@ -1,0 +1,79 @@
+[
+  {
+    "name": "valid",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "missing if",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-else-if",
+        "message": "'v-else-if' directives require being preceded by the element which has a 'v-if' or 'v-else-if' directive.",
+        "line": 2,
+        "column": 24,
+        "endLine": 2,
+        "endColumn": 39
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "with if",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-else-if",
+        "message": "'v-else-if' and 'v-if' directives can't exist on the same element.",
+        "line": 2,
+        "column": 42,
+        "endLine": 2,
+        "endColumn": 55
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "with else",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-else-if",
+        "message": "'v-else-if' and 'v-else' directives can't exist on the same element.",
+        "line": 2,
+        "column": 40,
+        "endLine": 2,
+        "endColumn": 53
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "argument modifier missing",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-else-if",
+        "message": "'v-else-if' directives require that attribute value.",
+        "line": 2,
+        "column": 33,
+        "endLine": 2,
+        "endColumn": 50
+      },
+      {
+        "ruleId": "vue/valid-v-else-if",
+        "message": "'v-else-if' directives require no argument.",
+        "line": 2,
+        "column": 43,
+        "endLine": 2,
+        "endColumn": 46
+      },
+      {
+        "ruleId": "vue/valid-v-else-if",
+        "message": "'v-else-if' directives require no modifier.",
+        "line": 2,
+        "column": 47,
+        "endLine": 2,
+        "endColumn": 50
+      }
+    ],
+    "output": null
+  }
+]

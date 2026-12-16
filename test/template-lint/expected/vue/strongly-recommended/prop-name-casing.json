@@ -1,0 +1,72 @@
+[
+  {
+    "name": "snake_case props are reported",
+    "messages": [
+      {
+        "ruleId": "vue/prop-name-casing",
+        "message": "Prop \"great_prop\" is not in camelCase.",
+        "line": 4,
+        "column": 5,
+        "endLine": 4,
+        "endColumn": 23
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "array props and defineProps are checked",
+    "messages": [
+      {
+        "ruleId": "vue/prop-name-casing",
+        "message": "Prop \"bad_name\" is not in camelCase.",
+        "line": 2,
+        "column": 14,
+        "endLine": 2,
+        "endColumn": 24
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "type props are checked",
+    "messages": [
+      {
+        "ruleId": "vue/prop-name-casing",
+        "message": "Prop \"bad_one\" is not in camelCase.",
+        "line": 2,
+        "column": 15,
+        "endLine": 2,
+        "endColumn": 31
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "snake_case option",
+    "messages": [
+      {
+        "ruleId": "vue/prop-name-casing",
+        "message": "Prop \"camelProp\" is not in snake_case.",
+        "line": 3,
+        "column": 11,
+        "endLine": 3,
+        "endColumn": 22
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "ignoreProps applies",
+    "messages": [
+      {
+        "ruleId": "vue/prop-name-casing",
+        "message": "Prop \"other_prop\" is not in camelCase.",
+        "line": 3,
+        "column": 27,
+        "endLine": 3,
+        "endColumn": 39
+      }
+    ],
+    "output": null
+  }
+]

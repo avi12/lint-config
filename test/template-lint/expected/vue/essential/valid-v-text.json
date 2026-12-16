@@ -1,0 +1,43 @@
+[
+  {
+    "name": "valid",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "argument modifier",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-text",
+        "message": "'v-text' directives require no argument.",
+        "line": 2,
+        "column": 15,
+        "endLine": 2,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "vue/valid-v-text",
+        "message": "'v-text' directives require no modifier.",
+        "line": 2,
+        "column": 19,
+        "endLine": 2,
+        "endColumn": 22
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "missing value",
+    "messages": [
+      {
+        "ruleId": "vue/valid-v-text",
+        "message": "'v-text' directives require that attribute value.",
+        "line": 2,
+        "column": 8,
+        "endLine": 2,
+        "endColumn": 14
+      }
+    ],
+    "output": null
+  }
+]
