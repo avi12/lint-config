@@ -1,0 +1,29 @@
+[
+  {
+    "name": "unkeyed each blocks are reported",
+    "messages": [
+      {
+        "ruleId": "svelte/require-each-key",
+        "message": "Each block should have a key",
+        "line": 5,
+        "column": 1,
+        "endLine": 5,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "svelte/require-each-key",
+        "message": "Each block should have a key",
+        "line": 8,
+        "column": 1,
+        "endLine": 8,
+        "endColumn": 25
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "keyed and context-free each blocks pass",
+    "messages": [],
+    "output": null
+  }
+]

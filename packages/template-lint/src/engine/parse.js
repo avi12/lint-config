@@ -46,6 +46,7 @@ export function parseFile({ text, filename }) {
     return vueParser.parseForESLint(text, {
       ...SCRIPT_OPTIONS,
       parser: typescriptParser,
+      eslintScopeManager: true,
       filePath: filename
     });
   }

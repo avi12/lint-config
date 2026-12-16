@@ -1,0 +1,37 @@
+[
+  {
+    "name": "raw special elements get the svelte: prefix",
+    "messages": [
+      {
+        "ruleId": "svelte/no-raw-special-elements",
+        "message": "Special head element is deprecated in v5, use svelte:head instead.",
+        "line": 1,
+        "column": 1,
+        "endLine": 1,
+        "endColumn": 30
+      },
+      {
+        "ruleId": "svelte/no-raw-special-elements",
+        "message": "Special window element is deprecated in v5, use svelte:window instead.",
+        "line": 2,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 11
+      },
+      {
+        "ruleId": "svelte/no-raw-special-elements",
+        "message": "Special body element is deprecated in v5, use svelte:body instead.",
+        "line": 3,
+        "column": 1,
+        "endLine": 3,
+        "endColumn": 14
+      }
+    ],
+    "output": "<svelte:head><title>x</title></svelte:head>\n<svelte:window />\n<svelte:body></svelte:body>\n"
+  },
+  {
+    "name": "svelte: special elements pass",
+    "messages": [],
+    "output": null
+  }
+]

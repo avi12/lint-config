@@ -1,0 +1,35 @@
+[
+  {
+    "name": "unknown style directives are reported",
+    "messages": [
+      {
+        "ruleId": "svelte/no-unknown-style-directive-property",
+        "message": "Unexpected unknown style directive property 'colour'.",
+        "line": 1,
+        "column": 12,
+        "endLine": 1,
+        "endColumn": 18
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "known, custom and prefixed properties pass",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "ignored properties and unignored prefixes",
+    "messages": [
+      {
+        "ruleId": "svelte/no-unknown-style-directive-property",
+        "message": "Unexpected unknown style directive property '-webkit-foo'.",
+        "line": 1,
+        "column": 48,
+        "endLine": 1,
+        "endColumn": 59
+      }
+    ],
+    "output": null
+  }
+]

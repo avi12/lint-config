@@ -1,0 +1,139 @@
+[
+  {
+    "name": "single quotes become double",
+    "messages": [
+      {
+        "ruleId": "svelte/html-quotes",
+        "message": "Expected to be enclosed by double quotes.",
+        "line": 1,
+        "column": 12,
+        "endLine": 1,
+        "endColumn": 17
+      }
+    ],
+    "output": "<div class=\"box\" title='a \"b\"' id=\"x\"></div>\n"
+  },
+  {
+    "name": "unquoted values get quoted",
+    "messages": [
+      {
+        "ruleId": "svelte/html-quotes",
+        "message": "Expected to be enclosed by double quotes.",
+        "line": 1,
+        "column": 12,
+        "endLine": 1,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "svelte/html-quotes",
+        "message": "Expected to be enclosed by double quotes.",
+        "line": 1,
+        "column": 23,
+        "endLine": 1,
+        "endColumn": 26
+      }
+    ],
+    "output": "<div class=\"box\" data-y=\"a/b\"></div>\n"
+  },
+  {
+    "name": "dynamic values stay unquoted by default",
+    "messages": [
+      {
+        "ruleId": "svelte/html-quotes",
+        "message": "Unexpected to be enclosed by any quotes.",
+        "line": 5,
+        "column": 14,
+        "endLine": 5,
+        "endColumn": 23
+      },
+      {
+        "ruleId": "svelte/html-quotes",
+        "message": "Unexpected to be enclosed by any quotes.",
+        "line": 5,
+        "column": 50,
+        "endLine": 5,
+        "endColumn": 59
+      },
+      {
+        "ruleId": "svelte/html-quotes",
+        "message": "Unexpected to be enclosed by any quotes.",
+        "line": 6,
+        "column": 19,
+        "endLine": 6,
+        "endColumn": 28
+      }
+    ],
+    "output": "<script>\n  let value = 1;\n</script>\n\n<input value={value} class={value} style:color={value} />\n<input bind:value={value} />\n"
+  },
+  {
+    "name": "single preference",
+    "messages": [
+      {
+        "ruleId": "svelte/html-quotes",
+        "message": "Expected to be enclosed by single quotes.",
+        "line": 1,
+        "column": 12,
+        "endLine": 1,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "svelte/html-quotes",
+        "message": "Expected to be enclosed by single quotes.",
+        "line": 1,
+        "column": 34,
+        "endLine": 1,
+        "endColumn": 35
+      }
+    ],
+    "output": "<div class='box' title=\"it's\" id='x'></div>\n"
+  },
+  {
+    "name": "dynamic quoted",
+    "messages": [
+      {
+        "ruleId": "svelte/html-quotes",
+        "message": "Expected to be enclosed by double quotes.",
+        "line": 5,
+        "column": 14,
+        "endLine": 5,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "svelte/html-quotes",
+        "message": "Expected to be enclosed by double quotes.",
+        "line": 5,
+        "column": 28,
+        "endLine": 5,
+        "endColumn": 37
+      },
+      {
+        "ruleId": "svelte/html-quotes",
+        "message": "Expected to be enclosed by double quotes.",
+        "line": 5,
+        "column": 47,
+        "endLine": 5,
+        "endColumn": 62
+      }
+    ],
+    "output": "<script>\n  let value = 1;\n</script>\n\n<input value=\"{value}\" class=\"{value}\" on:click=\"{() => value++}\" />\n"
+  },
+  {
+    "name": "avoid invalid unquoted in HTML",
+    "messages": [
+      {
+        "ruleId": "svelte/html-quotes",
+        "message": "Unexpected to be enclosed by any quotes.",
+        "line": 5,
+        "column": 14,
+        "endLine": 5,
+        "endColumn": 23
+      }
+    ],
+    "output": "<script>\n  let value = 1;\n</script>\n\n<input value={value} title=\"{value + 1}\" on:click=\"{() => value++}\" />\n"
+  },
+  {
+    "name": "default options and shorthand directives pass",
+    "messages": [],
+    "output": null
+  }
+]

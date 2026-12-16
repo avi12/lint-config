@@ -1,0 +1,12 @@
+[
+  {
+    "name": "reports nothing on a component",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "reports nothing on a svelte module",
+    "messages": [],
+    "output": null
+  }
+]

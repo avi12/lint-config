@@ -1,0 +1,57 @@
+[
+  {
+    "name": "a multiline first attribute beside the name is moved below",
+    "messages": [
+      {
+        "ruleId": "svelte/first-attribute-linebreak",
+        "message": "Expected a linebreak before this attribute.",
+        "line": 1,
+        "column": 6,
+        "endLine": 1,
+        "endColumn": 15
+      }
+    ],
+    "output": "<div\nclass=\"a\"\n  id=\"b\"></div>\n"
+  },
+  {
+    "name": "a singleline first attribute below the name is moved beside",
+    "messages": [
+      {
+        "ruleId": "svelte/first-attribute-linebreak",
+        "message": "Expected no linebreak before this attribute.",
+        "line": 2,
+        "column": 3,
+        "endLine": 2,
+        "endColumn": 12
+      }
+    ],
+    "output": "<div class=\"a\" id=\"b\"></div>\n"
+  },
+  {
+    "name": "well-placed attributes pass",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "options flip both layouts",
+    "messages": [
+      {
+        "ruleId": "svelte/first-attribute-linebreak",
+        "message": "Expected a linebreak before this attribute.",
+        "line": 1,
+        "column": 6,
+        "endLine": 1,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "svelte/first-attribute-linebreak",
+        "message": "Expected no linebreak before this attribute.",
+        "line": 3,
+        "column": 3,
+        "endLine": 3,
+        "endColumn": 12
+      }
+    ],
+    "output": "<div\nclass=\"a\" id=\"b\"></div>\n<div class=\"a\"\n  id=\"b\"\n></div>\n"
+  }
+]

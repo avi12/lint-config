@@ -1,0 +1,99 @@
+[
+  {
+    "name": "reassigning a reactive value in legacy mode is reported",
+    "messages": [
+      {
+        "ruleId": "svelte/no-reactive-reassign",
+        "message": "Assignment to reactive value 'reactive'.",
+        "line": 8,
+        "column": 5,
+        "endLine": 8,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "svelte/no-reactive-reassign",
+        "message": "Assignment to reactive value 'reactive'.",
+        "line": 9,
+        "column": 5,
+        "endLine": 9,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "svelte/no-reactive-reassign",
+        "message": "Assignment to reactive value 'list'.",
+        "line": 10,
+        "column": 5,
+        "endLine": 10,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "svelte/no-reactive-reassign",
+        "message": "Assignment to property of reactive value 'object'.",
+        "line": 11,
+        "column": 5,
+        "endLine": 11,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "svelte/no-reactive-reassign",
+        "message": "Assignment to property of reactive value 'object'.",
+        "line": 12,
+        "column": 5,
+        "endLine": 12,
+        "endColumn": 24
+      },
+      {
+        "ruleId": "svelte/no-reactive-reassign",
+        "message": "Assignment to reactive value 'reactive'.",
+        "line": 13,
+        "column": 5,
+        "endLine": 13,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "svelte/no-reactive-reassign",
+        "message": "Assignment to reactive value 'reactive'.",
+        "line": 14,
+        "column": 6,
+        "endLine": 14,
+        "endColumn": 40
+      },
+      {
+        "ruleId": "svelte/no-reactive-reassign",
+        "message": "Assignment to reactive value 'reactive'.",
+        "line": 15,
+        "column": 5,
+        "endLine": 15,
+        "endColumn": 29
+      },
+      {
+        "ruleId": "svelte/no-reactive-reassign",
+        "message": "Assignment to reactive value 'reactive'.",
+        "line": 19,
+        "column": 8,
+        "endLine": 19,
+        "endColumn": 29
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "props: false skips property mutations",
+    "messages": [
+      {
+        "ruleId": "svelte/no-reactive-reassign",
+        "message": "Assignment to reactive value 'reactive'.",
+        "line": 8,
+        "column": 5,
+        "endLine": 8,
+        "endColumn": 17
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "runes mode is skipped",
+    "messages": [],
+    "output": null
+  }
+]

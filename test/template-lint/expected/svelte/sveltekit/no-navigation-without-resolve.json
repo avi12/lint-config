@@ -1,0 +1,86 @@
+[
+  {
+    "name": "goto, pushState and replaceState without resolve",
+    "messages": [
+      {
+        "ruleId": "svelte/no-navigation-without-resolve",
+        "message": "Unexpected goto() call without resolve().",
+        "line": 3,
+        "column": 8,
+        "endLine": 3,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "svelte/no-navigation-without-resolve",
+        "message": "Unexpected pushState() call without resolve().",
+        "line": 4,
+        "column": 13,
+        "endLine": 4,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "svelte/no-navigation-without-resolve",
+        "message": "Unexpected replaceState() call without resolve().",
+        "line": 5,
+        "column": 16,
+        "endLine": 5,
+        "endColumn": 20
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "resolve in its many shapes passes",
+    "messages": [
+      {
+        "ruleId": "svelte/no-navigation-without-resolve",
+        "message": "Unexpected goto() call without resolve().",
+        "line": 13,
+        "column": 8,
+        "endLine": 13,
+        "endColumn": 35
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "links",
+    "messages": [
+      {
+        "ruleId": "svelte/no-navigation-without-resolve",
+        "message": "Unexpected href link without resolve().",
+        "line": 8,
+        "column": 4,
+        "endLine": 8,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "svelte/no-navigation-without-resolve",
+        "message": "Unexpected href link without resolve().",
+        "line": 14,
+        "column": 4,
+        "endLine": 14,
+        "endColumn": 10
+      },
+      {
+        "ruleId": "svelte/no-navigation-without-resolve",
+        "message": "Unexpected href link without resolve().",
+        "line": 20,
+        "column": 23,
+        "endLine": 20,
+        "endColumn": 38
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "ignore options",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "without SvelteKit the rule does not run",
+    "messages": [],
+    "output": null
+  }
+]

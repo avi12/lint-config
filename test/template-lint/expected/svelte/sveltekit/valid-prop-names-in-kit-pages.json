@@ -1,0 +1,84 @@
+[
+  {
+    "name": "legacy exported props on a page",
+    "messages": [
+      {
+        "ruleId": "svelte/valid-prop-names-in-kit-pages",
+        "message": "disallow invalid props in SvelteKit route components.",
+        "line": 4,
+        "column": 14,
+        "endLine": 4,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "svelte/valid-prop-names-in-kit-pages",
+        "message": "disallow invalid props in SvelteKit route components.",
+        "line": 5,
+        "column": 22,
+        "endLine": 5,
+        "endColumn": 25
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "runes props on a page",
+    "messages": [
+      {
+        "ruleId": "svelte/valid-prop-names-in-kit-pages",
+        "message": "disallow invalid props in SvelteKit route components.",
+        "line": 2,
+        "column": 39,
+        "endLine": 2,
+        "endColumn": 47
+      },
+      {
+        "ruleId": "svelte/valid-prop-names-in-kit-pages",
+        "message": "disallow invalid props in SvelteKit route components.",
+        "line": 2,
+        "column": 49,
+        "endLine": 2,
+        "endColumn": 54
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "runes props on a layout",
+    "messages": [
+      {
+        "ruleId": "svelte/valid-prop-names-in-kit-pages",
+        "message": "disallow invalid props in SvelteKit route components.",
+        "line": 2,
+        "column": 25,
+        "endLine": 2,
+        "endColumn": 30
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "runes props on an error page",
+    "messages": [
+      {
+        "ruleId": "svelte/valid-prop-names-in-kit-pages",
+        "message": "disallow invalid props in SvelteKit route components.",
+        "line": 2,
+        "column": 16,
+        "endLine": 2,
+        "endColumn": 20
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "module scripts are skipped",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "non-route components are skipped",
+    "messages": [],
+    "output": null
+  }
+]

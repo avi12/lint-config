@@ -1,0 +1,45 @@
+[
+  {
+    "name": "identical on: directives are reported",
+    "messages": [
+      {
+        "ruleId": "svelte/no-dupe-on-directives",
+        "message": "This `on:click` directive is the same and duplicate directives in L5.",
+        "line": 5,
+        "column": 9,
+        "endLine": 5,
+        "endColumn": 26
+      },
+      {
+        "ruleId": "svelte/no-dupe-on-directives",
+        "message": "This `on:click` directive is the same and duplicate directives in L5.",
+        "line": 5,
+        "column": 27,
+        "endLine": 5,
+        "endColumn": 44
+      },
+      {
+        "ruleId": "svelte/no-dupe-on-directives",
+        "message": "This `on:focus` directive is the same and duplicate directives in L5.",
+        "line": 5,
+        "column": 45,
+        "endLine": 5,
+        "endColumn": 53
+      },
+      {
+        "ruleId": "svelte/no-dupe-on-directives",
+        "message": "This `on:focus` directive is the same and duplicate directives in L5.",
+        "line": 5,
+        "column": 54,
+        "endLine": 5,
+        "endColumn": 62
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "different handlers pass",
+    "messages": [],
+    "output": null
+  }
+]

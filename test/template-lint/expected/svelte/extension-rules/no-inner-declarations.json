@@ -1,0 +1,59 @@
+[
+  {
+    "name": "a block function in strict module code passes with the preset options",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "nested declarations are reported with both and disallow",
+    "messages": [
+      {
+        "ruleId": "svelte/no-inner-declarations",
+        "message": "Move function declaration to program root.",
+        "line": 3,
+        "column": 5,
+        "endLine": 3,
+        "endColumn": 24
+      },
+      {
+        "ruleId": "svelte/no-inner-declarations",
+        "message": "Move variable declaration to program root.",
+        "line": 4,
+        "column": 5,
+        "endLine": 4,
+        "endColumn": 20
+      },
+      {
+        "ruleId": "svelte/no-inner-declarations",
+        "message": "Move variable declaration to function body root.",
+        "line": 10,
+        "column": 7,
+        "endLine": 10,
+        "endColumn": 20
+      },
+      {
+        "ruleId": "svelte/no-inner-declarations",
+        "message": "Move variable declaration to class static block body root.",
+        "line": 17,
+        "column": 9,
+        "endLine": 17,
+        "endColumn": 22
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a svelte module is checked too",
+    "messages": [
+      {
+        "ruleId": "svelte/no-inner-declarations",
+        "message": "Move variable declaration to program root.",
+        "line": 2,
+        "column": 3,
+        "endLine": 2,
+        "endColumn": 18
+      }
+    ],
+    "output": null
+  }
+]

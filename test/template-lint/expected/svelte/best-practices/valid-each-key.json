@@ -1,0 +1,29 @@
+[
+  {
+    "name": "a key not using each variables is reported",
+    "messages": [
+      {
+        "ruleId": "svelte/valid-each-key",
+        "message": "Expected key to use the variables which are defined by the `{#each}` block.",
+        "line": 6,
+        "column": 23,
+        "endLine": 6,
+        "endColumn": 28
+      },
+      {
+        "ruleId": "svelte/valid-each-key",
+        "message": "Expected key to use the variables which are defined by the `{#each}` block.",
+        "line": 9,
+        "column": 26,
+        "endLine": 9,
+        "endColumn": 38
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "keys using the item or index pass",
+    "messages": [],
+    "output": null
+  }
+]

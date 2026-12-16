@@ -1,0 +1,65 @@
+[
+  {
+    "name": "same-name attributes become shorthand",
+    "messages": [
+      {
+        "ruleId": "svelte/shorthand-attribute",
+        "message": "Expected shorthand attribute.",
+        "line": 7,
+        "column": 6,
+        "endLine": 7,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "svelte/shorthand-attribute",
+        "message": "Expected shorthand attribute.",
+        "line": 7,
+        "column": 16,
+        "endLine": 7,
+        "endColumn": 27
+      },
+      {
+        "ruleId": "svelte/shorthand-attribute",
+        "message": "Expected shorthand attribute.",
+        "line": 7,
+        "column": 28,
+        "endLine": 7,
+        "endColumn": 43
+      }
+    ],
+    "output": "<script>\n  let src = '';\n  let alt = '';\n  let title = '';\n</script>\n\n<img {src} {alt} {title} />\n"
+  },
+  {
+    "name": "different names and shorthand pass",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "never prefers the regular form",
+    "messages": [
+      {
+        "ruleId": "svelte/shorthand-attribute",
+        "message": "Expected regular attribute syntax.",
+        "line": 5,
+        "column": 6,
+        "endLine": 5,
+        "endColumn": 11
+      }
+    ],
+    "output": "<script>\n  let src = '';\n</script>\n\n<img src={src} alt={src} />\n"
+  },
+  {
+    "name": "default is always",
+    "messages": [
+      {
+        "ruleId": "svelte/shorthand-attribute",
+        "message": "Expected shorthand attribute.",
+        "line": 5,
+        "column": 6,
+        "endLine": 5,
+        "endColumn": 15
+      }
+    ],
+    "output": "<script>\n  let src = '';\n</script>\n\n<img {src} />\n"
+  }
+]

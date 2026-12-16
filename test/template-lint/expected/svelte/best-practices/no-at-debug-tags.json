@@ -1,0 +1,35 @@
+[
+  {
+    "name": "a debug tag is reported",
+    "messages": [
+      {
+        "ruleId": "svelte/no-at-debug-tags",
+        "message": "Unexpected `{@debug}`.",
+        "line": 5,
+        "column": 1,
+        "endLine": 5,
+        "endColumn": 15
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a debug tag with no arguments is reported",
+    "messages": [
+      {
+        "ruleId": "svelte/no-at-debug-tags",
+        "message": "Unexpected `{@debug}`.",
+        "line": 1,
+        "column": 1,
+        "endLine": 1,
+        "endColumn": 9
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "no debug tag passes",
+    "messages": [],
+    "output": null
+  }
+]

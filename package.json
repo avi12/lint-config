@@ -50,12 +50,21 @@
     "ids:refresh": "node packages/house-rules/src/refresh-ids.js"
   },
   "dependencies": {
+    "@eslint-community/eslint-utils": "^4.10.1",
+    "@jridgewell/sourcemap-codec": "^1.6.0",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@typescript-eslint/parser": "^8.74.0",
     "eslint-plugin-jsdoc": "^65.4.2",
     "eslint-plugin-perfectionist": "^5.12.1",
     "eslint-plugin-unused-imports": "^4.4.1",
-    "esquery": "^1.7.0"
+    "esquery": "^1.7.0",
+    "known-css-properties": "^0.37.0",
+    "nth-check": "^2.1.1",
+    "postcss": "^8.5.33",
+    "postcss-safe-parser": "^7.1.0",
+    "postcss-selector-parser": "^7.2.1",
+    "svelte-eslint-parser": "^1.10.0",
+    "vue-eslint-parser": "^10.4.2"
   },
   "peerDependencies": {
     "@biomejs/biome": ">=2.0.0",
@@ -135,11 +144,9 @@
     "stylelint": "^17.16.0",
     "stylelint-config-ccb": "^3.32.0",
     "svelte": "^5.56.7",
-    "svelte-eslint-parser": "^1.10.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.1",
-    "vue": "^3.5.45",
-    "vue-eslint-parser": "^10.4.2"
+    "vue": "^3.5.45"
   },
   "trustedDependencies": [
     "@ast-grep/cli"

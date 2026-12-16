@@ -1,0 +1,12 @@
+[
+  {
+    "name": "an untyped dispatcher is left alone on Svelte 5",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "a typed dispatcher passes",
+    "messages": [],
+    "output": null
+  }
+]

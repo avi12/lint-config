@@ -1,0 +1,51 @@
+[
+  {
+    "name": "assignments after a task boundary are reported",
+    "messages": [
+      {
+        "ruleId": "svelte/infinite-reactive-loop",
+        "message": "Possibly it may occur an infinite reactive loop.",
+        "line": 7,
+        "column": 5,
+        "endLine": 7,
+        "endColumn": 10
+      },
+      {
+        "ruleId": "svelte/infinite-reactive-loop",
+        "message": "Possibly it may occur an infinite reactive loop.",
+        "line": 13,
+        "column": 5,
+        "endLine": 13,
+        "endColumn": 10
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a called function that updates after await is reported",
+    "messages": [
+      {
+        "ruleId": "svelte/infinite-reactive-loop",
+        "message": "Possibly it may occur an infinite reactive loop.",
+        "line": 5,
+        "column": 5,
+        "endLine": 5,
+        "endColumn": 10
+      },
+      {
+        "ruleId": "svelte/infinite-reactive-loop",
+        "message": "Possibly it may occur an infinite reactive loop because this function may update `count`.",
+        "line": 8,
+        "column": 5,
+        "endLine": 8,
+        "endColumn": 11
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "synchronous reactive assignments pass",
+    "messages": [],
+    "output": null
+  }
+]

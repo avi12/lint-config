@@ -1,0 +1,81 @@
+[
+  {
+    "name": "reactive classes wrapped in $state are reported",
+    "messages": [
+      {
+        "ruleId": "svelte/no-unnecessary-state-wrap",
+        "message": "SvelteSet is already reactive, $state wrapping is unnecessary.",
+        "line": 4,
+        "column": 22,
+        "endLine": 4,
+        "endColumn": 37
+      },
+      {
+        "ruleId": "svelte/no-unnecessary-state-wrap",
+        "message": "SvelteMap is already reactive, $state wrapping is unnecessary.",
+        "line": 5,
+        "column": 22,
+        "endLine": 5,
+        "endColumn": 32
+      },
+      {
+        "ruleId": "svelte/no-unnecessary-state-wrap",
+        "message": "MediaQuery is already reactive, $state wrapping is unnecessary.",
+        "line": 6,
+        "column": 24,
+        "endLine": 6,
+        "endColumn": 57
+      },
+      {
+        "ruleId": "svelte/no-unnecessary-state-wrap",
+        "message": "SvelteDate is already reactive, $state wrapping is unnecessary.",
+        "line": 7,
+        "column": 23,
+        "endLine": 7,
+        "endColumn": 50
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a reassigned wrap passes with allowReassign",
+    "messages": [
+      {
+        "ruleId": "svelte/no-unnecessary-state-wrap",
+        "message": "SvelteSet is already reactive, $state wrapping is unnecessary.",
+        "line": 4,
+        "column": 21,
+        "endLine": 4,
+        "endColumn": 36
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "additional reactive classes are reported",
+    "messages": [
+      {
+        "ruleId": "svelte/no-unnecessary-state-wrap",
+        "message": "MyReactive is already reactive, $state wrapping is unnecessary.",
+        "line": 3,
+        "column": 24,
+        "endLine": 3,
+        "endColumn": 40
+      },
+      {
+        "ruleId": "svelte/no-unnecessary-state-wrap",
+        "message": "MyReactive is already reactive, $state wrapping is unnecessary.",
+        "line": 4,
+        "column": 24,
+        "endLine": 4,
+        "endColumn": 36
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "plain classes and unwrapped reactive classes pass",
+    "messages": [],
+    "output": null
+  }
+]

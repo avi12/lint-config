@@ -1,0 +1,29 @@
+[
+  {
+    "name": "an arrow function in a reactive statement is reported",
+    "messages": [
+      {
+        "ruleId": "svelte/no-reactive-functions",
+        "message": "Do not create functions inside reactive statements unless absolutely necessary.",
+        "line": 2,
+        "column": 3,
+        "endLine": 2,
+        "endColumn": 23
+      },
+      {
+        "ruleId": "svelte/no-reactive-functions",
+        "message": "Do not create functions inside reactive statements unless absolutely necessary.",
+        "line": 3,
+        "column": 3,
+        "endLine": 3,
+        "endColumn": 26
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a reactive statement without a function passes",
+    "messages": [],
+    "output": null
+  }
+]

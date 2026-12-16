@@ -1,0 +1,167 @@
+[
+  {
+    "name": "default order is enforced",
+    "messages": [
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'class' should go before 'on:click'.",
+        "line": 7,
+        "column": 27,
+        "endLine": 7,
+        "endColumn": 36
+      },
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'id' should go before 'on:click'.",
+        "line": 7,
+        "column": 37,
+        "endLine": 7,
+        "endColumn": 43
+      },
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'bind:this' should go before 'on:click'.",
+        "line": 7,
+        "column": 55,
+        "endLine": 7,
+        "endColumn": 69
+      },
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'title' should go before 'on:click'.",
+        "line": 7,
+        "column": 70,
+        "endLine": 7,
+        "endColumn": 79
+      },
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'alt' should go before 'on:click'.",
+        "line": 7,
+        "column": 80,
+        "endLine": 7,
+        "endColumn": 87
+      }
+    ],
+    "output": "<script>\n  let value = '';\n  let el;\n  function handler() {}\n</script>\n\n<input bind:this={el} id=\"x\" class=\"a\" alt=\"b\" title=\"t\" on:click={handler} bind:value />\n"
+  },
+  {
+    "name": "spread attributes split the sort",
+    "messages": [
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'alt' should go before 'title'.",
+        "line": 5,
+        "column": 16,
+        "endLine": 5,
+        "endColumn": 23
+      },
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'data-a' should go before 'data-b'.",
+        "line": 5,
+        "column": 63,
+        "endLine": 5,
+        "endColumn": 73
+      }
+    ],
+    "output": "<script>\n  let props = {};\n</script>\n\n<div alt=\"a\" title=\"t\" {...props} id=\"x\" class=\"c\" data-a=\"2\" data-b=\"1\"></div>\n"
+  },
+  {
+    "name": "style, custom properties, class directives and transitions",
+    "messages": [
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute '--a' should go before '--b'.",
+        "line": 6,
+        "column": 15,
+        "endLine": 6,
+        "endColumn": 22
+      },
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'class:a' should go before 'class:z'.",
+        "line": 6,
+        "column": 36,
+        "endLine": 6,
+        "endColumn": 48
+      },
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'style:color' should go before 'class:z'.",
+        "line": 6,
+        "column": 49,
+        "endLine": 6,
+        "endColumn": 66
+      },
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'style' should go before 'class:z'.",
+        "line": 6,
+        "column": 67,
+        "endLine": 6,
+        "endColumn": 76
+      },
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'in:fly' should go before 'out:fade'.",
+        "line": 7,
+        "column": 15,
+        "endLine": 7,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'transition:fade' should go before 'out:fade'.",
+        "line": 7,
+        "column": 22,
+        "endLine": 7,
+        "endColumn": 37
+      },
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'use:fade' should go before 'out:fade'.",
+        "line": 7,
+        "column": 38,
+        "endLine": 7,
+        "endColumn": 46
+      },
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'class' should go before 'out:fade'.",
+        "line": 7,
+        "column": 59,
+        "endLine": 7,
+        "endColumn": 68
+      }
+    ],
+    "output": "<script>\n  import { fade, fly } from 'svelte/transition';\n  let on = true;\n</script>\n\n<Comp --a=\"2\" --b=\"1\" style:color=\"red\" style=\"x\" class:a={on} class:z={on} />\n<div class=\"c\" use:fade transition:fade in:fly out:fade animate:fly></div>\n"
+  },
+  {
+    "name": "custom order",
+    "messages": [
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'data-a' should go before 'data-z'.",
+        "line": 1,
+        "column": 27,
+        "endLine": 1,
+        "endColumn": 37
+      },
+      {
+        "ruleId": "svelte/sort-attributes",
+        "message": "Attribute 'id' should go before 'data-z'.",
+        "line": 1,
+        "column": 38,
+        "endLine": 1,
+        "endColumn": 44
+      }
+    ],
+    "output": "<div id=\"x\" data-a=\"2\" data-z=\"1\" class=\"c\" onclick=\"f()\"></div>\n"
+  },
+  {
+    "name": "sorted attributes pass",
+    "messages": [],
+    "output": null
+  }
+]

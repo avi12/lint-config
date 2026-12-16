@@ -1,0 +1,29 @@
+[
+  {
+    "name": "state synced by an effect is reported",
+    "messages": [
+      {
+        "ruleId": "svelte/prefer-writable-derived",
+        "message": "Prefer using writable $derived instead of $state and $effect",
+        "line": 3,
+        "column": 7,
+        "endLine": 3,
+        "endColumn": 27
+      },
+      {
+        "ruleId": "svelte/prefer-writable-derived",
+        "message": "Prefer using writable $derived instead of $state and $effect",
+        "line": 4,
+        "column": 7,
+        "endLine": 4,
+        "endColumn": 28
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "effects that do more than one assignment pass",
+    "messages": [],
+    "output": null
+  }
+]

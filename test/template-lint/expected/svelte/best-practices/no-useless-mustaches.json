@@ -1,0 +1,113 @@
+[
+  {
+    "name": "string literal mustaches are reported and fixed",
+    "messages": [
+      {
+        "ruleId": "svelte/no-useless-mustaches",
+        "message": "Unexpected mustache interpolation with a string literal value.",
+        "line": 1,
+        "column": 4,
+        "endLine": 1,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "svelte/no-useless-mustaches",
+        "message": "Unexpected mustache interpolation with a string literal value.",
+        "line": 1,
+        "column": 14,
+        "endLine": 1,
+        "endColumn": 23
+      },
+      {
+        "ruleId": "svelte/no-useless-mustaches",
+        "message": "Unexpected mustache interpolation with a string literal value.",
+        "line": 1,
+        "column": 24,
+        "endLine": 1,
+        "endColumn": 36
+      },
+      {
+        "ruleId": "svelte/no-useless-mustaches",
+        "message": "Unexpected mustache interpolation with a string literal value.",
+        "line": 2,
+        "column": 12,
+        "endLine": 2,
+        "endColumn": 21
+      },
+      {
+        "ruleId": "svelte/no-useless-mustaches",
+        "message": "Unexpected mustache interpolation with a string literal value.",
+        "line": 2,
+        "column": 29,
+        "endLine": 2,
+        "endColumn": 39
+      },
+      {
+        "ruleId": "svelte/no-useless-mustaches",
+        "message": "Unexpected mustache interpolation with a string literal value.",
+        "line": 2,
+        "column": 49,
+        "endLine": 2,
+        "endColumn": 59
+      },
+      {
+        "ruleId": "svelte/no-useless-mustaches",
+        "message": "Unexpected mustache interpolation with a string literal value.",
+        "line": 2,
+        "column": 73,
+        "endLine": 2,
+        "endColumn": 80
+      }
+    ],
+    "output": "<p>hello &lt;tag&gt; template</p>\n<div title=\"plain\" class=\"quoted\" data-a='single' style:color=\"red\"></div>\n"
+  },
+  {
+    "name": "mustaches with escapes or comments are reported but not fixed",
+    "messages": [
+      {
+        "ruleId": "svelte/no-useless-mustaches",
+        "message": "Unexpected mustache interpolation with a string literal value.",
+        "line": 1,
+        "column": 4,
+        "endLine": 1,
+        "endColumn": 12
+      },
+      {
+        "ruleId": "svelte/no-useless-mustaches",
+        "message": "Unexpected mustache interpolation with a string literal value.",
+        "line": 1,
+        "column": 13,
+        "endLine": 1,
+        "endColumn": 29
+      },
+      {
+        "ruleId": "svelte/no-useless-mustaches",
+        "message": "Unexpected mustache interpolation with a string literal value.",
+        "line": 1,
+        "column": 30,
+        "endLine": 1,
+        "endColumn": 42
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "ignoreIncludesComment and ignoreStringEscape skip those mustaches",
+    "messages": [
+      {
+        "ruleId": "svelte/no-useless-mustaches",
+        "message": "Unexpected mustache interpolation with a string literal value.",
+        "line": 1,
+        "column": 30,
+        "endLine": 1,
+        "endColumn": 39
+      }
+    ],
+    "output": "<p>{'a\\nb'} {'x' /* note */} plain</p>\n"
+  },
+  {
+    "name": "non-string, braced and multiline values pass",
+    "messages": [],
+    "output": null
+  }
+]

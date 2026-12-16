@@ -5,7 +5,7 @@ import { assignParents, createEmitter } from "./traverse.js";
 
 const MAX_FIX_PASSES = 10;
 
-function createContext({ id, rule, options, sourceCode, filename, cwd, messages }) {
+function createContext({ id, rule, options, sourceCode, filename, cwd, messages, messageFilters }) {
   return {
     id,
     options,
@@ -22,6 +22,7 @@ function createContext({ id, rule, options, sourceCode, filename, cwd, messages 
     getFilename: () => filename,
     getPhysicalFilename: () => filename,
     getCwd: () => cwd,
+    addMessageFilter: filter => messageFilters.push(filter),
     report(descriptor) {
       const template = descriptor.messageId ? rule.meta?.messages?.[descriptor.messageId] : descriptor.message;
       if (template === undefined) {
@@ -78,6 +79,7 @@ function lintOnce({ text, filename, cwd, rules }) {
   });
 
   const messages = [];
+  const messageFilters = [];
   const emitter = createEmitter();
   for (const { id, rule, options } of rules) {
     const context = createContext({
@@ -87,7 +89,8 @@ function lintOnce({ text, filename, cwd, rules }) {
       sourceCode,
       filename,
       cwd,
-      messages
+      messages,
+      messageFilters
     });
     const visitor = rule.create(context) ?? {};
     for (const [key, listener] of Object.entries(visitor)) {
@@ -107,7 +110,12 @@ function lintOnce({ text, filename, cwd, rules }) {
     root: parsed.ast,
     visitorKeys
   });
-  return messages.sort((left, right) => left.line - right.line || left.column - right.column);
+  let sorted = messages.sort((left, right) => left.line - right.line || left.column - right.column);
+  for (const filter of messageFilters) {
+    sorted = filter(sorted);
+  }
+
+  return sorted;
 }
 
 /** Applies the non-overlapping fixes in source order; returns null when none applied */

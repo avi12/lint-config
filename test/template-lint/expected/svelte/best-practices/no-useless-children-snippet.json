@@ -1,0 +1,21 @@
+[
+  {
+    "name": "a parameterless children snippet is reported",
+    "messages": [
+      {
+        "ruleId": "svelte/no-useless-children-snippet",
+        "message": "Found an unnecessary children snippet.",
+        "line": 6,
+        "column": 3,
+        "endLine": 8,
+        "endColumn": 13
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a children snippet with parameters and other snippets pass",
+    "messages": [],
+    "output": null
+  }
+]

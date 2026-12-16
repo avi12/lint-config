@@ -1,0 +1,440 @@
+[
+  {
+    "name": "well indented script, template and style pass",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "bad script indentation is reported and fixed",
+    "messages": [
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 2 spaces but found 0 spaces.",
+        "line": 2,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 1
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 2 spaces but found 4 spaces.",
+        "line": 3,
+        "column": 1,
+        "endLine": 3,
+        "endColumn": 5
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 2 spaces.",
+        "line": 4,
+        "column": 1,
+        "endLine": 4,
+        "endColumn": 3
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 2 spaces but found 6 spaces.",
+        "line": 5,
+        "column": 1,
+        "endLine": 5,
+        "endColumn": 7
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 8 spaces.",
+        "line": 7,
+        "column": 1,
+        "endLine": 7,
+        "endColumn": 9
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 3 spaces.",
+        "line": 8,
+        "column": 1,
+        "endLine": 8,
+        "endColumn": 4
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 6 spaces.",
+        "line": 11,
+        "column": 1,
+        "endLine": 11,
+        "endColumn": 7
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 6 spaces but found 2 spaces.",
+        "line": 13,
+        "column": 1,
+        "endLine": 13,
+        "endColumn": 3
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 8 spaces.",
+        "line": 17,
+        "column": 1,
+        "endLine": 17,
+        "endColumn": 9
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 6 spaces but found 4 spaces.",
+        "line": 18,
+        "column": 1,
+        "endLine": 18,
+        "endColumn": 5
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 8 spaces.",
+        "line": 19,
+        "column": 1,
+        "endLine": 19,
+        "endColumn": 9
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 6 spaces but found 2 spaces.",
+        "line": 21,
+        "column": 1,
+        "endLine": 21,
+        "endColumn": 3
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 6 spaces.",
+        "line": 27,
+        "column": 1,
+        "endLine": 27,
+        "endColumn": 7
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 6 spaces but found 2 spaces.",
+        "line": 29,
+        "column": 1,
+        "endLine": 29,
+        "endColumn": 3
+      }
+    ],
+    "output": "<script lang=\"ts\">\n  import { onMount } from \"svelte\";\n  interface Props {\n    name: string;\n  }\n  enum Kind {\n    A,\n    B\n  }\n  const value = {\n    key: 1,\n    other: [\n      2\n    ]\n  };\n  function run(): void {\n    for (const item of [1]) {\n      console.log(item);\n    }\n    try {\n      run();\n    } catch {\n      // ignore\n    }\n  }\n  class Box<T> implements Props {\n    name = \"\";\n    method(arg: T): T {\n      return arg;\n    }\n  }\n  onMount(run);\n</script>\n"
+  },
+  {
+    "name": "bad template indentation is reported and fixed",
+    "messages": [
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 2 spaces but found 6 spaces.",
+        "line": 6,
+        "column": 1,
+        "endLine": 6,
+        "endColumn": 7
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 0 spaces but found 4 spaces.",
+        "line": 8,
+        "column": 1,
+        "endLine": 8,
+        "endColumn": 5
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 2 spaces but found 0 spaces.",
+        "line": 9,
+        "column": 1,
+        "endLine": 9,
+        "endColumn": 1
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 2 spaces but found 6 spaces.",
+        "line": 10,
+        "column": 1,
+        "endLine": 10,
+        "endColumn": 7
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 2 spaces.",
+        "line": 11,
+        "column": 1,
+        "endLine": 11,
+        "endColumn": 3
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 2 spaces but found 8 spaces.",
+        "line": 12,
+        "column": 1,
+        "endLine": 12,
+        "endColumn": 9
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 6 spaces.",
+        "line": 13,
+        "column": 1,
+        "endLine": 13,
+        "endColumn": 7
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 2 spaces but found 4 spaces.",
+        "line": 14,
+        "column": 1,
+        "endLine": 14,
+        "endColumn": 5
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 8 spaces.",
+        "line": 16,
+        "column": 1,
+        "endLine": 16,
+        "endColumn": 9
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 2 spaces but found 0 spaces.",
+        "line": 17,
+        "column": 1,
+        "endLine": 17,
+        "endColumn": 1
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 2 spaces but found 4 spaces.",
+        "line": 18,
+        "column": 1,
+        "endLine": 18,
+        "endColumn": 5
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 2 spaces.",
+        "line": 19,
+        "column": 1,
+        "endLine": 19,
+        "endColumn": 3
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 2 spaces but found 6 spaces.",
+        "line": 20,
+        "column": 1,
+        "endLine": 20,
+        "endColumn": 7
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 6 spaces.",
+        "line": 22,
+        "column": 1,
+        "endLine": 22,
+        "endColumn": 7
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 2 spaces.",
+        "line": 25,
+        "column": 1,
+        "endLine": 25,
+        "endColumn": 3
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 2 spaces but found 4 spaces.",
+        "line": 28,
+        "column": 1,
+        "endLine": 28,
+        "endColumn": 5
+      }
+    ],
+    "output": "<script>\n  let count = 0;\n</script>\n\n<div\n  class=\"box\"\n  on:click={() => count++}\n>\n  <p>{count}</p>\n  {#if count}\n    <span>yes</span>\n  {:else}\n    <span>no</span>\n  {/if}\n  {#each [1, 2] as item}\n    <i>{item}</i>\n  {/each}\n  {#key count}\n    <b>{count}</b>\n  {/key}\n  {\n    count\n  }\n  {@html\n    \"<b></b>\"}\n</div>\n<svelte:window\n  on:resize={() => count++}\n/>\n"
+  },
+  {
+    "name": "style contents are left alone",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "tab indent reports unexpected character",
+    "messages": [
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 1 tab but found 2 whitespaces.",
+        "line": 2,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 3
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 1 tab but found 4 whitespaces.",
+        "line": 7,
+        "column": 1,
+        "endLine": 7,
+        "endColumn": 5
+      }
+    ],
+    "output": "<script>\n\tconst value = 1;\n\tconst other = 2;\n</script>\n\n<div>\n\t<p>{value}</p>\n</div>\n"
+  },
+  {
+    "name": "spaces found where tabs expected and vice versa",
+    "messages": [
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 2 spaces but found 1 whitespace.",
+        "line": 2,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 2
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 2 spaces but found 1 whitespace.",
+        "line": 6,
+        "column": 1,
+        "endLine": 6,
+        "endColumn": 2
+      }
+    ],
+    "output": "<script>\n  const value = 1;\n</script>\n\n<div>\n  <p>{value}</p>\n</div>\n"
+  },
+  {
+    "name": "default options with indentScript false, switchCase and aligned attributes",
+    "messages": [
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 0 spaces but found 2 spaces.",
+        "line": 2,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 3
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 2 spaces.",
+        "line": 5,
+        "column": 1,
+        "endLine": 5,
+        "endColumn": 3
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 0 spaces but found 2 spaces.",
+        "line": 6,
+        "column": 1,
+        "endLine": 6,
+        "endColumn": 3
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 5 spaces but found 2 spaces.",
+        "line": 12,
+        "column": 1,
+        "endLine": 12,
+        "endColumn": 3
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 2 spaces.",
+        "line": 13,
+        "column": 1,
+        "endLine": 13,
+        "endColumn": 3
+      }
+    ],
+    "output": "<script>\nconst value = 1;\nswitch (value) {\ncase 1:\n    break;\ndefault:\n}\n</script>\n\n<div class=\"a\"\n     id=\"b\"\n     title=\"c\">\n    <p>{value}</p>\n</div>\n"
+  },
+  {
+    "name": "ignoredNodes skips the listed node",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "comments and multiline expressions",
+    "messages": [
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 2 spaces.",
+        "line": 3,
+        "column": 1,
+        "endLine": 3,
+        "endColumn": 3
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 2 spaces but found 6 spaces.",
+        "line": 5,
+        "column": 1,
+        "endLine": 5,
+        "endColumn": 7
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 2 spaces.",
+        "line": 7,
+        "column": 1,
+        "endLine": 7,
+        "endColumn": 3
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 2 spaces.",
+        "line": 10,
+        "column": 1,
+        "endLine": 10,
+        "endColumn": 3
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 6 spaces but found 2 spaces.",
+        "line": 12,
+        "column": 1,
+        "endLine": 12,
+        "endColumn": 3
+      }
+    ],
+    "output": "<script>\n  const total =\n    1 +\n      2;\n  // comment\n  const fn = async (\n    first,\n    second\n  ) => {\n    await first;\n    return second ? first\n      : second;\n  };\n  /* block */\n  export { total, fn };\n</script>\n"
+  },
+  {
+    "name": "a svelte.ts module is not checked",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "module script imports and re-exports with attributes",
+    "messages": [
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 6 spaces.",
+        "line": 3,
+        "column": 1,
+        "endLine": 3,
+        "endColumn": 7
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 2 spaces.",
+        "line": 7,
+        "column": 1,
+        "endLine": 7,
+        "endColumn": 3
+      },
+      {
+        "ruleId": "svelte/indent",
+        "message": "Expected indentation of 4 spaces but found 6 spaces.",
+        "line": 9,
+        "column": 1,
+        "endLine": 9,
+        "endColumn": 7
+      }
+    ],
+    "output": "<script module lang=\"ts\">\n  import Def, {\n    named,\n    other\n  } from \"./a.js\";\n  export {\n    named\n  } from \"./b.json\" with {\n    type: \"json\"\n  };\n  export * as all from \"./c.js\";\n</script>\n\n<p>{Def}{other}</p>\n"
+  }
+]

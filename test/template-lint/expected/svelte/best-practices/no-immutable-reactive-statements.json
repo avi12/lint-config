@@ -1,0 +1,29 @@
+[
+  {
+    "name": "reactive statements over immutable values are reported",
+    "messages": [
+      {
+        "ruleId": "svelte/no-immutable-reactive-statements",
+        "message": "This statement is not reactive because all variables referenced in the reactive statement are immutable.",
+        "line": 5,
+        "column": 16,
+        "endLine": 5,
+        "endColumn": 36
+      },
+      {
+        "ruleId": "svelte/no-immutable-reactive-statements",
+        "message": "This statement is not reactive because all variables referenced in the reactive statement are immutable.",
+        "line": 7,
+        "column": 14,
+        "endLine": 7,
+        "endColumn": 15
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "reactive statements over mutable values pass",
+    "messages": [],
+    "output": null
+  }
+]

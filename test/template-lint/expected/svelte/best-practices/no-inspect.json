@@ -1,0 +1,35 @@
+[
+  {
+    "name": "$inspect is reported",
+    "messages": [
+      {
+        "ruleId": "svelte/no-inspect",
+        "message": "Do not use $inspect directive",
+        "line": 3,
+        "column": 3,
+        "endLine": 3,
+        "endColumn": 11
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "$inspect in a svelte module is reported",
+    "messages": [
+      {
+        "ruleId": "svelte/no-inspect",
+        "message": "Do not use $inspect directive",
+        "line": 2,
+        "column": 1,
+        "endLine": 2,
+        "endColumn": 9
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "no $inspect passes",
+    "messages": [],
+    "output": null
+  }
+]

@@ -1,0 +1,61 @@
+[
+  {
+    "name": "duplicate style properties are reported",
+    "messages": [
+      {
+        "ruleId": "svelte/no-dupe-style-properties",
+        "message": "Duplicate property 'color'.",
+        "line": 5,
+        "column": 13,
+        "endLine": 5,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "svelte/no-dupe-style-properties",
+        "message": "Duplicate property 'color'.",
+        "line": 5,
+        "column": 25,
+        "endLine": 5,
+        "endColumn": 30
+      },
+      {
+        "ruleId": "svelte/no-dupe-style-properties",
+        "message": "Duplicate property 'color'.",
+        "line": 5,
+        "column": 44,
+        "endLine": 5,
+        "endColumn": 49
+      },
+      {
+        "ruleId": "svelte/no-dupe-style-properties",
+        "message": "Duplicate property 'background'.",
+        "line": 6,
+        "column": 13,
+        "endLine": 6,
+        "endColumn": 23
+      },
+      {
+        "ruleId": "svelte/no-dupe-style-properties",
+        "message": "Duplicate property 'background'.",
+        "line": 6,
+        "column": 39,
+        "endLine": 6,
+        "endColumn": 49
+      },
+      {
+        "ruleId": "svelte/no-dupe-style-properties",
+        "message": "Duplicate property 'background'.",
+        "line": 6,
+        "column": 60,
+        "endLine": 6,
+        "endColumn": 70
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "distinct properties pass",
+    "messages": [],
+    "output": null
+  }
+]

@@ -1,0 +1,312 @@
+[
+  {
+    "name": "an unused named import in a Svelte instance script is removed",
+    "messages": [
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'foo' is defined but never used.",
+        "line": 2,
+        "column": 12,
+        "endLine": 2,
+        "endColumn": 15
+      }
+    ],
+    "output": "<script lang=\"ts\">\n  import { bar } from \"./bar\";\n\n  console.log(bar);\n</script>\n"
+  },
+  {
+    "name": "an import used in the Svelte template is kept",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "a store import used through $ is kept",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "one of several specifiers is removed",
+    "messages": [
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'second' is defined but never used.",
+        "line": 2,
+        "column": 19,
+        "endLine": 2,
+        "endColumn": 25
+      }
+    ],
+    "output": "<script lang=\"ts\">\n  import { first, third } from \"./x\";\n\n  console.log(first, third);\n</script>\n"
+  },
+  {
+    "name": "the last specifier is removed",
+    "messages": [
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'second' is defined but never used.",
+        "line": 2,
+        "column": 19,
+        "endLine": 2,
+        "endColumn": 25
+      }
+    ],
+    "output": "<script lang=\"ts\">\n  import { first } from \"./x\";\n\n  console.log(first);\n</script>\n"
+  },
+  {
+    "name": "a lone named specifier after a default is removed with its braces",
+    "messages": [
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'extra' is defined but never used.",
+        "line": 2,
+        "column": 18,
+        "endLine": 2,
+        "endColumn": 23
+      }
+    ],
+    "output": "<script lang=\"ts\">\n  import main from \"./x\";\n\n  console.log(main);\n</script>\n"
+  },
+  {
+    "name": "an unused default before named specifiers is removed",
+    "messages": [
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'main' is defined but never used.",
+        "line": 2,
+        "column": 10,
+        "endLine": 2,
+        "endColumn": 14
+      }
+    ],
+    "output": "<script lang=\"ts\">\n  import { extra } from \"./x\";\n\n  console.log(extra);\n</script>\n"
+  },
+  {
+    "name": "default, namespace and all unused specifiers are reported",
+    "messages": [
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'main' is defined but never used.",
+        "line": 2,
+        "column": 10,
+        "endLine": 2,
+        "endColumn": 14
+      },
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'space' is defined but never used.",
+        "line": 3,
+        "column": 15,
+        "endLine": 3,
+        "endColumn": 20
+      },
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'a' is defined but never used.",
+        "line": 4,
+        "column": 12,
+        "endLine": 4,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'b' is defined but never used.",
+        "line": 4,
+        "column": 15,
+        "endLine": 4,
+        "endColumn": 16
+      }
+    ],
+    "output": "<script lang=\"ts\">\n  const kept = 1;\n</script>\n\n<p>{kept}</p>\n"
+  },
+  {
+    "name": "type-only imports used as types are kept and unused ones removed",
+    "messages": [
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'Unused' is defined but never used.",
+        "line": 2,
+        "column": 23,
+        "endLine": 2,
+        "endColumn": 29
+      },
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'Other' is defined but never used.",
+        "line": 3,
+        "column": 17,
+        "endLine": 3,
+        "endColumn": 22
+      }
+    ],
+    "output": "<script lang=\"ts\">\n  import type { Used } from \"./types\";\n  \nconst value: Used = 1;\n</script>\n\n<p>{value}</p>\n"
+  },
+  {
+    "name": "a value import used only in typeof is not reported",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "an import referenced from JSDoc is kept",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "comments around a removed declaration",
+    "messages": [
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'gone' is defined but never used.",
+        "line": 3,
+        "column": 12,
+        "endLine": 3,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'alsoGone' is defined but never used.",
+        "line": 5,
+        "column": 12,
+        "endLine": 5,
+        "endColumn": 20
+      }
+    ],
+    "output": "<script lang=\"ts\">\n  // leading comment\n  /* block */ import { kept } from \"./kept\";\n  // trailing\n\n\n  console.log(kept);\n</script>\n"
+  },
+  {
+    "name": "module script and instance script imports",
+    "messages": [
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'moduleUnused' is defined but never used.",
+        "line": 2,
+        "column": 12,
+        "endLine": 2,
+        "endColumn": 24
+      },
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'instanceUnused' is defined but never used.",
+        "line": 7,
+        "column": 12,
+        "endLine": 7,
+        "endColumn": 26
+      }
+    ],
+    "output": "<script lang=\"ts\" module>\n  import { moduleUsed } from \"./m2\";\n</script>\n\n<script lang=\"ts\">\n  </script>\n\n<p>{moduleUsed}</p>\n"
+  },
+  {
+    "name": "an export of an import keeps it",
+    "messages": [
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'unused' is defined but never used.",
+        "line": 2,
+        "column": 10,
+        "endLine": 2,
+        "endColumn": 16
+      }
+    ],
+    "output": "import { shared } from \"./shared\";\n\nexport { shared };\n"
+  },
+  {
+    "name": "a svelte.js module",
+    "messages": [
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'b' is defined but never used.",
+        "line": 1,
+        "column": 13,
+        "endLine": 1,
+        "endColumn": 14
+      },
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'c' is defined but never used.",
+        "line": 2,
+        "column": 8,
+        "endLine": 2,
+        "endColumn": 9
+      }
+    ],
+    "output": "import { a } from \"./ab\";\n\nexport const value = $state(a);\n"
+  },
+  {
+    "name": "Vue script setup imports used in the template are kept",
+    "messages": [
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'unused' is defined but never used.",
+        "line": 3,
+        "column": 17,
+        "endLine": 3,
+        "endColumn": 23
+      }
+    ],
+    "output": "<script setup lang=\"ts\">\nimport MyButton from \"./MyButton.vue\";\nimport { label } from \"./label\";\n</script>\n\n<template>\n  <my-button>{{ label }}</my-button>\n</template>\n"
+  },
+  {
+    "name": "Vue type-only and namespace imports",
+    "messages": [
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'Extra' is defined but never used.",
+        "line": 2,
+        "column": 22,
+        "endLine": 2,
+        "endColumn": 27
+      },
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'helpers' is defined but never used.",
+        "line": 3,
+        "column": 13,
+        "endLine": 3,
+        "endColumn": 20
+      },
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'def' is defined but never used.",
+        "line": 4,
+        "column": 8,
+        "endLine": 4,
+        "endColumn": 11
+      }
+    ],
+    "output": "<script setup lang=\"ts\">\nimport type { Props } from \"./types\";\n\nconst props = defineProps<Props>();\n</script>\n\n<template>\n  <p>{{ props }}</p>\n</template>\n"
+  },
+  {
+    "name": "Vue whole declarations with comments",
+    "messages": [
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'one' is defined but never used.",
+        "line": 3,
+        "column": 10,
+        "endLine": 3,
+        "endColumn": 13
+      },
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'two' is defined but never used.",
+        "line": 6,
+        "column": 10,
+        "endLine": 6,
+        "endColumn": 13
+      }
+    ],
+    "output": "<script setup lang=\"ts\">\n// first\n\n/* second */\nimport { three } from \"./two\";\nimport four from \"./four\";\n</script>\n\n<template>\n  <p :title=\"three\">{{ four }}</p>\n</template>\n"
+  },
+  {
+    "name": "Vue options script",
+    "messages": [
+      {
+        "ruleId": "unused-imports/no-unused-imports",
+        "message": "'unused' is defined but never used.",
+        "line": 3,
+        "column": 10,
+        "endLine": 3,
+        "endColumn": 16
+      }
+    ],
+    "output": "<script lang=\"ts\">\nimport { defineComponent } from \"vue\";\n\nexport default defineComponent({});\n</script>\n\n<template>\n  <p>hi</p>\n</template>\n"
+  }
+]

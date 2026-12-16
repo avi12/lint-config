@@ -1,0 +1,73 @@
+[
+  {
+    "name": "mutated built-in instances are reported",
+    "messages": [
+      {
+        "ruleId": "svelte/prefer-svelte-reactivity",
+        "message": "Found a mutable instance of the built-in Date class. Use SvelteDate instead.",
+        "line": 3,
+        "column": 16,
+        "endLine": 3,
+        "endColumn": 26
+      },
+      {
+        "ruleId": "svelte/prefer-svelte-reactivity",
+        "message": "Found a mutable instance of the built-in Map class. Use SvelteMap instead.",
+        "line": 5,
+        "column": 15,
+        "endLine": 5,
+        "endColumn": 24
+      },
+      {
+        "ruleId": "svelte/prefer-svelte-reactivity",
+        "message": "Found a mutable instance of the built-in Set class. Use SvelteSet instead.",
+        "line": 7,
+        "column": 15,
+        "endLine": 7,
+        "endColumn": 24
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a plain JavaScript script is checked too",
+    "messages": [
+      {
+        "ruleId": "svelte/prefer-svelte-reactivity",
+        "message": "Found a mutable instance of the built-in Map class. Use SvelteMap instead.",
+        "line": 3,
+        "column": 15,
+        "endLine": 3,
+        "endColumn": 24
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "unmutated instances pass",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "exported instances in a svelte module are reported",
+    "messages": [
+      {
+        "ruleId": "svelte/prefer-svelte-reactivity",
+        "message": "Found a mutable instance of the built-in Map class. Use SvelteMap instead.",
+        "line": 1,
+        "column": 16,
+        "endLine": 1,
+        "endColumn": 25
+      },
+      {
+        "ruleId": "svelte/prefer-svelte-reactivity",
+        "message": "Found a mutable instance of the built-in Date class. Use SvelteDate instead.",
+        "line": 4,
+        "column": 21,
+        "endLine": 4,
+        "endColumn": 31
+      }
+    ],
+    "output": null
+  }
+]

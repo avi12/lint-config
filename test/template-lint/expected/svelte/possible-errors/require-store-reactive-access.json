@@ -1,0 +1,107 @@
+[
+  {
+    "name": "raw store operands are reported and prefixed",
+    "messages": [
+      {
+        "ruleId": "svelte/require-store-reactive-access",
+        "message": "Use the $ prefix or the get function to access reactive values instead of accessing the raw store.",
+        "line": 7,
+        "column": 7,
+        "endLine": 7,
+        "endColumn": 12
+      },
+      {
+        "ruleId": "svelte/require-store-reactive-access",
+        "message": "Use the $ prefix or the get function to access reactive values instead of accessing the raw store.",
+        "line": 9,
+        "column": 15,
+        "endLine": 9,
+        "endColumn": 20
+      },
+      {
+        "ruleId": "svelte/require-store-reactive-access",
+        "message": "Use the $ prefix or the get function to access reactive values instead of accessing the raw store.",
+        "line": 10,
+        "column": 19,
+        "endLine": 10,
+        "endColumn": 24
+      },
+      {
+        "ruleId": "svelte/require-store-reactive-access",
+        "message": "Use the $ prefix or the get function to access reactive values instead of accessing the raw store.",
+        "line": 12,
+        "column": 22,
+        "endLine": 12,
+        "endColumn": 27
+      },
+      {
+        "ruleId": "svelte/require-store-reactive-access",
+        "message": "Use the $ prefix or the get function to access reactive values instead of accessing the raw store.",
+        "line": 16,
+        "column": 5,
+        "endLine": 16,
+        "endColumn": 10
+      },
+      {
+        "ruleId": "svelte/require-store-reactive-access",
+        "message": "Use the $ prefix or the get function to access reactive values instead of accessing the raw store.",
+        "line": 17,
+        "column": 20,
+        "endLine": 17,
+        "endColumn": 25
+      },
+      {
+        "ruleId": "svelte/require-store-reactive-access",
+        "message": "Use the $ prefix or the get function to access reactive values instead of accessing the raw store.",
+        "line": 17,
+        "column": 31,
+        "endLine": 17,
+        "endColumn": 36
+      },
+      {
+        "ruleId": "svelte/require-store-reactive-access",
+        "message": "Use the $ prefix or the get function to access reactive values instead of accessing the raw store.",
+        "line": 17,
+        "column": 45,
+        "endLine": 17,
+        "endColumn": 50
+      },
+      {
+        "ruleId": "svelte/require-store-reactive-access",
+        "message": "Use the $ prefix or the get function to access reactive values instead of accessing the raw store.",
+        "line": 18,
+        "column": 6,
+        "endLine": 18,
+        "endColumn": 11
+      },
+      {
+        "ruleId": "svelte/require-store-reactive-access",
+        "message": "Use the $ prefix or the get function to access reactive values instead of accessing the raw store.",
+        "line": 21,
+        "column": 8,
+        "endLine": 21,
+        "endColumn": 13
+      }
+    ],
+    "output": "<script lang=\"ts\">\n  import { writable } from \"svelte/store\";\n\n  const store = writable(0);\n  let other = writable(false);\n\n  if ($store) {\n  }\n  const sum = $store + 1;\n  const text = `${$store}`;\n  const negated = !other;\n  for (const item of $store) {\n  }\n</script>\n\n<p>{$store}</p>\n<div class:active={$store} {...$store} title={$store}></div>\n{#if $store}\n  yes\n{/if}\n{#each $store as item}\n  {item}\n{/each}\n{sum}{text}{negated}\n"
+  },
+  {
+    "name": "the $ prefix and component props pass",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "a store declared in the module script is reported and prefixed in the template",
+    "messages": [
+      {
+        "ruleId": "svelte/require-store-reactive-access",
+        "message": "Use the $ prefix or the get function to access reactive values instead of accessing the raw store.",
+        "line": 7,
+        "column": 5,
+        "endLine": 7,
+        "endColumn": 11
+      }
+    ],
+    "output": "<script lang=\"ts\" module>\n  import { writable } from \"svelte/store\";\n\n  export const shared = writable(0);\n</script>\n\n<p>{$shared}</p>\n"
+  }
+]

@@ -1,0 +1,45 @@
+[
+  {
+    "name": "literals in reactive statements are reported",
+    "messages": [
+      {
+        "ruleId": "svelte/no-reactive-literals",
+        "message": "Do not assign literal values inside reactive statements unless absolutely necessary.",
+        "line": 2,
+        "column": 3,
+        "endLine": 2,
+        "endColumn": 18
+      },
+      {
+        "ruleId": "svelte/no-reactive-literals",
+        "message": "Do not assign literal values inside reactive statements unless absolutely necessary.",
+        "line": 3,
+        "column": 3,
+        "endLine": 3,
+        "endColumn": 16
+      },
+      {
+        "ruleId": "svelte/no-reactive-literals",
+        "message": "Do not assign literal values inside reactive statements unless absolutely necessary.",
+        "line": 4,
+        "column": 3,
+        "endLine": 4,
+        "endColumn": 15
+      },
+      {
+        "ruleId": "svelte/no-reactive-literals",
+        "message": "Do not assign literal values inside reactive statements unless absolutely necessary.",
+        "line": 5,
+        "column": 3,
+        "endLine": 5,
+        "endColumn": 16
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "non-empty and computed values pass",
+    "messages": [],
+    "output": null
+  }
+]

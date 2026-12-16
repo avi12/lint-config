@@ -1,0 +1,12 @@
+[
+  {
+    "name": "an unused prop is not reported without type information",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "used props pass",
+    "messages": [],
+    "output": null
+  }
+]

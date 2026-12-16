@@ -1,0 +1,45 @@
+[
+  {
+    "name": "duplicate and covered else-if conditions are reported",
+    "messages": [
+      {
+        "ruleId": "svelte/no-dupe-else-if-blocks",
+        "message": "This branch can never execute. Its condition is a duplicate or covered by previous conditions in the `{#if}` / `{:else if}` chain.",
+        "line": 9,
+        "column": 11,
+        "endLine": 9,
+        "endColumn": 12
+      },
+      {
+        "ruleId": "svelte/no-dupe-else-if-blocks",
+        "message": "This branch can never execute. Its condition is a duplicate or covered by previous conditions in the `{#if}` / `{:else if}` chain.",
+        "line": 14,
+        "column": 11,
+        "endLine": 14,
+        "endColumn": 12
+      },
+      {
+        "ruleId": "svelte/no-dupe-else-if-blocks",
+        "message": "This branch can never execute. Its condition is a duplicate or covered by previous conditions in the `{#if}` / `{:else if}` chain.",
+        "line": 19,
+        "column": 11,
+        "endLine": 19,
+        "endColumn": 17
+      },
+      {
+        "ruleId": "svelte/no-dupe-else-if-blocks",
+        "message": "This branch can never execute. Its condition is a duplicate or covered by previous conditions in the `{#if}` / `{:else if}` chain.",
+        "line": 24,
+        "column": 16,
+        "endLine": 24,
+        "endColumn": 17
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "distinct conditions pass",
+    "messages": [],
+    "output": null
+  }
+]

@@ -62,7 +62,9 @@ export const FIXER = {
 
 /** Folds the edits one report asked for into one edit over their combined range, as ESLint does */
 function mergeEdits({ edits, text }) {
-  const sorted = edits.filter(Boolean).sort((left, right) => left.range[0] - right.range[0]);
+  const sorted = edits
+    .filter(Boolean)
+    .sort((left, right) => left.range[0] - right.range[0] || left.range[1] - right.range[1]);
   if (sorted.length <= 1) {
     return sorted[0] ?? null;
   }
