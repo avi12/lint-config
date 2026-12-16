@@ -5,12 +5,12 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import {
-  eslintFix,
-  eslintRules,
   oxfmtFix,
   oxlintFindings,
   oxlintFix,
   oxlintRules,
+  templateLintFix,
+  templateLintRules,
   TS_SVELTE,
   TS_VUE
 } from "./support/tools.js";
@@ -61,7 +61,7 @@ function normalize(name) {
 }
 
 function crossToolOverlaps({ cwd, file }) {
-  const eslint = eslintRules({
+  const template = templateLintRules({
     cwd,
     file
   });
@@ -69,8 +69,8 @@ function crossToolOverlaps({ cwd, file }) {
     cwd,
     file
   });
-  const eslintBases = new Map(
-    [...eslint].map(([name, options]) => [
+  const templateBases = new Map(
+    [...template].map(([name, options]) => [
       normalize(name),
       {
         name,
@@ -80,11 +80,13 @@ function crossToolOverlaps({ cwd, file }) {
   );
   const overlaps = [];
   for (const [name, options] of oxlint) {
-    const other = eslintBases.get(normalize(name));
+    const other = templateBases.get(normalize(name));
     const hasOverlap = other !== undefined;
     if (hasOverlap) {
       const kind = other.options === options ? "duplicate" : "conflict";
-      overlaps.push(`${kind} ${normalize(name)}: eslint ${other.name}${other.options} | oxlint ${name}${options}`);
+      overlaps.push(
+        `${kind} ${normalize(name)}: template-lint ${other.name}${other.options} | oxlint ${name}${options}`
+      );
     }
   }
   return overlaps;
@@ -93,7 +95,7 @@ function crossToolOverlaps({ cwd, file }) {
 function oppositesEnabled({ cwd, file }) {
   const enabled = new Set(
     [
-      ...eslintRules({
+      ...templateLintRules({
         cwd,
         file
       }).keys(),
@@ -105,7 +107,7 @@ function oppositesEnabled({ cwd, file }) {
 
 function layoutOwners(file) {
   const owners = new Map();
-  for (const name of eslintRules({
+  for (const name of templateLintRules({
     cwd: TS_SVELTE,
     file
   }).keys()) {
@@ -125,7 +127,7 @@ function digest(files) {
   return hash.digest("hex");
 }
 
-test("no rule is enforced by both ESLint and oxlint", () => {
+test("no rule is enforced by both template-lint and oxlint", () => {
   assert.deepEqual(
     crossToolOverlaps({
       cwd: TS_SVELTE,
@@ -153,7 +155,7 @@ function fixAll({ options, order }) {
   const fixers = {
     oxlint: oxlintFix,
     oxfmt: oxfmtFix,
-    eslint: eslintFix
+    "template-lint": templateLintFix
   };
   for (const name of order) {
     fixers[name](options);
@@ -194,7 +196,7 @@ test("fixing settles, stays settled and the fixer order does not matter", () => 
       cwd: TS_SVELTE,
       files: relative
     };
-    const forward = ["oxlint", "oxfmt", "eslint"];
+    const forward = ["oxlint", "oxfmt", "template-lint"];
     const settled = fixUntilStable({
       options,
       order: forward,
@@ -254,8 +256,8 @@ test("fixing keeps an import that only the markup uses and drops one nothing use
       files: [`${FIX_DIRECTORY}/User.svelte`]
     };
     for (const order of [
-      ["oxlint", "oxfmt", "eslint"],
-      ["eslint", "oxfmt", "oxlint"]
+      ["oxlint", "oxfmt", "template-lint"],
+      ["template-lint", "oxfmt", "oxlint"]
     ]) {
       writeFileSync(join(directory, "User.svelte"), COMPONENT_USER);
       assert.deepEqual(oxlintFindings(options), [], "oxlint must not judge imports of a Svelte file");
@@ -338,7 +340,7 @@ p{color:red}
 </style>
 `;
 
-test("Vue: no rule is enforced by both ESLint and oxlint, none opposes another", () => {
+test("Vue: no rule is enforced by both template-lint and oxlint, none opposes another", () => {
   const options = {
     cwd: TS_VUE,
     file: "src/Bad.vue"
@@ -361,8 +363,8 @@ test("Vue: fixing keeps an import only the template uses, drops an unused one, i
       files: [`${FIX_DIRECTORY}/User.vue`]
     };
     for (const order of [
-      ["oxlint", "oxfmt", "eslint"],
-      ["eslint", "oxfmt", "oxlint"]
+      ["oxlint", "oxfmt", "template-lint"],
+      ["template-lint", "oxfmt", "oxlint"]
     ]) {
       writeFileSync(file, VUE_USER);
       assert.deepEqual(oxlintFindings(options), [], "oxlint must not judge imports of a Vue file");

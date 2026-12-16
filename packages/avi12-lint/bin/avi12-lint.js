@@ -358,8 +358,6 @@ if (args[0] === "csharp-config") {
   process.exit(runCsharpConfig());
 }
 
-const concurrencyIndex = args.indexOf("--concurrency");
-const requested = concurrencyIndex === -1 ? process.env["AVI12_LINT_CONCURRENCY"] : args[concurrencyIndex + 1];
 const isStaged = args.includes("--staged");
 const isChanged = args.includes("--changed");
 let files;
@@ -652,7 +650,6 @@ const steps = plan({
   hasSvelte,
   hasVue,
   isFix: args.includes("--fix"),
-  concurrency: requested,
   changedFiles: files,
   removedFiles,
   isStaged,

@@ -18,8 +18,7 @@
   ],
   "imports": {
     "#src/*": "./packages/avi12-lint/src/*",
-    "#template-lint/*": "./packages/template-lint/*",
-    "#eslint-config/*": "./packages/eslint-config/*"
+    "#template-lint/*": "./packages/template-lint/*"
   },
   "exports": {
     "./oxlint": "./packages/oxlint-config/oxlint.json",
@@ -29,9 +28,6 @@
     "./oxlint/wxt": "./packages/oxlint-config/wxt.json",
     "./naming": "./packages/oxlint-plugin-naming/naming.js",
     "./oxfmt": "./packages/oxfmt-config/oxfmt.json",
-    "./eslint": "./packages/eslint-config/src/index.js",
-    "./eslint/svelte": "./packages/eslint-config/src/svelte.js",
-    "./eslint/vue": "./packages/eslint-config/src/vue.js",
     "./stylelint": "./packages/stylelint-config/stylelint.mjs",
     "./fallow": "./packages/fallow-config/fallow.json",
     "./biome": "./packages/biome-config/biome.json",
@@ -68,9 +64,6 @@
   },
   "peerDependencies": {
     "@biomejs/biome": ">=2.0.0",
-    "eslint": "^9.20.0 || ^10.0.0",
-    "eslint-plugin-svelte": "^3.0.0",
-    "eslint-plugin-vue": "^10.0.0",
     "fallow": ">=2.103.0",
     "globals": "^17.13.0",
     "oxfmt": ">=0.78.0",
@@ -78,22 +71,11 @@
     "postcss-html": "^1.8.1",
     "stylelint": "^17.0.0 || ^18.0.0",
     "stylelint-config-ccb": "^3.32.0",
-    "svelte-eslint-parser": "^1.0.0",
-    "typescript": ">=5.5",
-    "typescript-eslint": "^8.72.1",
-    "vue-eslint-parser": "^10.0.0"
+    "svelte": "^5.0.0",
+    "typescript": ">=5.5"
   },
   "peerDependenciesMeta": {
     "@biomejs/biome": {
-      "optional": true
-    },
-    "eslint": {
-      "optional": true
-    },
-    "eslint-plugin-svelte": {
-      "optional": true
-    },
-    "eslint-plugin-vue": {
       "optional": true
     },
     "fallow": {
@@ -117,16 +99,10 @@
     "stylelint-config-ccb": {
       "optional": true
     },
-    "svelte-eslint-parser": {
+    "svelte": {
       "optional": true
     },
     "typescript": {
-      "optional": true
-    },
-    "typescript-eslint": {
-      "optional": true
-    },
-    "vue-eslint-parser": {
       "optional": true
     }
   },

@@ -6,7 +6,7 @@ const LOCK_FILE = /(?:^|\/)(?:bun\.lockb?|pnpm-lock\.yaml|package-lock\.json|yar
 /** The files that change what a tool says about files nobody touched. */
 const TOOL_CONFIGS = {
   oxlint: /(?:^|\/)(?:\.oxlintrc\.json|tsconfig[^/]*\.json)$/,
-  eslint: /(?:^|\/)(?:eslint\.config\.[cm]?[jt]s|svelte\.config\.[cm]?[jt]s|tsconfig[^/]*\.json)$/,
+  "template-lint": /(?:^|\/)(?:\.templatelintrc\.json|svelte\.config\.[cm]?[jt]s|tsconfig[^/]*\.json)$/,
   stylelint: /(?:^|\/)(?:\.stylelintrc(?:\.\w+)?|stylelint\.config\.[cm]?js)$/,
   oxfmt: /(?:^|\/)(?:\.oxfmtrc\.json|\.editorconfig)$/,
   text: /(?:^|\/)avi12-lint\.config\.json$/,

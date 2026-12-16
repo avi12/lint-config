@@ -2,39 +2,28 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import { clampConcurrency } from "lint-config/avi12-lint/eslint-flags";
 import { plan } from "lint-config/avi12-lint/plan";
 
-const ALL_CONFIGS = new Set([".oxlintrc.json", "eslint.config.js", ".oxfmtrc.json", ".stylelintrc.json"]);
+const ALL_CONFIGS = new Set([".oxlintrc.json", ".oxfmtrc.json", ".stylelintrc.json"]);
 
-test("concurrency is clamped to 1-4 and defaults to 2", () => {
-  assert.equal(clampConcurrency(undefined), 2);
-  assert.equal(clampConcurrency("0"), 1);
-  assert.equal(clampConcurrency("3"), 3);
-  assert.equal(clampConcurrency("99"), 4);
-});
-
-test("only the tools with a config are planned, with ESLint first", () => {
+test("only the tools with a config are planned, template-lint for template repos", () => {
   const names = plan({
     hasFile: file => ALL_CONFIGS.has(file),
     hasSvelte: true
   }).map(({ name }) => name);
-  assert.deepEqual(names, ["eslint", "oxlint", "stylelint", "oxfmt"]);
+  assert.deepEqual(names, ["template-lint", "oxlint", "stylelint", "oxfmt"]);
   const withoutSvelte = plan({ hasFile: file => ALL_CONFIGS.has(file) }).map(({ name }) => name);
   assert.deepEqual(withoutSvelte, ["oxlint", "stylelint", "oxfmt"]);
   assert.deepEqual(plan({ hasFile: () => false }), []);
 });
 
-test("fix mode swaps the checkers for fixers and the cache flags are always on", () => {
+test("fix mode swaps the checkers for fixers", () => {
   const steps = plan({
     hasFile: file => ALL_CONFIGS.has(file),
     hasSvelte: true,
-    isFix: true,
-    concurrency: "8"
+    isFix: true
   });
-  const eslint = steps.find(({ name }) => name === "eslint").command;
-  assert.ok(eslint.includes("--fix") && eslint.includes("--cache"));
-  assert.equal(eslint[eslint.indexOf("--concurrency") + 1], "4");
+  assert.deepEqual(steps.find(({ name }) => name === "template-lint").command, ["avi12-template-lint", "--fix"]);
   assert.ok(!steps.find(({ name }) => name === "oxfmt").command.includes("--check"));
 });
 
@@ -49,7 +38,7 @@ function find({ steps, name }) {
   return steps.find(step => step.name === name);
 }
 
-test("a full run is parallel, type-aware, and ESLint is at 2 with a content cache", () => {
+test("a full run is parallel and type-aware", () => {
   const steps = plan({
     hasFile: file => FULL.has(file),
     hasSvelte: true,
@@ -57,16 +46,9 @@ test("a full run is parallel, type-aware, and ESLint is at 2 with a content cach
   });
   assert.deepEqual(
     steps.map(({ name }) => name),
-    ["eslint", "oxlint", "tsrs", "stylelint", "oxfmt"]
+    ["template-lint", "oxlint", "tsrs", "stylelint", "oxfmt"]
   );
   assert.ok(steps.every(({ isParallel }) => isParallel));
-  const { command } = find({
-    steps,
-    name: "eslint"
-  });
-  assert.equal(command[command.indexOf("--concurrency") + 1], "2");
-  assert.equal(command[command.indexOf("--cache-strategy") + 1], "content");
-  assert.ok(command.includes(".verify/eslint-cache/"));
   assert.ok(
     find({
       steps,
@@ -115,7 +97,9 @@ test("fixing runs oxlint again after oxfmt, because one pass leaves overlapping 
 });
 
 test("fixing runs oxfmt when only its binary is installed, and checking does not", () => {
-  const hasFile = file => file === ".oxlintrc.json" || file === "node_modules/.bin/oxfmt";
+  function hasFile(file) {
+    return file === ".oxlintrc.json" || file === "node_modules/.bin/oxfmt";
+  }
   assert.deepEqual(
     plan({
       hasFile,
@@ -137,19 +121,20 @@ test("fixing is serial", () => {
   assert.ok(steps.every(({ isParallel }) => !isParallel));
 });
 
-test("changed mode narrows to the files, ESLint to 1, tsrs stays whole-project, fallow audits", () => {
+test("changed mode narrows to the files, tsrs stays whole-project, fallow audits", () => {
   const steps = plan({
     hasFile: file => FULL.has(file),
     hasSvelte: true,
     changedFiles: ["src/a.ts", "src/b.svelte", "README.md"],
     fallowBase: "abc123"
   });
-  const eslint = find({
-    steps,
-    name: "eslint"
-  }).command;
-  assert.equal(eslint[eslint.indexOf("--concurrency") + 1], "1");
-  assert.deepEqual(eslint.slice(-1), ["src/b.svelte"]);
+  assert.deepEqual(
+    find({
+      steps,
+      name: "template-lint"
+    }).command,
+    ["avi12-template-lint", "src/b.svelte"]
+  );
   assert.deepEqual(
     find({
       steps,
@@ -184,13 +169,12 @@ test("changed mode skips a tool with no matching file and honours an override", 
   const steps = plan({
     hasFile: file => FULL.has(file),
     hasSvelte: true,
-    changedFiles: ["README.md"],
-    concurrency: "3"
+    changedFiles: ["README.md"]
   });
   assert.equal(
     find({
       steps,
-      name: "eslint"
+      name: "template-lint"
     }),
     undefined
   );
@@ -208,17 +192,6 @@ test("changed mode skips a tool with no matching file and honours an override", 
     }),
     undefined
   );
-  const withScript = plan({
-    hasFile: file => FULL.has(file),
-    hasSvelte: true,
-    changedFiles: ["a.svelte"],
-    concurrency: "3"
-  });
-  const { command } = find({
-    steps: withScript,
-    name: "eslint"
-  });
-  assert.equal(command[command.indexOf("--concurrency") + 1], "3");
 });
 
 test("oxfmt is given the repo ignore files and the preset ignore globs as exclusions", () => {
@@ -341,7 +314,9 @@ test("a Bun install on Windows, which has only .exe launchers, still plans the t
 });
 
 test("oxlint ignores nested configs unless the consumer opts in", () => {
-  const hasFile = file => ALL_CONFIGS.has(file);
+  function hasFile(file) {
+    return ALL_CONFIGS.has(file);
+  }
   const flagged = plan({ hasFile }).find(({ name }) => name === "oxlint");
   assert.ok(flagged.command.includes("--disable-nested-config"));
   assert.ok(flagged.command.includes("--disable-nested-config"));
@@ -353,7 +328,9 @@ test("oxlint ignores nested configs unless the consumer opts in", () => {
 });
 
 test("fallow runs over the full tree only with isFallowFull, and never beside a changed-files run", () => {
-  const hasFile = file => ALL_CONFIGS.has(file) || file === "node_modules/.bin/fallow";
+  function hasFile(file) {
+    return ALL_CONFIGS.has(file) || file === "node_modules/.bin/fallow";
+  }
   assert.equal(
     plan({ hasFile }).find(({ name }) => name === "fallow"),
     undefined
@@ -372,7 +349,7 @@ test("fallow runs over the full tree only with isFallowFull, and never beside a 
   assert.equal(changed, undefined);
 });
 
-test("a Vue repo plans ESLint, and stylelint and oxlint take the .vue files", () => {
+test("a Vue repo plans template-lint, and stylelint and oxlint take the .vue files", () => {
   const steps = plan({
     hasFile: file => ALL_CONFIGS.has(file),
     hasVue: true,
@@ -380,7 +357,7 @@ test("a Vue repo plans ESLint, and stylelint and oxlint take the .vue files", ()
   });
   assert.deepEqual(
     steps.map(({ name }) => name),
-    ["eslint", "oxlint", "stylelint", "oxfmt"]
+    ["template-lint", "oxlint", "stylelint", "oxfmt"]
   );
   assert.deepEqual(steps[0].command.slice(-1), ["src/App.vue"]);
   assert.deepEqual(steps[1].command.slice(-2), ["src/App.vue", "src/a.ts"]);

@@ -4,10 +4,12 @@ import { tmpdir } from "node:os";
 import { dirname, join, matchesGlob, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { readConsumerConfig, ruleEntriesFor } from "#template-lint/src/config.js";
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const MAX_BUFFER = 64 * 1024 * 1024;
 const BINARIES = {
-  eslint: join(ROOT, "node_modules", "eslint", "bin", "eslint.js"),
+  templateLint: join(ROOT, "packages", "template-lint", "bin", "template-lint.js"),
   oxlint: join(ROOT, "node_modules", "oxlint", "bin", "oxlint"),
   oxfmt: join(ROOT, "node_modules", "oxfmt", "bin", "oxfmt")
 };
@@ -32,15 +34,20 @@ function run({ tool, args, cwd }) {
   return stdout;
 }
 
-/** ESLint findings as `ruleId@line`, always at concurrency 1. */
-export function eslintFindings({ cwd, files }) {
+const TEMPLATE_LINT_LINE = /^[^:]+:(?<line>\d+):\d+: error (?<plugin>[\w@/-]+)\((?<rule>[^)]+)\):/u;
+
+/** template-lint findings as `ruleId@line`, parsed from its oxlint-style lines. */
+export function templateLintFindings({ cwd, files }) {
   const out = run({
-    tool: "eslint",
-    args: ["--concurrency", "1", "-f", "json", ...files],
+    tool: "templateLint",
+    args: files,
     cwd
   });
-  const results = JSON.parse(out.slice(out.indexOf("[")));
-  return results.flatMap(({ messages }) => messages.map(({ ruleId, line }) => `${ruleId}@${line}`));
+  return out
+    .split("\n")
+    .map(line => TEMPLATE_LINT_LINE.exec(line)?.groups)
+    .filter(Boolean)
+    .map(({ line, plugin, rule }) => `${plugin === "eslint" ? rule : `${plugin}/${rule}`}@${line}`);
 }
 
 /** oxlint findings as `rule@line`, parsed from the JSON formatter. */
@@ -54,10 +61,10 @@ export function oxlintFindings({ cwd, files }) {
   return diagnostics.map(({ code, labels }) => `${code}@${labels[0]?.span.line ?? 0}`);
 }
 
-export function eslintFix({ cwd, files }) {
+export function templateLintFix({ cwd, files }) {
   run({
-    tool: "eslint",
-    args: ["--concurrency", "1", "--fix", ...files],
+    tool: "templateLint",
+    args: ["--fix", ...files],
     cwd
   });
 }
@@ -78,17 +85,15 @@ export function oxfmtFix({ cwd, files }) {
   });
 }
 
-/** The rules ESLint has switched on for a file, mapped to their JSON options. */
-export function eslintRules({ cwd, file }) {
-  const config = JSON.parse(
-    run({
-      tool: "eslint",
-      args: ["--print-config", file],
-      cwd
-    })
-  );
+/** The rules template-lint has switched on for a file, mapped to their JSON options. */
+export function templateLintRules({ cwd, file }) {
+  const entries = ruleEntriesFor({
+    filename: join(cwd, file),
+    cwd,
+    consumer: readConsumerConfig(cwd)
+  });
   const rules = new Map();
-  for (const [name, value] of Object.entries(config.rules)) {
+  for (const [name, value] of Object.entries(entries)) {
     const [severity, ...options] = Array.isArray(value) ? value : [value];
     const isOn = [1, 2, "warn", "error"].includes(severity);
     if (isOn) {

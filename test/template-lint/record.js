@@ -10,12 +10,19 @@ import vuePlugin from "eslint-plugin-vue";
 import svelteParser from "svelte-eslint-parser";
 import vueParser from "vue-eslint-parser";
 
-import { localPlugin } from "#eslint-config/src/plugin.js";
+import expandSvelteBlock from "#template-lint/rules/house/expand-svelte-block.js";
+import noPaddedTag from "#template-lint/rules/house/no-padded-tag.js";
 
 import { casesFileOf, expectedFileOf, toEngineRuleId } from "./paths.js";
 
+const HOUSE_PLUGIN = {
+  rules: {
+    "expand-svelte-block": expandSvelteBlock,
+    "no-padded-tag": noPaddedTag
+  }
+};
 const SHARED_PLUGINS = {
-  house: localPlugin,
+  house: HOUSE_PLUGIN,
   "unused-imports": unusedImports
 };
 

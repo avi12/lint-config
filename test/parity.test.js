@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { eslintFindings, oxlintFindings, TS_ONLY, TS_SVELTE, TS_VUE } from "./support/tools.js";
+import { oxlintFindings, templateLintFindings, TS_ONLY, TS_SVELTE, TS_VUE } from "./support/tools.js";
 
-test("ESLint is Svelte-only: a ts file reports nothing to it", () => {
-  const findings = eslintFindings({
+test("template-lint is Svelte-only: a ts file reports nothing to it", () => {
+  const findings = templateLintFindings({
     cwd: TS_SVELTE,
     files: ["src/bad.ts"]
   });
@@ -39,14 +39,14 @@ test("oxlint reports the same on ts files in both setups", () => {
 });
 
 test("the Svelte layer lints the template", () => {
-  const findings = eslintFindings({
+  const findings = templateLintFindings({
     cwd: TS_SVELTE,
     files: ["src/Bad.svelte"]
   });
   assert.ok(findings.includes("no-restricted-syntax@7"));
 });
 
-test("oxlint bans any in the script of a Svelte file, so ESLint need not", () => {
+test("oxlint bans any in the script of a Svelte file, so template-lint need not", () => {
   const findings = oxlintFindings({
     cwd: TS_SVELTE,
     files: ["src/Bad.svelte"]
@@ -55,7 +55,7 @@ test("oxlint bans any in the script of a Svelte file, so ESLint need not", () =>
 });
 
 test("the Vue layer lints the template and the Svelte-only fixture is untouched", () => {
-  const findings = eslintFindings({
+  const findings = templateLintFindings({
     cwd: TS_VUE,
     files: ["src/Bad.vue"]
   });
@@ -64,8 +64,8 @@ test("the Vue layer lints the template and the Svelte-only fixture is untouched"
   }
 });
 
-test("ESLint is template-only in a Vue repo: a ts file reports nothing to it", () => {
-  const findings = eslintFindings({
+test("template-lint is template-only in a Vue repo: a ts file reports nothing to it", () => {
+  const findings = templateLintFindings({
     cwd: TS_VUE,
     files: ["src/bad.ts"]
   });
@@ -86,7 +86,7 @@ test("oxlint reports the same on ts files in the Vue and ts-only setups", () => 
   );
 });
 
-test("oxlint judges the script of a Vue file, so ESLint need not", () => {
+test("oxlint judges the script of a Vue file, so template-lint need not", () => {
   const findings = oxlintFindings({
     cwd: TS_VUE,
     files: ["src/Bad.vue"]

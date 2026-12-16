@@ -2,7 +2,6 @@ import path from "node:path";
 
 import { cppSteps } from "./cpp.js";
 import { csharpSteps } from "./csharp.js";
-import { clampConcurrency, eslintFlags, MIN_CONCURRENCY } from "./eslint-flags.js";
 import { kotlinSteps } from "./kotlin.js";
 import { ignoredGlobs, isIgnoredPath, LANGUAGE_PATTERNS } from "./languages.js";
 import { hasBinary } from "./local-bins.js";
@@ -13,7 +12,7 @@ import { isTextChecked as isTextCheckedFile } from "./text-check.js";
 const OXLINT_CONFIG = ".oxlintrc.json";
 const NESTED_CONFIG_FLAG = "--disable-nested-config";
 const OXFMT_CONFIG = ".oxfmtrc.json";
-const ESLINT_CONFIGS = ["eslint.config.js", "eslint.config.mjs", "eslint.config.ts"];
+const TEMPLATE_LINT = "avi12-template-lint";
 const STYLELINT_CONFIGS = [".stylelintrc.json", ".stylelintrc", "stylelint.config.js", "stylelint.config.mjs"];
 const STYLE_GLOB = "**/*.{css,svelte,vue,html}";
 const BIN_DIRECTORY = "node_modules/.bin";
@@ -37,18 +36,17 @@ const STYLE_PATTERN = /\.(?:css|svelte|vue|html)$/;
 
 /**
  * Builds the ordered list of steps to run in a repo: a tool is planned only when its config file or binary exists.
- * Each step is `{ name, command, env, isParallel }`; the parallel steps run together, ESLint first because it is
- * the one that peaks in memory, and the rest start beside it. Fixing is never parallel, since fixers must not
+ * Each step is `{ name, command, env, isParallel }`; the parallel steps run together. Fixing is never parallel, since fixers must not
  * race on the same file, and oxlint fixes twice around oxfmt because one pass leaves fixes that overlap; oxfmt runs
  * last so the final oxlint pass leaves no odd indentation or trailing spaces, and fix mode plans oxfmt when only its
  * binary is installed.
- * ESLint is the Svelte and Vue layers only: it is planned when it has a config and `hasSvelte` or `hasVue` (the repo holds Svelte
- * or Vue files) is true, and it is given those template files alone.
+ * template-lint is the Svelte and Vue template layer (oxlint sees only their scripts): it is planned when `hasSvelte` or
+ * `hasVue` (the repo holds Svelte or Vue files) is true, and it is given those template files alone.
  * oxfmt is given the consumer's `.gitignore` and `.prettierignore` plus `oxfmtIgnores` (globs, the preset's default
  * ignore set), because oxfmt has no `extends` and a copied config cannot inherit them.
- * `isFix` turns the checkers into fixers; `concurrency` reaches ESLint clamped to 1-4 (2 when absent).
- * `changedFiles`, when given, narrows oxlint, ESLint, stylelint and oxfmt to those files (a tool with no
- * matching file is skipped) and drops ESLint to concurrency 1 unless `concurrency` says otherwise; a changed lock
+ * `isFix` turns the checkers into fixers.
+ * `changedFiles`, when given, narrows oxlint, template-lint, stylelint and oxfmt to those files (a tool with no
+ * matching file is skipped); a changed lock
  * file or tool config widens that tool to the whole project (`scope.js`). tsrs checks the whole project, and is
  * skipped when neither `changedFiles` nor `removedFiles` holds a type input. With `isStaged`, type-aware oxlint
  * also checks the whole project, without fixing. fallow has no file list: it is planned only with `fallowBase` (a git ref), through its
@@ -66,7 +64,6 @@ export function plan({
   hasSvelte = false,
   hasVue = false,
   isFix = false,
-  concurrency,
   changedFiles,
   removedFiles = [],
   isStaged = false,
@@ -108,8 +105,8 @@ export function plan({
     tool: "oxlint",
     pattern: SCRIPT_PATTERN
   });
-  const svelteFiles = toolFiles({
-    tool: "eslint",
+  const templateFiles = toolFiles({
+    tool: "template-lint",
     changedFiles
   })?.filter(file => SVELTE_PATTERN.test(file) || VUE_PATTERN.test(file));
   const styles = only({
@@ -121,20 +118,15 @@ export function plan({
     pattern: FORMAT_PATTERN
   });
   const steps = [];
-  const isEslintPlanned = hasAny(ESLINT_CONFIGS) && (hasSvelte || hasVue) && !isSkipped(svelteFiles);
-  if (isEslintPlanned) {
-    const requested = concurrency ?? (changedFiles ? MIN_CONCURRENCY : undefined);
+  const isTemplateLintPlanned = (hasSvelte || hasVue) && !isSkipped(templateFiles);
+  if (isTemplateLintPlanned) {
+    const head = [TEMPLATE_LINT, ...(isFix ? ["--fix"] : [])];
     steps.push({
-      name: "eslint",
-      command: [
-        "eslint",
-        ...eslintFlags(clampConcurrency(requested)),
-        ...(isFix ? ["--fix"] : []),
-        ...(svelteFiles ?? [])
-      ],
+      name: "template-lint",
+      command: [...head, ...(templateFiles ?? [])],
       split: splitOf({
-        head: ["eslint", ...eslintFlags(clampConcurrency(requested)), ...(isFix ? ["--fix"] : [])],
-        files: svelteFiles
+        head,
+        files: templateFiles
       }),
       env: {},
       isParallel
