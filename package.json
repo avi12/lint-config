@@ -9,14 +9,17 @@
   "packageManager": "bun@1.4.5",
   "bin": {
     "avi12-lint": "./packages/avi12-lint/bin/avi12-lint.js",
-    "avi12-svelte-check": "./packages/avi12-lint/bin/svelte-check.js"
+    "avi12-svelte-check": "./packages/avi12-lint/bin/svelte-check.js",
+    "avi12-template-lint": "./packages/template-lint/bin/template-lint.js"
   },
   "files": [
     "packages",
     "!packages/*/fixtures"
   ],
   "imports": {
-    "#src/*": "./packages/avi12-lint/src/*"
+    "#src/*": "./packages/avi12-lint/src/*",
+    "#template-lint/*": "./packages/template-lint/*",
+    "#eslint-config/*": "./packages/eslint-config/*"
   },
   "exports": {
     "./oxlint": "./packages/oxlint-config/oxlint.json",
@@ -36,20 +39,23 @@
     "./house-rules/*": "./packages/house-rules/src/*.js",
     "./avi12-lint/*": "./packages/avi12-lint/src/*.js",
     "./packages/*": "./packages/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./template-lint": "./packages/template-lint/src/cli.js"
   },
   "scripts": {
     "lint": "bun run lint:oxlint && bun run lint:format",
-    "lint:oxlint": "oxlint packages test/*.test.js test/support",
+    "lint:oxlint": "oxlint packages test/*.test.js test/support test/template-lint",
     "lint:format": "oxfmt -c packages/oxfmt-config/oxfmt.json --check packages test",
     "test": "node --test --test-concurrency=1 \"test/*.test.js\"",
     "ids:refresh": "node packages/house-rules/src/refresh-ids.js"
   },
   "dependencies": {
     "@stylistic/eslint-plugin": "^5.10.0",
+    "@typescript-eslint/parser": "^8.74.0",
     "eslint-plugin-jsdoc": "^65.4.2",
     "eslint-plugin-perfectionist": "^5.12.1",
-    "eslint-plugin-unused-imports": "^4.4.1"
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "esquery": "^1.7.0"
   },
   "peerDependencies": {
     "@biomejs/biome": ">=2.0.0",

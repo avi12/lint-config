@@ -1,0 +1,40 @@
+[
+  {
+    "name": "a ternary in a text tag is reported",
+    "messages": [
+      {
+        "ruleId": "no-restricted-syntax",
+        "message": "Do not use a ternary in a template tag - use an {#if}/{:else} block instead.",
+        "line": 5,
+        "column": 5,
+        "endLine": 5,
+        "endColumn": 24
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a ternary in an attribute is allowed",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "a ternary in a style directive is allowed",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "a bare string selector uses the default message",
+    "messages": [
+      {
+        "ruleId": "no-restricted-syntax",
+        "message": "Using 'DebuggerStatement' is not allowed.",
+        "line": 2,
+        "column": 3,
+        "endLine": 2,
+        "endColumn": 12
+      }
+    ],
+    "output": null
+  }
+]

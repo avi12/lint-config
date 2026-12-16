@@ -5,6 +5,7 @@
     {
       "files": [
         "packages/eslint-config/src/local-rules/*.js",
+        "packages/template-lint/rules/**/*.js",
         "packages/oxlint-config/plugins/**/*.js",
         "packages/oxlint-plugin-naming/naming.js",
         "packages/stylelint-config/stylelint.mjs"

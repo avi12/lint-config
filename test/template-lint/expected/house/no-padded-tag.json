@@ -1,0 +1,59 @@
+[
+  {
+    "name": "blank lines after an opening and before a closing tag are removed",
+    "messages": [
+      {
+        "ruleId": "house/no-padded-tag",
+        "message": "Remove the blank line after the opening tag.",
+        "line": 1,
+        "column": 1,
+        "endLine": 1,
+        "endColumn": 19
+      },
+      {
+        "ruleId": "house/no-padded-tag",
+        "message": "Remove the blank line before the closing tag.",
+        "line": 5,
+        "column": 1,
+        "endLine": 5,
+        "endColumn": 10
+      },
+      {
+        "ruleId": "house/no-padded-tag",
+        "message": "Remove the blank line after the opening tag.",
+        "line": 7,
+        "column": 1,
+        "endLine": 7,
+        "endColumn": 6
+      },
+      {
+        "ruleId": "house/no-padded-tag",
+        "message": "Remove the blank line before the closing tag.",
+        "line": 11,
+        "column": 1,
+        "endLine": 11,
+        "endColumn": 7
+      }
+    ],
+    "output": "<script lang=\"ts\">\n  const value = 1;\n</script>\n\n<div>\n  <p>{value}</p>\n</div>\n"
+  },
+  {
+    "name": "tight tags pass",
+    "messages": [],
+    "output": null
+  },
+  {
+    "name": "a Vue template element is checked too",
+    "messages": [
+      {
+        "ruleId": "house/no-padded-tag",
+        "message": "Remove the blank line after the opening tag.",
+        "line": 6,
+        "column": 3,
+        "endLine": 6,
+        "endColumn": 8
+      }
+    ],
+    "output": "<script setup lang=\"ts\">\nconst value = 1;\n</script>\n\n<template>\n  <div>\n    <p>{{ value }}</p>\n  </div>\n</template>\n"
+  }
+]

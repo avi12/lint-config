@@ -1,0 +1,21 @@
+[
+  {
+    "name": "a ternary in text is reported",
+    "messages": [
+      {
+        "ruleId": "vue/no-restricted-syntax",
+        "message": "Do not use a ternary in a template tag - use v-if/v-else instead.",
+        "line": 6,
+        "column": 9,
+        "endLine": 6,
+        "endColumn": 28
+      }
+    ],
+    "output": null
+  },
+  {
+    "name": "a ternary in a bound attribute is allowed",
+    "messages": [],
+    "output": null
+  }
+]
