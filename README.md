@@ -11,7 +11,7 @@ It is consumed straight from GitHub and never published to npm
 | `packages/oxlint-config` | oxlint preset: correctness, Google style rules, `@/` imports with `../` banned, any lint-disable text is an error, and the former ESLint rules as JS plugins (unused imports, sorting, stylistic layout, the house rules); `library.json` adds the JSDoc and tree-shaking rules for `src/`; `wxt.json` for WXT extensions |
 | `packages/oxlint-plugin-naming` | `naming/convention` for oxlint's JS plugin API, with `allowedNames` and `fileOverrides` that each carry a reason |
 | `packages/oxfmt-config` | oxfmt preset: formatting and import order |
-| `packages/eslint-config` | ESLint flat configs for Svelte and Vue files only: the template rules oxlint and oxfmt cannot see; a TypeScript-only repo needs no ESLint |
+| `packages/template-lint` | the Svelte and Vue template layer oxlint cannot see (its JS plugins get only the `<script>`): an ESLint-compatible engine on the Svelte and Vue parsers running every rule the former ESLint presets enabled, ported and held to ESLint's recorded output; no ESLint anywhere |
 | `packages/stylelint-config` | stylelint preset for CSS and Svelte, Vue or HTML style blocks |
 | `packages/fallow-config` | fallow preset for the dead-code audit |
 | `packages/biome-config` | optional and minimal: only `noFloatingPromises` |
@@ -28,7 +28,7 @@ It is consumed straight from GitHub and never published to npm
 One package, installed from a tag of this repository
 
 ```sh
-bun add -d github:avi12/lint-config#v0.15.0
+bun add -d github:avi12/lint-config#v0.16.0
 ```
 
 It carries the oxlint JS plugins; every tool and framework plugin is an optional
@@ -39,8 +39,8 @@ peer, so install the ones the repo uses
 | any TypeScript or JavaScript | `oxlint`, `oxfmt` |
 | styles | `stylelint`, `stylelint-config-ccb`, `postcss-html` |
 | a dead-code audit | `fallow` |
-| `.svelte` files | `eslint`, `eslint-plugin-svelte`, `svelte-eslint-parser`, `typescript`, `typescript-eslint`, `globals` |
-| `.vue` files | `eslint`, `eslint-plugin-vue`, `vue-eslint-parser`, `typescript`, `typescript-eslint`, `globals` |
+| `.svelte` files | `svelte` (template-lint brings its own parsers) |
+| `.vue` files | nothing more |
 | Rust, C++, C# or Kotlin | `@ast-grep/cli` |
 
 Bun runs install scripts only for packages it trusts; list the ones that need it
@@ -81,30 +81,15 @@ oxlint for a library: extend `node_modules/lint-config/packages/oxlint-config/li
 - `house/positional-parameters` is the "2+ parameters take one destructured object" rule alone, so one override turns it off for code that mirrors a third-party signature:
   `"overrides": [{ "files": ["vendor/**"], "rules": { "house/positional-parameters": "off" } }]`
 
-ESLint, only when the repo has `.svelte` files
+template-lint, for `.svelte`, `.svelte.ts` and `.vue` files
 
-```js
-import { svelte } from "lint-config/eslint/svelte";
-
-export default svelte();
-```
-
-- `svelte({ ignores, overrides })` is the whole config: install `eslint`, `eslint-plugin-svelte`, `svelte-eslint-parser` and `typescript`
-- A repo without Svelte or Vue files has no `eslint.config.js` and no ESLint dependency at all
-
-ESLint, only when the repo has `.vue` files
-
-```js
-import { vue } from "lint-config/eslint/vue";
-
-export default vue();
-```
-
-- `vue({ ignores, overrides })` mirrors the Svelte layer: install `eslint`, `eslint-plugin-vue`, `vue-eslint-parser` and `typescript`; `eslint-plugin-svelte` and `svelte-eslint-parser` stay optional peers, so a Vue repo installs neither
-- It runs on `.vue` files only and holds what needs the template AST: `eslint-plugin-vue`'s `flat/recommended` (essential, strongly-recommended and recommended), `vue/block-order` (script, template, style), `vue/block-lang` (`ts`), `vue/attributes-order`, PascalCase components in templates, `vue/define-macros-order`, `vue/no-v-html`, hyphenated `v-on` events, shorthand `v-bind`, `v-on` and `v-slot`, `local/no-padded-tag`, and the em dash check
+- `avi12-lint` runs it whenever the repo holds Svelte or Vue files; there is nothing to configure or install
+- It runs what needs the template AST: for Svelte, `eslint-plugin-svelte`'s rules as the former preset enabled them, `house/expand-svelte-block`, `house/no-padded-tag` and the ban on a ternary in a template tag; for Vue, `eslint-plugin-vue`'s `flat/recommended` (warnings are errors), `vue/block-order` (script, template, style), `vue/block-lang` (`ts`), `vue/attributes-order`, PascalCase components in templates, `vue/define-macros-order`, `vue/no-v-html`, hyphenated `v-on` events, shorthand `v-bind`, `v-on` and `v-slot`, and `house/no-padded-tag`; plus `unused-imports/no-unused-imports` with the template in view
+- An optional `.templatelintrc.json` takes oxlint's shape: `ignorePatterns`, `rules` over the presets and `overrides` of `{ files, rules }`; `avi12-template-lint [--fix] [files]` runs it alone, printing oxlint's line format
+- Every rule ships cases whose ESLint results were recorded once (`test/template-lint/record.js`), so the test suite proves the port finding for finding and fix for fix
 - Parity with Svelte: a ternary in a template tag (`{{ a ? b : c }}`) is banned, since Svelte bans it too; use `v-if`/`v-else`; a ternary inside a directive value such as `:label="a ? b : c"` stays allowed, as in Svelte attributes
-- Unlike `.svelte`, oxfmt formats `.vue` files whole (script, template and style), so every layout rule of `eslint-plugin-vue` is off except `vue/html-self-closing`, which oxfmt does not do; `eslint-plugin-vue`'s warnings are errors here, and ESLint keeps only the rules oxfmt cannot express
-- oxlint judges the script of a `.vue` file like a `.ts` file, except unused imports and variables, which ESLint decides with the template in view; the naming plugin treats a `.vue` script like a `.svelte` one
+- Unlike `.svelte`, oxfmt formats `.vue` files whole (script, template and style), so every Vue layout rule is off except `vue/html-self-closing`, which oxfmt does not do
+- oxlint judges the script of a `.vue` file like a `.ts` file, except unused imports and variables, which template-lint decides with the template in view; the naming plugin treats a `.vue` script like a `.svelte` one
 - No `nuxt` naming preset: Nuxt's mandated names (`defineProps`, `definePageMeta`, `pages/[id].vue`) are functions and file names the naming rule does not judge; a Nuxt repo that meets a mandated key adds an `allowedNames` entry with its reason
 - stylelint reads the `<style>` of a `.vue` file through `postcss-html`, as for Svelte
 
@@ -123,7 +108,7 @@ Other presets
 - A lone comparison against a literal, `null` or `undefined` (`value === null`) stays inline in an `if`; any other comparison or a compound condition goes into a named boolean
 - Imports use `@/path` from the project root; a `../` import is an error
   Map the alias in `tsconfig.json` (`"paths": { "@/*": ["./src/*"] }`)
-- No disable comments: `eslint-disable`, `oxlint-disable`, `@ts-ignore` and `@ts-nocheck` are errors wherever they appear, and the Svelte ESLint layer ignores inline directives
+- No disable comments: `eslint-disable`, `oxlint-disable`, `@ts-ignore` and `@ts-nocheck` are errors wherever they appear, and template-lint ignores inline directives in scripts
   Fix the code, or add an `allowedNames` or `fileOverrides` entry with a reason
 - Type assertions (`as Type`, `<Type>x`, `x as unknown as T`, `{} as T`) are errors in `.ts`, `.tsx` and the script of `.svelte`, tests included; `as const` and `satisfies` stay allowed; an assertion tells the compiler what it cannot check, so a wrong one fails at runtime instead of in the build; prefer a type guard, a schema (zod) parse, a typed annotation or a narrowing helper; a genuine case goes in an oxlint `overrides` entry that lists the file and turns `typescript/consistent-type-assertions` off, with the reason in the consumer's CLAUDE.md, never an inline disable
 - `any` and a bare `@ts-expect-error` are errors in `.ts` and in the script of `.svelte`; oxlint reads both
@@ -158,7 +143,7 @@ Where one program or one build must see several packages, keep `@/` for the pack
 
 - oxlint: every native rule, plus open-source ESLint plugins loaded through `jsPlugins` (`eslint-plugin-unused-imports`, `eslint-plugin-perfectionist`, `@stylistic/eslint-plugin`, `eslint-plugin-jsdoc`), plus the `house` plugin of this repository; all of it runs on `.ts` and on the script of `.svelte`
 - oxfmt: formatting and import order for `.ts`, `.js`, `.json` and the rest it supports
-- ESLint: only what needs the Svelte template AST (`svelte/*`, `local/expand-svelte-block`, `local/no-padded-tag`, the ban on a ternary in a template tag); oxfmt does not format `.svelte`, so `svelte/indent` and the other Svelte layout rules own the markup
+- template-lint: only what needs the Svelte or Vue template AST (`svelte/*`, `vue/*`, `house/expand-svelte-block`, `house/no-padded-tag`, the ban on a ternary in a template tag); oxfmt does not format `.svelte`, so `svelte/indent` and the other Svelte layout rules own the markup
 - Biome: optional, only `noFloatingPromises`; leave it out unless you need that one rule
 - No tool sees type information except oxlint's type-aware rules; `naming/convention` reads syntax only
 
@@ -171,6 +156,16 @@ Where one program or one build must see several packages, keep `@/` for the pack
 | `.forEach` and `.reduce` bans | `unicorn/no-array-for-each`, `unicorn/no-array-reduce` |
 | the `Reflect` ban | `no-restricted-globals` |
 | `import-newlines`, the `formatter: "eslint"` layout rules | dropped: oxfmt formats |
+
+### Migrating from 0.15.3
+
+- ESLint is gone: Svelte and Vue templates are linted by template-lint, which `avi12-lint` runs on its own
+  - delete `eslint.config.js` and uninstall `eslint`, `eslint-plugin-svelte`, `eslint-plugin-vue`, `svelte-eslint-parser`, `vue-eslint-parser` and `typescript-eslint` unless something else of yours uses them
+  - a `svelte({ overrides })` or `vue({ overrides })` customization moves to `.templatelintrc.json` (`rules` and `overrides`, as in oxlint); its `ignores` become `ignorePatterns`
+  - the `local/*` rule ids are `house/*` now
+  - `lint-config/eslint`, `lint-config/eslint/svelte` and `lint-config/eslint/vue` no longer exist
+- `--concurrency` and `AVI12_LINT_CONCURRENCY` are gone, and `.verify/eslint-cache/` can be deleted
+- Disable comments in a template (`<!-- eslint-disable -->`) are still honoured by `svelte/comment-directive` and `vue/comment-directive`, as ESLint honoured them, and `text-check` still fails them
 
 ### Migrating from 0.14.1
 
@@ -424,9 +419,8 @@ uses (see Install), and rename the paths
 
 `avi12-lint` plans a tool only when its config file or binary exists
 Default run: oxlint (type-aware through `tsrs-lint` when installed), `tsrs --noEmit` when installed,
-stylelint, oxfmt and ESLint
-ESLint is planned only when `eslint.config.js` exists and the repo holds a `.svelte` or `.vue` file, and it gets those files alone
-It starts first because it is the one that peaks in memory, and the light tools run beside it
+stylelint, oxfmt and template-lint
+template-lint is planned only when the repo holds a `.svelte` or `.vue` file, and it gets those files alone
 Output is printed per tool when it finishes, so lines never interleave
 
 | Flag | Effect |
@@ -436,12 +430,8 @@ Output is printed per tool when it finishes, so lines never interleave
 | `--staged` | only the staged files, as they are in the index, for lint-staged; fallow is skipped |
 | `--full` | also runs fallow over the whole tree, under the memory guard |
 | `--nested-config` | lets oxlint load nested `.oxlintrc.json` files |
-| `--concurrency N` | ESLint workers, clamped to 1-4 |
 
-- `AVI12_LINT_CONCURRENCY` is the same as `--concurrency`, and the flag wins
-- ESLint runs at concurrency 2 (1 with `--changed` or `--staged`) with `--cache --cache-strategy content`,
-  stored in `.verify/eslint-cache/`; add `.verify/` to `.gitignore`
-- With `--changed` or `--staged`, oxlint, ESLint, stylelint and oxfmt get the file list, and `fallow audit --base` gets the merge base (`--changed` only);
+- With `--changed` or `--staged`, oxlint, template-lint, stylelint and oxfmt get the file list, and `fallow audit --base` gets the merge base (`--changed` only);
   tsrs checks the whole project, as a type error can sit in an untouched file
 - A tool with no matching changed file is skipped, tsrs among them, and a language's tools are neither probed nor downloaded
 - A changed lock file, or a tool's own config (`.oxlintrc.json`, `tsconfig*.json`, `detekt.yml`, `.editorconfig`, ...), makes that tool check the whole project
@@ -463,9 +453,6 @@ Output is printed per tool when it finishes, so lines never interleave
 
 | Run | Time | Peak memory |
 |---|---|---|
-| ESLint concurrency 2, content cache, cold | 13.8 s | 1.7 GB |
-| ESLint concurrency 2, content cache, warm | 6.8 s | 0.6 GB |
-| ESLint concurrency auto | little faster | 5.5-6 GB |
 | oxlint type-aware | 2 s | n/a |
 | `tsrs --noEmit` | 0.8 s | n/a |
 | changed files only | about 3 s | under 1 GB |
