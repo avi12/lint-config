@@ -24,6 +24,11 @@ function configFor({ ruleId, options }) {
   const rules = { [ruleId]: ["error", ...options] };
   return [
     {
+      linterOptions: {
+        noInlineConfig: true
+      }
+    },
+    {
       files: ["**/*.svelte", "**/*.svelte.js"],
       processor: sveltePlugin.processors.svelte,
       languageOptions: {
