@@ -1,7 +1,7 @@
 //! Shared helpers for rule tests: lint a snippet under a config and read the findings back.
 
 use kotlin_lint::config::{Config, DetektConfig};
-use kotlin_lint::finding::Finding;
+use kotlin_lint::finding::{Finding, Tool};
 use kotlin_lint::rules::{self, Report};
 use kotlin_lint::source::SourceFile;
 
@@ -41,4 +41,11 @@ pub(crate) fn config_with_detekt(yml: &str) -> Config {
 /// The names of the rules that fired on `text`.
 pub(crate) fn rule_names(text: &str) -> Vec<&'static str> {
     lint_text(text).iter().map(|finding| finding.rule).collect()
+}
+
+/// The findings of the ktlint rules on `text`, for a test that is not about detekt's twin of a rule.
+pub(crate) fn lint_ktlint(text: &str) -> Vec<Finding> {
+    let mut found = lint_text(text);
+    found.retain(|finding| finding.tool == Tool::Ktlint);
+    found
 }

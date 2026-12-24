@@ -1,5 +1,6 @@
 //! The style family against small files: what each rule flags and what detekt lets pass.
 
+#[expect(dead_code, reason = "each test file uses a part of the shared helpers")]
 mod support;
 
 use support::{config_with_detekt, lint_at, lint_text, lint_with, rule_names};

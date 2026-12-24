@@ -1,5 +1,6 @@
 //! The complexity rules against small files, with thresholds low enough to reach.
 
+#[expect(dead_code, reason = "each test file uses a part of the shared helpers")]
 mod support;
 
 use support::{config_with_detekt, lint_text, lint_with, rule_names};

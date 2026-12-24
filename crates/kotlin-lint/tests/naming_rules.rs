@@ -1,5 +1,6 @@
 //! The naming rules on small Kotlin snippets, with what the real ktlint and detekt report.
 
+#[expect(dead_code, reason = "each test file uses a part of the shared helpers")]
 mod support;
 
 use kotlin_lint::config::Config;

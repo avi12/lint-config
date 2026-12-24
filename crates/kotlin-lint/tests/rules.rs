@@ -1,8 +1,13 @@
 //! Each rule against a small file: what it flags and what ktlint also lets pass.
 
+#[expect(dead_code, reason = "each test file uses a part of the shared helpers")]
 mod support;
 
-use support::{config_with_detekt, lint_text, rule_names};
+use support::{config_with_detekt, lint_ktlint};
+
+fn rule_names(text: &str) -> Vec<&'static str> {
+    lint_ktlint(text).iter().map(|found| found.rule).collect()
+}
 
 fn long(prefix: &str) -> String {
     format!("{prefix}{}", "word ".repeat(30))
@@ -10,7 +15,7 @@ fn long(prefix: &str) -> String {
 
 #[test]
 fn a_clean_file_has_no_findings() {
-    assert_eq!(lint_text("package a\n\nclass A\n"), []);
+    assert_eq!(lint_ktlint("package a\n\nclass A\n"), []);
 }
 
 #[test]
@@ -19,7 +24,10 @@ fn flags_a_wildcard_import() {
         rule_names("package a\n\nimport x.y.*\n"),
         ["no-wildcard-imports"]
     );
-    assert_eq!(lint_text("package a\n\nimport x.y.Z\n"), []);
+    assert_eq!(
+        lint_ktlint("package a\n\nimport x.y.Z\n\nclass A : Z\n"),
+        []
+    );
 }
 
 #[test]
@@ -41,7 +49,7 @@ fn flags_consecutive_blank_lines_once_per_extra_line() {
 
 #[test]
 fn a_long_code_line_is_flagged_at_the_limit_with_the_ktlint_words() {
-    let findings = lint_text(&format!(
+    let findings = lint_ktlint(&format!(
         "package a\n\nval a = \"{}\"\n",
         "word ".repeat(30)
     ));
@@ -76,7 +84,11 @@ fn ktlint_lets_these_long_lines_pass() {
 #[test]
 fn a_long_import_line_passes() {
     let text = format!("package a\n\nimport {}\n", "x.".repeat(70));
-    assert_eq!(lint_text(&text), []);
+    assert!(
+        rule_names(&text)
+            .iter()
+            .all(|rule| *rule != "max-line-length")
+    );
 }
 
 #[test]

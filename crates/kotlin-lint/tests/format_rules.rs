@@ -3,7 +3,11 @@
 #[expect(dead_code, reason = "each test file uses a part of the shared helpers")]
 mod support;
 
-use support::rule_names;
+use support::lint_ktlint;
+
+fn rule_names(text: &str) -> Vec<&'static str> {
+    lint_ktlint(text).iter().map(|found| found.rule).collect()
+}
 
 #[test]
 fn flags_misordered_and_unused_imports() {
