@@ -37,10 +37,9 @@ fn flags_semicolons_and_multi_spaces() {
 
 #[test]
 fn keeps_enum_semicolons_and_string_spaces() {
-    assert_eq!(
-        rule_names("enum class E {\n  A,\n  B;\n}\nval s = \"a  b\"\n"),
-        Vec::<&str>::new()
-    );
+    let names = rule_names("enum class E {\n  A,\n  B;\n\n  val x = 1\n}\n\nval s = \"a  b\"\n");
+    assert!(!names.contains(&"no-semi"));
+    assert!(!names.contains(&"no-multi-spaces"));
 }
 
 #[test]

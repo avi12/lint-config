@@ -21,7 +21,7 @@ fn a_clean_file_has_no_findings() {
 #[test]
 fn flags_a_wildcard_import() {
     assert_eq!(
-        rule_names("package a\n\nimport x.y.*\n"),
+        rule_names("package a\n\nimport x.y.*\n\nclass A\n"),
         ["no-wildcard-imports"]
     );
     assert_eq!(
@@ -33,7 +33,7 @@ fn flags_a_wildcard_import() {
 #[test]
 fn flags_trailing_spaces_and_a_missing_final_newline() {
     assert_eq!(
-        rule_names("package a \n\nclass A\n"),
+        rule_names("package a\n\nclass A \n"),
         ["no-trailing-spaces"]
     );
     assert_eq!(rule_names("package a\n\nclass A"), ["final-newline"]);
@@ -69,7 +69,7 @@ fn ktlint_lets_these_long_lines_pass() {
         "val a = listOf(\n  \"{}\",\n  \"x\"\n)\n",
         "word ".repeat(30)
     );
-    let raw = format!("val a = \"\"\"{}\"\"\"\n", "word ".repeat(30));
+    let raw = format!("val a =\n  \"\"\"\n  {}\n  \"\"\"\n", "word ".repeat(30));
     for text in [comment, kdoc, lone_string, raw] {
         let full = format!("package a\n\n{text}\n");
         assert!(
