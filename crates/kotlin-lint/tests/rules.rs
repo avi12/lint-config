@@ -1,21 +1,8 @@
 //! Each rule against a small file: what it flags and what ktlint also lets pass.
 
-use kotlin_lint::finding::Finding;
-use kotlin_lint::rules;
-use kotlin_lint::source::SourceFile;
+mod support;
 
-fn lint_text(text: &str) -> Vec<Finding> {
-    let file = SourceFile::parse("A.kt".to_owned(), text.to_owned()).expect("parses");
-    let mut found = Vec::new();
-    for rule in rules::all() {
-        rule.check(&file, &mut rules::Report::new(&file, rule, &mut found));
-    }
-    found
-}
-
-fn rule_names(text: &str) -> Vec<&'static str> {
-    lint_text(text).iter().map(|finding| finding.rule).collect()
-}
+use support::{config_with_detekt, lint_text, rule_names};
 
 fn long(prefix: &str) -> String {
     format!("{prefix}{}", "word ".repeat(30))
@@ -90,4 +77,11 @@ fn ktlint_lets_these_long_lines_pass() {
 fn a_long_import_line_passes() {
     let text = format!("package a\n\nimport {}\n", "x.".repeat(70));
     assert_eq!(lint_text(&text), []);
+}
+
+#[test]
+fn a_detekt_rule_the_config_excludes_or_disables_does_not_run() {
+    let config = config_with_detekt("s:\n  R:\n    active: false\n    excludes: [\"**/A.kt\"]\n");
+    assert!(!config.detekt.is_enabled("R", "x/A.kt", true));
+    assert!(config.detekt.is_enabled("Other", "x/A.kt", true));
 }
