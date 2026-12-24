@@ -1,0 +1,54 @@
+//! What detekt 1.23.8 leaves alone, found by comparing the two on other projects' code.
+
+#[expect(dead_code, reason = "each test file uses a part of the shared helpers")]
+mod support;
+
+use kotlin_lint::config::{Config, DetektConfig};
+use support::lint_at;
+
+/// The preset rules these tests switch on.
+const SWITCHED_ON: &str = "naming:\n  ClassNaming:\n    active: true\n  VariableMinLength:\n    active: true\n    minimumVariableNameLength: 2\npotential-bugs:\n  UnsafeCallOnNullableType:\n    active: true\n";
+
+/// The `line:column` of what `rule` finds in `text`, read as the file at `path`.
+fn found_at(path: &str, text: &str, rule: &str) -> Vec<String> {
+    let mut config = Config::default();
+    config.detekt.merge(DetektConfig::parse(SWITCHED_ON));
+    lint_at(path, text, &config)
+        .iter()
+        .filter(|finding| finding.rule == rule)
+        .map(|finding| format!("{}:{}", finding.line, finding.column))
+        .collect()
+}
+
+fn found(text: &str, rule: &str) -> Vec<String> {
+    found_at("A.kt", text, rule)
+}
+
+#[test]
+fn suppress_hides_detekt_rules_by_name_alias_and_set() {
+    let text = "class bad_one\n@Suppress(\"ClassName\")\nclass bad_two\n@Suppress(\"detekt:naming\")\nclass bad_three\n";
+    assert_eq!(found(text, "ClassNaming"), ["1:7"]);
+}
+
+#[test]
+fn default_excludes_leave_out_test_folders() {
+    let text = "fun f(x: String?) = x!!\n";
+    let rule = "UnsafeCallOnNullableType";
+    assert_eq!(found_at("src/main/A.kt", text, rule), ["1:21"]);
+    assert_eq!(found_at("src/jvmTest/A.kt", text, rule), [""; 0]);
+}
+
+#[test]
+fn a_negated_not_null_assertion_starts_at_its_value() {
+    assert_eq!(
+        found("fun f(x: Boolean?) = !x!!\n", "UnsafeCallOnNullableType"),
+        ["1:23"]
+    );
+}
+
+#[test]
+fn naming_stops_at_what_it_has_checked() {
+    let text = "class Outer {\n  inner class bad_one\n}\nval ok = run {\n  val a = 1\n}\n";
+    assert_eq!(found(text, "ClassNaming"), [""; 0]);
+    assert_eq!(found(text, "VariableMinLength"), [""; 0]);
+}

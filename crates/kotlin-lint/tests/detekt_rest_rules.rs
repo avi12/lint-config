@@ -24,16 +24,16 @@ fn a_dispatcher_is_flagged_outside_parameter_defaults() {
     let text = "import kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.Dispatchers.IO\n\nclass A(d: Any = Dispatchers.IO) {\n  private val x = Dispatchers.Default\n  fun f() = g(IO, Dispatchers.Main)\n}\n";
     assert_eq!(found(text, "InjectDispatcher"), ["5:31", "6:15"]);
     let foreign = "import my.Dispatchers\n\nval x = Dispatchers.IO\n";
-    assert!(found(foreign, "InjectDispatcher").is_empty());
+    assert_eq!(found(foreign, "InjectDispatcher"), [""; 0]);
 }
 
 #[test]
 fn a_package_must_end_the_folder_path() {
     let text = "/** Doc. */\npackage a.`b`\n";
     let rule = "InvalidPackageDeclaration";
-    assert!(found_at("src/a/b/A.kt", text, rule).is_empty());
+    assert_eq!(found_at("src/a/b/A.kt", text, rule), [""; 0]);
     assert_eq!(found_at("src/xa/b/A.kt", text, rule), ["2:1"]);
-    assert!(found_at("src/A.kt", "class A\n", rule).is_empty());
+    assert_eq!(found_at("src/A.kt", "class A\n", rule), [""; 0]);
 }
 
 #[test]
@@ -65,7 +65,7 @@ fn for_each_on_a_range_is_flagged_outside_tests() {
     let text = "fun f(r: IntRange) {\n  (1..10).forEach { }\n  1.until(2).reversed().forEach { }\n  r.forEach { }\n  (1..2).forEachIndexed { _, _ -> }\n}\n";
     let rule = "ForEachOnRange";
     assert_eq!(found(text, rule), ["2:4", "3:3"]);
-    assert!(found_at("src/test/A.kt", text, rule).is_empty());
+    assert_eq!(found_at("src/test/A.kt", text, rule), [""; 0]);
 }
 
 #[test]

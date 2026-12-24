@@ -34,7 +34,7 @@ fn mutable_collection_vars_are_flagged() {
 #[test]
 fn a_shadowed_factory_is_not_the_library_one() {
     let text = "fun mutableListOf() = 1\nvar a = mutableListOf()\n";
-    assert!(found(text, "DoubleMutabilityForCollection").is_empty());
+    assert_eq!(found(text, "DoubleMutabilityForCollection"), [""; 0]);
 }
 
 #[test]
@@ -46,7 +46,7 @@ fn ignored_results_of_checked_functions_and_sequences() {
 #[test]
 fn a_member_of_a_supertype_may_take_a_top_level_name() {
     let text = "annotation class CheckResult\n@CheckResult\nfun must() = 1\nclass A : Base() {\n  fun f() {\n    must()\n  }\n}\n";
-    assert!(found(text, "IgnoredReturnValue").is_empty());
+    assert_eq!(found(text, "IgnoredReturnValue"), [""; 0]);
 }
 
 #[test]
