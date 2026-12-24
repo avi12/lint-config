@@ -4,6 +4,7 @@ use std::ops::Range;
 
 use super::super::Scope;
 use super::super::model::{Body, Leaves, Modifier, Part};
+use crate::rules::psi::{Kind, tree_of};
 
 /// The words ktlint puts in order, in that order; annotations come before all, a context after those.
 const ORDER: [&str; 25] = [
@@ -173,21 +174,17 @@ fn is_only_statement(scope: &Scope<'_, '_>, first: usize, close: usize) -> bool 
         return true;
     }
     let start = leaves.offset(first);
-    let mut node = scope
-        .file
-        .root()
-        .descendant_for_byte_range(start, start + 1);
-    // the widest node that starts at the jump is the statement
-    while let Some(parent) = node
-        .and_then(|found| found.parent())
-        .filter(|parent| parent.start_byte() == start)
-    {
-        node = Some(parent);
-    }
-    let Some(statement) = node else {
+    let Some(tree) = tree_of(scope.file) else {
         return false;
     };
-    let end = leaves.offset(close);
-    let rest = scope.file.text.get(statement.end_byte()..end);
+    let statement = tree.leaf_before(start + 1).and_then(|jump| {
+        std::iter::successors(Some(jump), |node| node.parent())
+            .take_while(|node| node.start() == start && node.kind() != Kind::Block)
+            .last()
+    });
+    let Some(statement) = statement else {
+        return false;
+    };
+    let rest = scope.file.text.get(statement.end()..leaves.offset(close));
     rest.is_some_and(|rest| rest.trim().is_empty())
 }

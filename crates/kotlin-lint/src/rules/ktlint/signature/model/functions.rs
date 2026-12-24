@@ -6,6 +6,7 @@ use super::Model;
 use super::binding::{self, Above};
 use super::leaves::Leaves;
 use super::params::{Owner, ParamList};
+use crate::rules::psi::{Kind, tree_of};
 use crate::source::SourceFile;
 
 /// What a function does.
@@ -50,9 +51,6 @@ pub(in super::super) struct Property {
     /// Where its value starts.
     pub(in super::super) value: Option<usize>,
 }
-
-/// The kinds of node that end where a function ends.
-const FUNCTION_NODES: [&str; 2] = ["function_declaration", "anonymous_function"];
 
 /// Leaves after which the name of a property is not read to its end.
 const NAME_JOINTS: [&str; 4] = [".", "?.", "<", "?"];
@@ -218,17 +216,17 @@ pub(super) fn constraints_end(leaves: &Leaves, end: usize) -> usize {
     }
 }
 
-/// The index after the expression that follows the `=` at `equals`: the parser knows where it ends, unless it could
-/// not read the function.
+/// The index after the expression that follows the `=` at `equals`; judged from line breaks when the file is not valid
+/// Kotlin.
 fn expression_body_end(leaves: &Leaves, file: &SourceFile, equals: usize) -> usize {
-    let offset = leaves.offset(equals);
-    let mut node = file.root().descendant_for_byte_range(offset, offset + 1);
-    while let Some(found) = node.filter(|found| !FUNCTION_NODES.contains(&found.kind())) {
-        node = found.parent();
-    }
-    let known = node
-        .filter(|found| !found.has_error())
-        .map(|found| leaves.index_at(found.end_byte()));
+    let known = tree_of(file).and_then(|tree| {
+        let sign = tree.leaf_before(leaves.offset(equals) + 1)?;
+        let last = sign
+            .parent()
+            .filter(|function| function.kind() == Kind::Fun)?
+            .last_leaf();
+        Some(leaves.index_at(last.end()))
+    });
     let end = known.unwrap_or_else(|| leaves.statement_end(leaves.next_code(equals)));
     leaves.prev_code(end).map_or(end, |last| last + 1)
 }

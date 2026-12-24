@@ -122,6 +122,14 @@ impl Tree {
         self.text.get(start..end).unwrap_or_default()
     }
 
+    /// The leaf whose last byte is the one before `end`, or that `end` lies in.
+    pub(in crate::rules) fn leaf_before(&self, end: usize) -> Option<Psi<'_>> {
+        let index = self
+            .leaves
+            .partition_point(|id| self.nodes.get(*id).is_some_and(|leaf| leaf.end < end));
+        self.leaf(index)
+    }
+
     fn node_at(&self, id: Option<usize>) -> Option<Psi<'_>> {
         let id = id?;
         let node = self.nodes.get(id)?;
