@@ -16,6 +16,18 @@ use crate::source::SourceFile;
 const DEFAULT_FUNCTION_THRESHOLD: usize = 11;
 const DEFAULT_CLASS_LINES: usize = 600;
 
+/// The folders of test sources, which detekt's default config leaves `TooManyFunctions` out of.
+const TEST_FOLDERS: &[&str] = &[
+    "test",
+    "androidTest",
+    "commonTest",
+    "jvmTest",
+    "androidUnitTest",
+    "androidInstrumentedTest",
+    "jsTest",
+    "iosTest",
+];
+
 /// The kinds of declaration `TooManyFunctions` counts in, with the config key of each threshold.
 struct Holder {
     label: &'static str,
@@ -129,6 +141,18 @@ impl Rule for TooManyFunctions {
     }
 
     fn check(&self, file: &SourceFile, report: &mut Report<'_>) {
+        let has_own_excludes = report
+            .config()
+            .detekt
+            .rule("TooManyFunctions")
+            .is_some_and(|rule| rule.get("excludes").is_some());
+        let is_in_tests = file
+            .path
+            .split(['/', '\\'])
+            .any(|part| TEST_FOLDERS.contains(&part));
+        if is_in_tests && !has_own_excludes {
+            return;
+        }
         let root = file.root();
         let top_level = self.count(file, root);
         if top_level >= self.in_files {
