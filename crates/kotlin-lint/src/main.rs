@@ -1,30 +1,21 @@
-//! The `kotlin-lint` command: file paths (or `@list` files with one path a line) in, findings out, exit 1 if any.
+//! The `kotlin-lint` command; see `cli` for the arguments. Findings print one a line, exit 1 if any, 2 on bad input.
 
+use std::env;
 use std::process::ExitCode;
-use std::{env, fs};
 
 use kotlin_lint::engine::lint;
-use kotlin_lint::rules;
+use kotlin_lint::{cli, rules};
 
 fn main() -> ExitCode {
-    let mut paths = Vec::new();
-    for argument in env::args().skip(1) {
-        match argument.strip_prefix('@') {
-            Some(list) => {
-                let Ok(text) = fs::read_to_string(list) else {
-                    eprintln!("kotlin-lint: cannot read {list}");
-                    return ExitCode::from(2);
-                };
-                paths.extend(
-                    text.lines()
-                        .filter(|line| !line.is_empty())
-                        .map(str::to_owned),
-                );
-            }
-            None => paths.push(argument),
+    let options = match cli::parse(env::args().skip(1)) {
+        Ok(options) => options,
+        Err(message) => {
+            eprintln!("kotlin-lint: {message}");
+            return ExitCode::from(2);
         }
-    }
-    let findings = lint(&paths, &rules::all());
+    };
+    let rules = rules::all(&options.config);
+    let findings = lint(&options.paths, &rules, &options.config, options.selection);
     for finding in &findings {
         println!("{finding}");
     }

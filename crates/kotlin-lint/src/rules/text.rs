@@ -1,19 +1,21 @@
 //! Rules that read lines: length, trailing spaces, blank lines and the final newline.
 
 use super::{Report, Rule};
+use crate::config::Config;
 use crate::finding::Tool;
 use crate::source::SourceFile;
 
-/// The preset's `max_line_length`.
-const MAX_LINE_LENGTH: usize = 120;
-
 /// The rules of this module.
-pub(super) const RULES: &[&dyn Rule] = &[
-    &MaxLineLength,
-    &NoTrailingSpaces,
-    &NoConsecutiveBlankLines,
-    &FinalNewline,
-];
+pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
+    vec![
+        Box::new(MaxLineLength {
+            limit: config.max_line_length(),
+        }),
+        Box::new(NoTrailingSpaces),
+        Box::new(NoConsecutiveBlankLines),
+        Box::new(FinalNewline),
+    ]
+}
 
 /// The byte offset where each line starts, with the line's text.
 fn lines_with_offsets(text: &str) -> impl Iterator<Item = (usize, &str)> {
@@ -33,7 +35,9 @@ fn is_lone_string(file: &SourceFile, first_code: usize, line_end: usize) -> bool
     rest.trim_matches([',', ')', ' ']).is_empty()
 }
 
-struct MaxLineLength;
+struct MaxLineLength {
+    limit: usize,
+}
 
 impl Rule for MaxLineLength {
     fn id(&self) -> &'static str {
@@ -51,20 +55,17 @@ impl Rule for MaxLineLength {
             if is_declaration || file.is_in_raw_string(start) || file.is_in_comment(first_code) {
                 continue;
             }
-            if line.encode_utf16().count() > MAX_LINE_LENGTH {
+            if line.encode_utf16().count() > self.limit {
                 let offset = line
                     .char_indices()
-                    .nth(MAX_LINE_LENGTH - 1)
+                    .nth(self.limit - 1)
                     .map_or(start, |(index, _)| start + index);
                 if file.is_in_raw_string(offset)
                     || is_lone_string(file, first_code, start + line.len())
                 {
                     continue;
                 }
-                report.report_at(
-                    offset,
-                    format!("Exceeded max line length ({MAX_LINE_LENGTH})"),
-                );
+                report.report_at(offset, format!("Exceeded max line length ({})", self.limit));
             }
         }
     }

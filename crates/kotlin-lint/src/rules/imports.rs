@@ -1,11 +1,14 @@
 //! Rules that read the import list.
 
 use super::{Report, Rule};
+use crate::config::Config;
 use crate::finding::Tool;
 use crate::source::SourceFile;
 
 /// The rules of this module.
-pub(super) const RULES: &[&dyn Rule] = &[&NoWildcardImports];
+pub(super) fn rules(_config: &Config) -> Vec<Box<dyn Rule>> {
+    vec![Box::new(NoWildcardImports)]
+}
 
 struct NoWildcardImports;
 
