@@ -3,6 +3,7 @@
 mod approx;
 mod complexity;
 mod detekt_bugs;
+mod detekt_idioms;
 mod detekt_rest;
 mod format;
 mod ktlint;
@@ -105,6 +106,7 @@ pub fn all(config: &Config) -> Vec<Box<dyn Rule>> {
         approx::rules(config),
         detekt_rest::rules(config),
         detekt_bugs::rules(config),
+        detekt_idioms::rules(config),
     ]
     .into_iter()
     .flatten()

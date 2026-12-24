@@ -98,3 +98,25 @@ None of them reads `@Suppress`, like the other detekt rules here.
 
 Not built: `SleepInsteadOfDelay`. The gate passes detekt no JDK, so `Thread` does not resolve and the rule never fired,
 on `Thread.sleep` in a `suspend` function or in a coroutine builder alike.
+
+# Detekt's idiom rules (`src/rules/detekt_idioms`)
+
+A type counts only when the file proves it: a written standard library type, a literal, a builder such as
+`listOf`, or a chain of `filter`, `map`, `sorted`, `toString` and `joinToString` on one of these. Java types
+(`ArrayList`, `Runnable`, `Void`) do not resolve in the gate's detekt run, so they never count. A top-level
+declaration the grammar cannot read is skipped. None of these rules reads `@Suppress`.
+
+| Rule | What is reported | What is missed |
+|------|------------------|----------------|
+| `UseCheckNotNull`, `UseRequireNotNull` | As detekt, unless the file declares its own `check` or `require` | Nothing known. A `check(Boolean)` member inherited from another file would be reported wrongly |
+| `UseAnyOrNoneInsteadOfFind`, `UnnecessaryFilter`, `RedundantHigherOrderMapUsage` | On a receiver whose type the file proves | Any other receiver, and an implicit one |
+| `UseIsNullOrEmpty`, `UseOrEmpty`, `UselessCallOnNotNull` | On a name or literal whose type the file proves | Inferred types, smart casts, members of other files, `filterNotNull` |
+| `SafeCast` | As detekt | Nothing known |
+| `NestedClassesVisibility` | As detekt | Nothing known |
+| `UnnecessaryAbstractClass` | A class with no supertype but `Any` | Every class that inherits |
+| `UnnecessaryApply` | A statement in a function, `init` or loop body, on a receiver whose class is declared in the file | Other positions, receivers and members |
+| `UnusedPrivateClass` | A name written once in the file, comments aside | A name that also stands in a string or as an extension receiver |
+| `ObjectLiteralToLambda` | For a `fun interface` declared in the file | One declared elsewhere, a generic method |
+| `CanBeNonNullable` | A property initialized with a literal; a parameter the body asserts with `!!` or `requireNotNull` unconditionally, or ignores when null | Other initializers and getters, and demands inside a lambda or a branch |
+
+Not built: `ForbiddenVoid`. The gate passes detekt no JDK, so `Void` does not resolve and the rule never fired.
