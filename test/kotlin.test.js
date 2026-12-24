@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  DETEKT_CHUNK_FILES,
+  DETEKT_CONCURRENCY,
   javaCommand,
   KOTLIN_JVM_FLAGS,
   kotlinNotices,
   kotlinSteps,
   MINIMUM_JAVA_VERSION,
-  parseJavaMajor
+  parseJavaMajor,
+  TYPE_BOUND_RULES
 } from "lint-config/avi12-lint/kotlin";
 import { formatReport } from "lint-config/avi12-lint/kotlin-report";
 import { ensureTool, toolPath } from "lint-config/avi12-lint/kotlin-tools";
@@ -112,13 +115,104 @@ test("detekt reads every source once one changed, so a call into an unchanged fi
   assert.equal(detekt.argumentFile.text, "--input\napp/Main.kt,ui/View.kt\n");
 });
 
-test("detekt analyses a long file list in one run, so type resolution sees every file", () => {
-  const files = Array.from({ length: 1000 }, (_, index) => `app/src/main/kotlin/Feature${index}.kt`);
-  const [, detekt] = steps({ changedFiles: files });
+const MANY = Array.from({ length: 1000 }, (_, index) => `app/src/main/kotlin/Feature${index}.kt`);
+
+test("a small project is one detekt run with every rule", () => {
+  const [, detekt] = steps({ changedFiles: ["app/Main.kt"] });
   assert.equal(detekt.commands, undefined);
-  assert.ok(detekt.command.join(" ").length < 1000);
-  const [, input] = detekt.argumentFile.text.split("\n");
-  assert.deepEqual(input.split(",").slice(0, files.length), files);
+  assert.equal(detekt.rules, undefined);
+});
+
+test("a large project splits detekt into chunks of at most DETEKT_CHUNK_FILES, two at once, without the type-bound rules", () => {
+  const [, chunks, ...rest] = steps({
+    projectFiles: MANY,
+    changedFiles: undefined
+  });
+  assert.equal(chunks.name, "detekt");
+  assert.equal(chunks.concurrency, DETEKT_CONCURRENCY);
+  assert.equal(chunks.commands.length, 3);
+  assert.deepEqual(chunks.rules, {
+    mode: "except",
+    names: TYPE_BOUND_RULES
+  });
+  const input = chunks.argumentFiles.flatMap(({ text }) => text.split("\n")[1].split(","));
+  assert.deepEqual(input, MANY);
+  assert.ok(chunks.argumentFiles.every(({ text }) => text.split("\n")[1].split(",").length <= DETEKT_CHUNK_FILES));
+  assert.equal(rest.length, 1);
+});
+
+test("the type-bound rules run once over every source, on a full run only", () => {
+  const [, , types] = steps({
+    projectFiles: MANY,
+    changedFiles: undefined
+  });
+  assert.equal(types.name, "detekt-types");
+  assert.deepEqual(types.rules, {
+    mode: "only",
+    names: TYPE_BOUND_RULES
+  });
+  assert.equal(types.argumentFile.text, `--input\n${MANY.join(",")}\n`);
+  assert.equal(types.commands, undefined);
+  assert.equal(
+    steps({
+      projectFiles: MANY,
+      changedFiles: MANY.slice(0, 5)
+    }).length,
+    2
+  );
+  assert.equal(
+    steps({
+      projectFiles: MANY,
+      changedFiles: MANY.slice(0, 5),
+      isFull: true
+    }).length,
+    3
+  );
+});
+
+test("an incremental run chunks only the changed files", () => {
+  const changed = MANY.slice(0, 5);
+  const [, chunks] = steps({
+    projectFiles: MANY,
+    changedFiles: changed
+  });
+  assert.equal(chunks.commands.length, 1);
+  assert.equal(chunks.argumentFiles[0].text, `--input\n${changed.join(",")}\n`);
+});
+
+test("a report keeps only, or drops, the findings of the listed rules", () => {
+  const text = "A.kt:1:1: one [UnsafeCast]\nB.kt:2:2: two [MagicNumber]\nAnalysis failed with 2 weighted issues.\n";
+  const only = formatReport({
+    tool: "detekt",
+    text,
+    rules: {
+      mode: "only",
+      names: ["UnsafeCast"]
+    }
+  });
+  const except = formatReport({
+    tool: "detekt",
+    text,
+    rules: {
+      mode: "except",
+      names: ["UnsafeCast"]
+    }
+  });
+  assert.match(only, /UnsafeCast/);
+  assert.doesNotMatch(only, /MagicNumber/);
+  assert.match(except, /MagicNumber/);
+  assert.doesNotMatch(except, /UnsafeCast/);
+  assert.equal(
+    formatReport({
+      tool: "detekt",
+      text: "A.kt:1:1: one [UnsafeCast]\n",
+      rules: {
+        mode: "except",
+        names: ["UnsafeCast"]
+      }
+    }),
+    ""
+  );
 });
 
 test("plan adds the Kotlin steps only when the runner prepared them", () => {
@@ -274,4 +368,10 @@ test("a path under the working directory is written relative to it", () => {
   });
   assert.ok(report.startsWith("app/A.kt:2:35  detekt/MagicNumber"));
   assert.ok(report.includes("D:\\other\\B.kt:1:1"));
+});
+
+test("every Kotlin step carries the environment the runner reads", () => {
+  for (const step of steps({ projectFiles: MANY })) {
+    assert.deepEqual(step.env, {});
+  }
 });

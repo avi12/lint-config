@@ -46,6 +46,29 @@ export function batchCommands({ head, files, tail, budget }) {
 }
 
 /**
+ * Runs the commands with at most `limit` going at once (a pool, started in order) and merges the exit codes like
+ * `runSequentially`: 1 if any failed, and every command still runs.
+ */
+export async function runPooled({ commands, limit, runOne }) {
+  let merged = 0;
+  let next = 0;
+  async function worker() {
+    while (next < commands.length) {
+      const index = next;
+      next += 1;
+      const code = await runOne({
+        command: commands[index],
+        isFirst: index === 0
+      });
+      merged = Math.max(merged, code);
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(limit, commands.length)) }, worker));
+  return merged;
+}
+
+/**
  * Runs the commands one after another through `runOne` (which resolves 0 or 1) and merges the exit codes: 1 if any
  * failed, and every batch still runs so one pass lists every finding.
  */

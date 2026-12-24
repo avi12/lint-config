@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { argumentBudget, batchCommands, runSequentially } from "#src/batch.js";
+import { argumentBudget, batchCommands, runPooled } from "#src/batch.js";
 import { changedFiles, mergeBase, removedStagedFiles, stagedFiles } from "#src/changed-files.js";
 import { CPP_LOCAL_FILE, CPP_PRESET_DIRECTORY, planCppConfig, staleCppFiles } from "#src/cpp-config.js";
 import { runCppTidy } from "#src/cpp-tidy.js";
@@ -418,7 +418,9 @@ function enterStagedTree() {
   }
 
   try {
-    const prefix = spawnSync("git", ["rev-parse", "--show-prefix"], { encoding: "utf8" }).stdout.trim();
+    const prefix = spawnSync("git", ["rev-parse", "--show-prefix"], {
+      encoding: "utf8"
+    }).stdout.trim();
     if (prefix !== "") {
       throw new Error("avi12-lint runs from a subfolder of the repository");
     }
@@ -470,7 +472,9 @@ function findConsumerDetekt() {
 async function prepareKotlin() {
   const isPresetInstalled = existsSync(KOTLIN_TOOLS_FILE);
   if (!isPresetInstalled) {
-    return { notices: ["avi12-lint: lint-config kotlin-config is not installed, so ktlint and detekt were skipped"] };
+    return {
+      notices: ["avi12-lint: lint-config kotlin-config is not installed, so ktlint and detekt were skipped"]
+    };
   }
 
   const java = javaCommand(process.env);
@@ -733,7 +737,7 @@ function terminate({ pid, usage }) {
   }
 }
 
-function run({ name, command, env, rawEnv, limits, isFirst, isGuarded, isDirect, reporter }) {
+function run({ name, command, env, rawEnv, limits, isFirst, isGuarded, isDirect, reporter, rules }) {
   return new Promise(resolve => {
     const [program, ...programArguments] = command;
     const child = spawn(program, programArguments, {
@@ -791,7 +795,8 @@ function run({ name, command, env, rawEnv, limits, isFirst, isGuarded, isDirect,
         ? formatReport({
             tool: reporter,
             text: output.toString(),
-            cwd: process.cwd()
+            cwd: process.cwd(),
+            rules
           })
         : output.toString();
       process.stdout.write(
@@ -808,7 +813,9 @@ function run({ name, command, env, rawEnv, limits, isFirst, isGuarded, isDirect,
         console.log(failure);
       }
 
-      const isSuccess = status === 0 && !failure;
+      // detekt exits 2 when it found something; a run that keeps only some rules is clean if none of those was found
+      const isOtherRulesOnly = Boolean(rules) && status === 2 && text === "";
+      const isSuccess = (status === 0 || isOtherRulesOnly) && !failure;
       resolve(isSuccess ? 0 : 1);
     });
   });
@@ -846,8 +853,8 @@ function runStep(step) {
     return runTidy(step);
   }
 
-  const { name, command, env, rawEnv, limits, split, isGuarded, isDirect, reporter, argumentFile } = step;
-  if (argumentFile) {
+  const { name, command, env, rawEnv, limits, split, isGuarded, isDirect, reporter, rules, concurrency } = step;
+  for (const argumentFile of [...(step.argumentFile ? [step.argumentFile] : []), ...(step.argumentFiles ?? [])]) {
     mkdirSync(path.dirname(argumentFile.path), { recursive: true });
     writeFileSync(argumentFile.path, argumentFile.text);
   }
@@ -863,8 +870,9 @@ function runStep(step) {
           })
         })
       : [command]);
-  return runSequentially({
+  return runPooled({
     commands,
+    limit: concurrency ?? 1,
     runOne: ({ command: batch, isFirst }) =>
       run({
         name,
@@ -875,7 +883,8 @@ function runStep(step) {
         isFirst,
         isGuarded,
         isDirect,
-        reporter
+        reporter,
+        rules
       })
   });
 }

@@ -15,6 +15,28 @@ const SCRIPT_PATTERN = /\.kts$/;
 /** Where detekt's input list is written: one argument per line, read through the `@file` syntax. */
 export const DETEKT_ARGUMENT_FILE = `${KOTLIN_CACHE_DIRECTORY}/detekt-input.args`;
 
+/**
+ * The detekt rules whose answer can depend on a declaration in another file (they read type information), so they only
+ * give the same answer when one run sees every source. Every other rule reads one file alone and is correct in a chunk.
+ */
+export const TYPE_BOUND_RULES = [
+  "CanBeNonNullable",
+  "RedundantSuspendModifier",
+  "SuspendFunWithFlowReturnType",
+  "UnnecessaryLet",
+  "UnsafeCallOnNullableType",
+  "UnsafeCast",
+  "UnusedParameter",
+  "UnusedPrivateMember",
+  "UnusedPrivateProperty"
+];
+
+/** The most files one detekt run reads when the rules are split: a run's heap grows with its files (measured: 1,500 files need over 768 MB, 400 fit). */
+export const DETEKT_CHUNK_FILES = 400;
+
+/** How many detekt runs go at once; each keeps its own small heap, so two use the cores without the memory of one big run. */
+export const DETEKT_CONCURRENCY = 2;
+
 /** The Java release ktlint 1.8 needs. */
 export const MINIMUM_JAVA_VERSION = 17;
 
@@ -41,6 +63,15 @@ export function javaCommand(env) {
 
 function javaArguments({ jar, tail }) {
   return [...KOTLIN_JVM_FLAGS, "-jar", jar, ...tail];
+}
+
+/** Splits `items` into the fewest slices of at most `size`, of about equal length and in order, so neighbours stay together. Pure. */
+function chunked({ items, size }) {
+  const count = Math.max(1, Math.ceil(items.length / size));
+  const length = Math.ceil(items.length / count);
+  return Array.from({ length: count }, (_, index) => items.slice(index * length, (index + 1) * length)).filter(
+    slice => slice.length > 0
+  );
 }
 
 function isSource(file) {
@@ -71,7 +102,8 @@ export function kotlinSteps({
   projectFiles,
   changedFiles,
   isFix,
-  isTypeResolved = true
+  isTypeResolved = true,
+  isFull = false
 }) {
   const files = kotlinFiles(changedFiles ?? projectFiles);
   const isSkipped = files.length === 0;
@@ -96,46 +128,101 @@ export function kotlinSteps({
         "--build-upon-default-config",
         "--config",
         detektConfig,
-        ...(isTypeResolved ? ["--classpath", tools.detekt] : []),
-        `@${DETEKT_ARGUMENT_FILE}`
+        ...(isTypeResolved ? ["--classpath", tools.detekt] : [])
       ]
     })
   ];
+  const ktlintStep = {
+    name: "ktlint",
+    command: [...ktlintHead, ...files],
+    split: {
+      head: ktlintHead,
+      files,
+      tail: []
+    },
+    env: {},
+    isDirect: true,
+    reporter: "ktlint",
+    family: "kotlin",
+    isGuarded: true,
+    isParallel: false
+  };
   // Without a changed source there is nothing for detekt to say, and it crashes on an empty input list
   const hasSource = files.some(isSource);
-  const detektFiles = [...new Set([...files, ...kotlinFiles(projectFiles)])].filter(isSource);
-  const steps = [
+  if (!hasSource) {
+    return [ktlintStep];
+  }
+
+  const detektStep = {
+    env: {},
+    isDirect: true,
+    reporter: "detekt",
+    family: "kotlin",
+    isGuarded: true,
+    isParallel: false
+  };
+  const changedSources = files.filter(isSource);
+  const everySource = [...new Set([...changedSources, ...kotlinFiles(projectFiles).filter(isSource)])];
+  const isSmall = everySource.length <= DETEKT_CHUNK_FILES;
+  if (isSmall) {
+    const all = everySource;
+    return [
+      ktlintStep,
+      {
+        ...detektStep,
+        name: "detekt",
+        command: [...detektHead, `@${DETEKT_ARGUMENT_FILE}`],
+        argumentFile: {
+          path: DETEKT_ARGUMENT_FILE,
+          text: `--input\n${all.join(",")}\n`
+        }
+      }
+    ];
+  }
+
+  // A large project: the file-local rules run in chunks of the changed files (or of every file), two runs at once;
+  // the rules that read other files' declarations run once over every source, and only on a full run
+  const isTyped = isFull || !changedFiles;
+  const chunks = chunked({
+    items: isTyped ? everySource : changedSources,
+    size: DETEKT_CHUNK_FILES
+  });
+  const argumentFiles = chunks.map((chunk, index) => ({
+    path: `${KOTLIN_CACHE_DIRECTORY}/detekt-chunk-${index}.args`,
+    text: `--input\n${chunk.join(",")}\n`
+  }));
+  const chunkStep = {
+    ...detektStep,
+    name: "detekt",
+    commands: argumentFiles.map(({ path }) => [...detektHead, `@${path}`]),
+    argumentFiles,
+    concurrency: DETEKT_CONCURRENCY,
+    rules: {
+      mode: "except",
+      names: TYPE_BOUND_RULES
+    }
+  };
+  if (!isTyped) {
+    return [ktlintStep, chunkStep];
+  }
+
+  return [
+    ktlintStep,
+    chunkStep,
     {
-      name: "ktlint",
-      command: [...ktlintHead, ...files],
-      split: {
-        head: ktlintHead,
-        files,
-        tail: []
-      },
-      env: {},
-      isDirect: true,
-      reporter: "ktlint",
-      family: "kotlin",
-      isGuarded: true,
-      isParallel: false
-    },
-    {
-      name: "detekt",
-      command: detektHead,
+      ...detektStep,
+      name: "detekt-types",
+      command: [...detektHead, `@${DETEKT_ARGUMENT_FILE}`],
       argumentFile: {
         path: DETEKT_ARGUMENT_FILE,
-        text: `--input\n${detektFiles.join(",")}\n`
+        text: `--input\n${everySource.join(",")}\n`
       },
-      env: {},
-      isDirect: true,
-      reporter: "detekt",
-      family: "kotlin",
-      isGuarded: true,
-      isParallel: false
+      rules: {
+        mode: "only",
+        names: TYPE_BOUND_RULES
+      }
     }
   ];
-  return hasSource ? steps : steps.filter(step => step.name !== "detekt");
 }
 
 /**

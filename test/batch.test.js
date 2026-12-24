@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { argumentBudget, batchCommands, runSequentially } from "lint-config/avi12-lint/batch";
+import { argumentBudget, batchCommands, runPooled, runSequentially } from "lint-config/avi12-lint/batch";
 import { plan } from "lint-config/avi12-lint/plan";
 
 const MANY_FILES = Array.from({ length: 400 }, (_, i) => `packages/some/deep/folder/file-${i}.ts`);
@@ -102,4 +102,22 @@ test("batches run in order with a fake spawner and the exit codes merge", async 
     ["b", false],
     ["c", false]
   ]);
+});
+
+test("a pool never runs more than its limit at once and still merges the exit codes", async () => {
+  let running = 0;
+  let peak = 0;
+  const merged = await runPooled({
+    commands: [["a"], ["b"], ["c"], ["d"], ["e"]],
+    limit: 2,
+    async runOne({ command }) {
+      running += 1;
+      peak = Math.max(peak, running);
+      await new Promise(done => setTimeout(done, 5));
+      running -= 1;
+      return command[0] === "c" ? 1 : 0;
+    }
+  });
+  assert.equal(merged, 1);
+  assert.equal(peak, 2);
 });

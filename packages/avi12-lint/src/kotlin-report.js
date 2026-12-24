@@ -11,10 +11,11 @@ const NOISE_LINES = [
 
 /**
  * One consistent report for ktlint and detekt: each finding as `file:line:column  tool/rule  message`, then a count.
+ * `rules` (`{ mode: "only" | "except", names }`) keeps only, or drops, the findings of those rules, so one detekt run can answer for a part of the rules.
  * `tool` names which parser reads a line, and a path under `cwd` is written relative to it; JVM warnings, detekt's own verdict and ktlint's summary table are dropped,
  * and anything else (a crash, an invalid config) is kept as it came so a failure is never hidden. Pure.
  */
-export function formatReport({ tool, text, cwd = "" }) {
+export function formatReport({ tool, text, cwd = "", rules }) {
   const prefix = cwd === "" ? undefined : `${cwd.replaceAll("\\", "/").replace(/\/+$/, "")}/`;
   function relative(file) {
     const unified = file.replaceAll("\\", "/");
@@ -28,6 +29,12 @@ export function formatReport({ tool, text, cwd = "" }) {
     const match = pattern.exec(line);
     if (match) {
       const [, file, row, column, message, rule] = match;
+      const isListed = rules?.names.includes(rule) ?? false;
+      const isKept = !rules || isListed === (rules.mode === "only");
+      if (!isKept) {
+        continue;
+      }
+
       findings.push(`${relative(file)}:${row}:${column}  ${tool}/${rule}  ${message}`);
       continue;
     }

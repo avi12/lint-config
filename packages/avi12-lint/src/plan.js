@@ -317,7 +317,8 @@ export function plan({
           tool: "kotlin",
           changedFiles
         }),
-        isFix
+        isFix,
+        isFull: isFallowFull
       })
     );
   }
