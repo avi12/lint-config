@@ -1,4 +1,4 @@
-//! `string-template`, `comment-spacing` and `unnecessary-parentheses-before-trailing-lambda`.
+//! `string-template` and `comment-spacing`.
 
 use super::Sink;
 use super::syntax::{Kind, Outline, Role};
@@ -107,41 +107,4 @@ fn is_part_of_chain(outline: &Outline, i: usize) -> bool {
         _ => true,
     };
     is_in_chain && !is_joining && !is_comparison
-}
-
-/// Whether the expression that ends at `i` is a call no dot leads to: `make()`, not `site.make()`.
-fn is_plain_call(outline: &Outline, i: usize) -> bool {
-    let is_call = matches!(outline.role_of_opening(i), Role::Arguments | Role::Lambda);
-    let mut callee = i;
-    while outline.partner(callee) != 0 {
-        callee = outline.previous_code(outline.partner(callee));
-    }
-    let before = outline.symbol(outline.previous_code(callee));
-    is_call && !matches!(before, "." | "?.")
-}
-
-/// No `()` between a function and the lambda it gets.
-pub(super) fn empty_parentheses(outline: &Outline, sink: &mut Sink) {
-    for i in 1..outline.len() {
-        let is_empty_call = outline.role(i) == Role::Arguments && outline.partner(i) == i + 1;
-        if !is_empty_call {
-            continue;
-        }
-        let is_after_call = is_plain_call(outline, outline.previous_code(i));
-        let mut next = outline.next_code(i + 1);
-        let is_on_line = !outline.has_newline_between(i + 1, next);
-        let is_labelled = outline.kind(next) == Kind::Word && outline.symbol(next + 1) == "@";
-        if is_labelled {
-            next = outline.next_code(next + 1);
-        }
-        while outline.symbol(next) == "@" {
-            next = outline.skip_annotation(next, false);
-        }
-        if outline.role(next) == Role::Lambda && is_on_line && !is_after_call {
-            sink.add(
-                outline.start(i),
-                "Empty parentheses in function call followed by lambda are unnecessary",
-            );
-        }
-    }
 }

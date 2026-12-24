@@ -1,12 +1,8 @@
 //! The rules about comments themselves.
 
-use tree_sitter::Node;
-
-use super::family::{end_of, is_comment, is_kdoc};
 use crate::rules::Report;
-use crate::rules::format::layout::{is_blank, newlines, run_after};
-use crate::rules::format::walk::each_family;
-use crate::source::SourceFile;
+use crate::rules::format::layout::newlines;
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// The three comments ktlint tells apart.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -17,14 +13,14 @@ enum Style {
 }
 
 impl Style {
-    fn kind_of(file: &SourceFile, node: Node<'_>) -> Self {
-        if is_kdoc(file, node) {
-            return Self::Doc;
+    /// `None` when `kind` is no comment.
+    const fn from_kind(kind: Kind) -> Option<Self> {
+        match kind {
+            Kind::EolComment => Some(Self::Line),
+            Kind::BlockComment => Some(Self::Block),
+            Kind::DocComment => Some(Self::Doc),
+            _ => None,
         }
-        if node.kind() == "line_comment" {
-            return Self::Line;
-        }
-        Self::Block
     }
 
     fn name(self) -> &'static str {
@@ -49,39 +45,23 @@ impl Style {
     }
 }
 
-/// The comments of `file` in source order.
-fn comments_of(file: &SourceFile) -> Vec<Node<'_>> {
-    let mut found = Vec::new();
-    each_family(file.root(), &mut |parent, children| {
-        // the parser finds comments in strings such as "src/**/*.kt"
-        let is_string = parent.kind().ends_with("string_literal");
-        if !is_string {
-            found.extend(children.iter().copied().filter(|child| is_comment(*child)));
-        }
-    });
-    // a parent is visited before its children, so the comments do not come in source order
-    found.sort_unstable_by_key(Node::start_byte);
-    found
-}
-
 /// `no-consecutive-comments`.
-pub(super) fn no_consecutive(file: &SourceFile, report: &mut Report<'_>) {
-    for pair in comments_of(file).windows(2) {
-        let [before, comment] = pair else {
+pub(super) fn no_consecutive(tree: &Tree, report: &mut Report<'_>) {
+    for comment in tree.nodes().filter(|node| node.kind().is_comment()) {
+        let previous = comment.leaves_before().find(|leaf| !leaf.is_space());
+        let styles = previous
+            .and_then(|leaf| Style::from_kind(leaf.kind()))
+            .zip(Style::from_kind(comment.kind()));
+        let Some((previous, style)) = styles else {
             continue;
         };
-        let gap = file
-            .text
-            .get(end_of(file, *before)..comment.start_byte())
-            .unwrap_or_default();
-        if !is_blank(gap) {
-            continue;
-        }
-        let previous = Style::kind_of(file, *before);
-        let style = Style::kind_of(file, *comment);
-        if let Some(reason) = style.complaint_after(previous, newlines(gap)) {
+        let breaks = comment
+            .prev_leaf()
+            .filter(|leaf| leaf.is_space())
+            .map_or(0, |space| newlines(space.text()));
+        if let Some(reason) = style.complaint_after(previous, breaks) {
             report.report_at(
-                comment.start_byte(),
+                comment.start(),
                 format!(
                     "{} may not be preceded by {}{reason}",
                     style.name(),
@@ -93,19 +73,13 @@ pub(super) fn no_consecutive(file: &SourceFile, report: &mut Report<'_>) {
 }
 
 /// `no-single-line-block-comment`: a block comment on one line that ends it.
-pub(super) fn no_single_line_block(file: &SourceFile, report: &mut Report<'_>) {
-    for comment in comments_of(file) {
-        let is_checked =
-            Style::kind_of(file, comment) == Style::Block && !file.text_of(comment).contains('\n');
-        if !is_checked {
-            continue;
-        }
-        let run = run_after(&file.text, comment.end_byte());
-        let is_last =
-            run.end == file.text.len() || file.text.get(run).is_some_and(|gap| gap.contains('\n'));
-        if is_last {
+pub(super) fn no_single_line_block(tree: &Tree, report: &mut Report<'_>) {
+    for comment in tree.all(Kind::BlockComment) {
+        let after = comment.leaves_after().find(|leaf| !leaf.is_inline_space());
+        let is_last = after.is_none_or(Psi::is_newline_space);
+        if is_last && !comment.has_newline() {
             report.report_at(
-                comment.start_byte(),
+                comment.start(),
                 "Replace the block comment with an EOL comment",
             );
         }
@@ -113,14 +87,11 @@ pub(super) fn no_single_line_block(file: &SourceFile, report: &mut Report<'_>) {
 }
 
 /// `block-comment-initial-star-alignment`: each line's star one space in from the line the comment starts on.
-pub(super) fn initial_star_alignment(file: &SourceFile, report: &mut Report<'_>) {
-    for comment in comments_of(file) {
-        if Style::kind_of(file, comment) != Style::Block {
-            continue;
-        }
-        let indent = indent_before(&file.text, comment.start_byte());
-        let mut offset = comment.start_byte();
-        for line in file.text_of(comment).split_inclusive('\n') {
+pub(super) fn initial_star_alignment(tree: &Tree, report: &mut Report<'_>) {
+    for comment in tree.all(Kind::BlockComment) {
+        let indent = indent_before(tree.text(), comment.start());
+        let mut offset = comment.start();
+        for line in comment.text().split_inclusive('\n') {
             let width = line.len() - line.trim_start_matches([' ', '\t']).len();
             let (prefix, content) = line.split_at_checked(width).unwrap_or_default();
             let is_starred = width > 0 && content.starts_with('*');

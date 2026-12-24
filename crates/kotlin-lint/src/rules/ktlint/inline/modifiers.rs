@@ -1,43 +1,7 @@
-//! `modifier-list-spacing`, `annotation-spacing` and `function-type-modifier-spacing`.
+//! `annotation-spacing` and `function-type-modifier-spacing`.
 
 use super::Sink;
 use super::syntax::{ModifierList, ModifierPart, Outline, Role};
-
-/// One space behind a modifier, a space or one line break behind an annotation.
-pub(super) fn modifier_spacing(outline: &Outline, sink: &mut Sink) {
-    for part in outline.modifier_lists.iter().flat_map(|list| &list.parts) {
-        let Some(space) = space_after(outline, part) else {
-            continue;
-        };
-        let is_after_comment = outline.is_newline(space) && outline.is_comment(space - 1);
-        if is_after_comment {
-            continue;
-        }
-        if let Some(message) = message_for(outline.text(space), part.is_annotation) {
-            sink.add(outline.start(space), message);
-        }
-    }
-}
-
-/// What is wrong with `space` behind an annotation or a modifier.
-fn message_for(space: &str, is_annotation: bool) -> Option<&'static str> {
-    if space == " " {
-        return None;
-    }
-    if !is_annotation {
-        return Some("Single whitespace expected after modifier");
-    }
-    if space.contains("\n\n") || space.contains("\n\r\n") {
-        return Some("Single newline expected after annotation");
-    }
-    (!space.contains('\n')).then_some("Single whitespace or newline expected after annotation")
-}
-
-/// The run of spaces behind `part`, the ones before a comment passed over.
-fn space_after(outline: &Outline, part: &ModifierPart) -> Option<usize> {
-    let next = outline.next_code(part.last);
-    (part.last + 1..next).find(|i| outline.is_space(*i) && !outline.is_comment(i + 1))
-}
 
 /// An annotation right before what it annotates.
 pub(super) fn annotation_spacing(outline: &Outline, sink: &mut Sink) {

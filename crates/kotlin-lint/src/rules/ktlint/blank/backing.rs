@@ -1,68 +1,71 @@
 //! `backing-property-naming`: `_name` is private and backs a public `name` or `getName()`.
 
-use tree_sitter::Node;
-
-use super::family::Kind;
-use super::names::{has_modifier, name_node};
 use crate::pattern::Pattern;
 use crate::rules::Report;
-use crate::rules::format::walk::{each_node, is_class_body};
-use crate::source::SourceFile;
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// The modifiers that hide a declaration.
 const HIDING: [&str; 3] = ["private", "protected", "internal"];
 
-/// Checks every property of `file` whose name starts with an underscore.
-pub(super) fn backing_property(file: &SourceFile, report: &mut Report<'_>) {
+/// Checks every property of the file whose name starts with an underscore.
+pub(super) fn check(tree: &Tree, report: &mut Report<'_>) {
     let pattern = Pattern::of_any_alphabet("_[a-z][a-zA-Z0-9]*");
-    each_node(file.root(), &mut |node| {
-        if Kind::from_node(node) != Some(Kind::Property) || has_modifier(file, node, "override") {
-            return;
-        }
-        let Some(name) = name_node(node) else {
-            return;
+    for property in tree.all(Kind::Property) {
+        let Some(name) = property.child(Kind::Identifier) else {
+            continue;
         };
-        let text = file.text_of(name);
-        let Some(plain) = text.strip_prefix('_').filter(|plain| !plain.is_empty()) else {
-            return;
+        let plain = name
+            .text()
+            .strip_prefix('_')
+            .filter(|plain| !plain.is_empty() && !has_modifier(property, "override"));
+        let Some(plain) = plain else {
+            continue;
         };
         let complaints = [
-            (!pattern.matches_whole(text)).then_some(
+            (!pattern.matches_whole(name.text())).then_some(
                 "Backing property should start with underscore followed by lower camel case",
             ),
-            (!is_private(file, node))
+            (!is_private(property))
                 .then_some("Backing property not allowed when 'private' modifier is missing"),
-            complaint_about_partner(file, node, plain),
+            complaint_about_partner(property, plain),
         ];
         for complaint in complaints.into_iter().flatten() {
-            report.report_at(name.start_byte(), complaint);
+            report.report_at(name.start(), complaint);
         }
-    });
+    }
+}
+
+/// Whether the declaration has the modifier `word`.
+fn has_modifier(declaration: Psi<'_>, word: &str) -> bool {
+    declaration
+        .child(Kind::ModifierList)
+        .is_some_and(|list| list.children().any(|modifier| modifier.text() == word))
 }
 
 /// Whether the property, or the companion object it is in, is private.
-fn is_private(file: &SourceFile, property: Node<'_>) -> bool {
-    let owner = property.parent().and_then(|body| body.parent());
-    has_modifier(file, property, "private")
-        || owner.is_some_and(|object| {
-            object.kind() == "companion_object" && has_modifier(file, object, "private")
-        })
+fn is_private(property: Psi<'_>) -> bool {
+    let companion = property.parent().and_then(companion_of);
+    has_modifier(property, "private")
+        || companion.is_some_and(|object| has_modifier(object, "private"))
+}
+
+/// The companion object whose body is `body`.
+fn companion_of(body: Psi<'_>) -> Option<Psi<'_>> {
+    body.parent().filter(|object| {
+        object.kind() == Kind::ObjectDeclaration && has_modifier(*object, "companion")
+    })
 }
 
 /// What is wrong with the property or function that `property` backs.
-fn complaint_about_partner(
-    file: &SourceFile,
-    property: Node<'_>,
-    plain: &str,
-) -> Option<&'static str> {
-    let Some(partner) = partner_of(file, property, plain) else {
+fn complaint_about_partner(property: Psi<'_>, plain: &str) -> Option<&'static str> {
+    let Some(partner) = partner_of(property, plain) else {
         return Some(
             "Backing property is only allowed when a matching property or function exists",
         );
     };
     HIDING
         .iter()
-        .any(|word| has_modifier(file, partner, word))
+        .any(|word| has_modifier(partner, word))
         .then_some(
             "Backing property is only allowed when the matching property or function is public",
         )
@@ -70,12 +73,9 @@ fn complaint_about_partner(
 
 /// The property `plain`, else the function `getPlain()`, of the class around `property`; a companion object may back
 /// what the class around it shows.
-fn partner_of<'t>(file: &SourceFile, property: Node<'t>, plain: &str) -> Option<Node<'t>> {
+fn partner_of<'t>(property: Psi<'t>, plain: &str) -> Option<Psi<'t>> {
     let body = class_body_around(property)?;
-    let outer = body
-        .parent()
-        .filter(|object| object.kind() == "companion_object")
-        .and_then(class_body_around);
+    let outer = companion_of(body).and_then(class_body_around);
     let mut symbols = plain.chars();
     let first = symbols.next()?;
     let getter = format!("get{}{}", first.to_uppercase(), symbols.as_str());
@@ -83,37 +83,29 @@ fn partner_of<'t>(file: &SourceFile, property: Node<'t>, plain: &str) -> Option<
         [Some(body), outer]
             .into_iter()
             .flatten()
-            .find_map(|scope| member_of(file, scope, kind, name))
+            .find_map(|scope| member_of(scope, kind, name))
     };
-    find(Kind::Property, plain).or_else(|| find(Kind::Function, &getter))
+    find(Kind::Property, plain).or_else(|| find(Kind::Fun, &getter))
 }
 
-fn class_body_around(node: Node<'_>) -> Option<Node<'_>> {
-    let mut current = node.parent();
-    while let Some(parent) = current.filter(|parent| !is_class_body(*parent)) {
-        current = parent.parent();
-    }
-    current
+fn class_body_around(node: Psi<'_>) -> Option<Psi<'_>> {
+    node.ancestors()
+        .find(|above| above.kind() == Kind::ClassBody)
 }
 
 /// The member of `body` of that kind and name; a function counts only without parameters.
-fn member_of<'t>(file: &SourceFile, body: Node<'t>, kind: Kind, name: &str) -> Option<Node<'t>> {
-    let mut cursor = body.walk();
-    body.children(&mut cursor).find(|child| {
-        Kind::from_node(*child) == Some(kind)
-            && name_node(*child).is_some_and(|found| file.text_of(found) == name)
-            && (kind != Kind::Function || !has_parameter(*child))
+fn member_of<'t>(body: Psi<'t>, kind: Kind, name: &str) -> Option<Psi<'t>> {
+    body.children().find(|child| {
+        child.kind() == kind
+            && child
+                .child(Kind::Identifier)
+                .is_some_and(|found| found.text() == name)
+            && !has_parameter(*child)
     })
 }
 
-fn has_parameter(function: Node<'_>) -> bool {
-    let mut cursor = function.walk();
-    function
-        .children(&mut cursor)
-        .filter(|child| child.kind() == "function_value_parameters")
-        .any(|list| {
-            let mut inner = list.walk();
-            list.children(&mut inner)
-                .any(|child| child.kind() == "parameter")
-        })
+fn has_parameter(member: Psi<'_>) -> bool {
+    member
+        .child(Kind::ValueParameterList)
+        .is_some_and(|list| list.child(Kind::ValueParameter).is_some())
 }

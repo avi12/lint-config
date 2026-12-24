@@ -1,12 +1,9 @@
-//! `enum-entry-name-case` and `no-empty-file`, with the name and modifier helpers of the naming rules here.
+//! `enum-entry-name-case` and `no-empty-file`.
 
-use tree_sitter::Node;
-
-use super::family::{Family, Kind, is_comment};
 use crate::pattern::Pattern;
 use crate::rules::Report;
-use crate::rules::format::walk::each_family;
-use crate::source::SourceFile;
+use crate::rules::format::layout::is_blank;
+use crate::rules::psi::{Kind, Psi, Tree, is_script};
 
 /// The setting that picks one of the `CASINGS`.
 const CASING_SETTING: &str = "ktlint_enum_entry_name_casing";
@@ -32,7 +29,7 @@ const CASINGS: [(&str, &str, &str); 3] = [
 ];
 
 /// `enum-entry-name-case`.
-pub(super) fn enum_entry_case(file: &SourceFile, report: &mut Report<'_>) {
+pub(super) fn enum_entry_case(tree: &Tree, report: &mut Report<'_>) {
     let wanted = report.config().editorconfig.get(CASING_SETTING);
     let [default, ..] = CASINGS;
     let (_, source, message) = CASINGS
@@ -40,61 +37,40 @@ pub(super) fn enum_entry_case(file: &SourceFile, report: &mut Report<'_>) {
         .find(|(name, ..)| Some(*name) == wanted)
         .unwrap_or(default);
     let pattern = Pattern::of_any_alphabet(source);
-    each_family(file.root(), &mut |parent, children| {
-        let family = Family {
-            file,
-            parent,
-            children,
-        };
-        for (index, child) in children.iter().enumerate() {
-            let is_wrong = child.kind() == "enum_entry"
-                && name_node(*child).is_some_and(|name| {
-                    !pattern.matches_whole(file.text_of(name).trim_matches('`'))
-                });
-            if is_wrong {
-                report.report_at(family.bound_start(index, Kind::EnumEntry), message);
-            }
+    for entry in tree.all(Kind::EnumEntry) {
+        let is_wrong = entry
+            .child(Kind::Identifier)
+            .is_some_and(|name| !pattern.matches_whole(name.text().trim_matches('`')));
+        if is_wrong {
+            report.report_at(entry.start(), message);
         }
-    });
-}
-
-/// The name a declaration gives.
-pub(super) fn name_node(declaration: Node<'_>) -> Option<Node<'_>> {
-    let mut cursor = declaration.walk();
-    declaration
-        .children(&mut cursor)
-        .find_map(|child| match child.kind() {
-            "identifier" => Some(child),
-            // a property wraps its name together with its type
-            "variable_declaration" => name_node(child),
-            _ => None,
-        })
-}
-
-/// Whether the declaration has the modifier `word`.
-pub(super) fn has_modifier(file: &SourceFile, declaration: Node<'_>, word: &str) -> bool {
-    let mut cursor = declaration.walk();
-    let Some(modifiers) = declaration
-        .children(&mut cursor)
-        .find(|child| child.kind() == "modifiers")
-    else {
-        return false;
-    };
-    let mut inner = modifiers.walk();
-    modifiers
-        .children(&mut inner)
-        .any(|child| file.text_of(child) == word)
-}
-
-/// `no-empty-file`: nothing but a package, imports and comments.
-pub(super) fn empty_file(file: &SourceFile, report: &mut Report<'_>) {
-    let root = file.root();
-    let mut cursor = root.walk();
-    let is_empty = root
-        .children(&mut cursor)
-        .all(|child| is_comment(child) || matches!(child.kind(), "package_header" | "import"));
-    if is_empty {
-        let name = file.path.rsplit(['/', '\\']).next().unwrap_or(&file.path);
-        report.report_at(0, format!("File '{name}' should not be empty"));
     }
+}
+
+/// `no-empty-file`: nothing but a package, imports and comments. A script holds the comments after its imports, so one
+/// with such a comment is not empty.
+pub(super) fn empty_file(tree: &Tree, report: &mut Report<'_>) {
+    let children = || {
+        let file = tree.nodes().next();
+        file.into_iter()
+            .flat_map(Psi::children)
+            .filter(|child| child.is_code() || child.kind().is_comment())
+    };
+    let has_code = children().any(|child| {
+        let is_trivia = child.kind().is_comment() || is_heading(child.kind());
+        !is_trivia && !is_blank(child.text())
+    });
+    let has_last_comment = children()
+        .last()
+        .is_some_and(|child| child.kind().is_comment());
+    if has_code || (is_script(report.path()) && has_last_comment) {
+        return;
+    }
+    let path = report.path();
+    let name = path.rsplit(['/', '\\']).next().unwrap_or(path);
+    report.report_at(0, format!("File '{name}' should not be empty"));
+}
+
+const fn is_heading(kind: Kind) -> bool {
+    matches!(kind, Kind::PackageDirective | Kind::ImportList)
 }

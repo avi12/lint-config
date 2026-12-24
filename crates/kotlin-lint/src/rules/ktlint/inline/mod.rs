@@ -52,7 +52,7 @@ impl Sink {
 type Check = fn(&Outline, &mut Sink);
 
 /// Every rule: its ktlint name and its check.
-const CHECKS: [(&str, Check); 29] = [
+const CHECKS: [(&str, Check); 24] = [
     ("annotation-spacing", modifiers::annotation_spacing),
     ("colon-spacing", separators::colon_spacing),
     ("comma-spacing", separators::comma_spacing),
@@ -75,11 +75,8 @@ const CHECKS: [(&str, Check); 29] = [
         functions::receiver_spacing,
     ),
     ("keyword-spacing", control::keyword_spacing),
-    ("modifier-list-spacing", modifiers::modifier_spacing),
     ("nullable-type-spacing", operators::nullable_type_spacing),
-    ("op-spacing", operators::operator_spacing),
     ("parameter-list-spacing", parameters::parameter_list_spacing),
-    ("paren-spacing", brackets::parenthesis_spacing),
     ("range-spacing", separators::range_spacing),
     (
         "spacing-around-angle-brackets",
@@ -97,11 +94,6 @@ const CHECKS: [(&str, Check); 29] = [
     (
         "type-parameter-list-spacing",
         angles::type_parameter_spacing,
-    ),
-    ("unary-op-spacing", operators::unary_operator_spacing),
-    (
-        "unnecessary-parentheses-before-trailing-lambda",
-        templates::empty_parentheses,
     ),
 ];
 

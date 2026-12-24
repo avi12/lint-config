@@ -1,11 +1,6 @@
-//! Tree walking shared by the format rules and the blank-line rules.
+//! Tree walking for the import rules.
 
 use tree_sitter::Node;
-
-/// Calls `visit` on `node` and every node below it, parents first.
-pub(in crate::rules) fn each_node<'t>(node: Node<'t>, visit: &mut impl FnMut(Node<'t>)) {
-    each_family(node, &mut |parent, _| visit(parent));
-}
 
 /// Calls `visit` on `root` and every node below it with the node's children, parents first.
 pub(in crate::rules) fn each_family<'t>(
@@ -33,30 +28,4 @@ fn descend<'t>(
         }
     }
     stack.truncate(base);
-}
-
-/// Whether `node` is the body of a class; the grammar reads the one after `: Base by value {` as a lambda.
-pub(in crate::rules) fn is_class_body(node: Node<'_>) -> bool {
-    match node.kind() {
-        "class_body" | "enum_class_body" => true,
-        "ERROR" => {
-            let mut cursor = node.walk();
-            node.children(&mut cursor)
-                .any(|child| child.kind() == "enum_entry")
-        }
-        "lambda_literal" => is_misread_body(node),
-        _ => false,
-    }
-}
-
-fn is_misread_body(lambda: Node<'_>) -> bool {
-    let end = lambda.end_byte();
-    let mut current = lambda.parent();
-    while let Some(node) = current.filter(|node| node.end_byte() == end) {
-        if node.kind() == "explicit_delegation" {
-            return true;
-        }
-        current = node.parent();
-    }
-    false
 }
