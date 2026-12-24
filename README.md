@@ -21,7 +21,7 @@ It is consumed straight from GitHub and never published to npm
 | `packages/rust-config` | the Rust presets: `lints.toml` (every matrix row as a rustc or clippy lint level), `clippy.toml` (thresholds, the short-name idioms, tests may unwrap), `rustfmt.toml` (width 100) and `deny.toml` (advisories, licences, bans, sources); `avi12-lint rust-config` writes them into a repo; fixture crates mark the line each lint must flag |
 | `packages/cpp-config` | the C++ presets: `format.json` (Google, 80 columns, `InsertBraces`) and `tidy.json` (every matrix row for C++ as clang-tidy checks, the house naming and the thresholds, a reason for each check that is off); `avi12-lint cpp-config` writes `.clang-format` and `.clang-tidy` into a repo; fixtures mark the line each check must flag |
 | `packages/csharp-config` | the C# presets: `analyzers.json` (Roslynator, Meziantou, StyleCop for two rules, banned API, at pinned versions), `style.json` (the Google layout and the house naming), `diagnostics.json` (a severity per rule, a reason for each rule that is off, the thresholds) and `banned.json`; `avi12-lint csharp-config` writes `.editorconfig`, `Directory.Build.props` and `.avi12-csharp/` into a repo; fixtures mark the line each rule must flag |
-| `packages/avi12-lint` | `avi12-lint` runs the tools one after another; for Rust, C++, C# and Kotlin it runs ast-grep and a text check, for Kotlin also ktlint and detekt, for Rust also `cargo fmt`, `clippy`, `machete` and `deny`, for C++ also `clang-format` and a cached, memory-bounded `clang-tidy`, and for C# also `dotnet format` and `dotnet build` with every analyzer warning an error |
+| `packages/avi12-lint` | `avi12-lint` runs the tools one after another; for Rust, C++, C# and Kotlin it runs ast-grep and a text check, for Kotlin also the native `kotlin-lint` (no JVM) with an optional ktlint fallback, for Rust also `cargo fmt`, `clippy`, `machete` and `deny`, for C++ also `clang-format` and a cached, memory-bounded `clang-tidy`, and for C# also `dotnet format` and `dotnet build` with every analyzer warning an error |
 
 ## Install
 
@@ -156,6 +156,15 @@ Where one program or one build must see several packages, keep `@/` for the pack
 | `.forEach` and `.reduce` bans | `unicorn/no-array-for-each`, `unicorn/no-array-reduce` |
 | the `Reflect` ban | `no-restricted-globals` |
 | `import-newlines`, the `formatter: "eslint"` layout rules | dropped: oxfmt formats |
+
+### Migrating from 0.15.3 (Kotlin: ktlint and detekt are native)
+
+- Kotlin is checked by `kotlin-lint`, a Rust program in `crates/kotlin-lint` that replaces ktlint 1.8.0 and detekt 1.23.8 for the house rules: one process for the whole project (each file parsed once, files in parallel), no JVM, a few megabytes
+  - `avi12-lint` runs the built binary, or builds it with `cargo build --release` once when it is missing, so Kotlin needs cargo; findings keep the `file:line:column  ktlint/rule  message` and `detekt/Rule` format
+  - detekt no longer runs at all: the chunked runs, `.verify/kotlin-tools/detekt-*.args` and `AVI12_LINT_KOTLIN_TYPES` are gone; its type-bound rules never fired without a classpath, so nothing is lost
+  - the ktlint rules that are not native yet (`indent`, wrapping, spacing, `string-template`, annotations and others) run through ONE optional fallback: the ktlint jar, restricted to every rule `NATIVE_KTLINT_RULES` does not name, never formatting; it needs Java 17 or newer and is skipped with a notice otherwise, or with `AVI12_LINT_KOTLIN_JVM=0`
+  - `--fix` formats only what is safe: trailing spaces, consecutive blank lines and the final newline (raw strings untouched); every other finding is reported, not fixed
+  - delete a `.verify/kotlin-tools/detekt-cli-*.jar`, which nothing reads
 
 ### Migrating from 0.15.3
 

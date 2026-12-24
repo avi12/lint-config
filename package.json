@@ -14,7 +14,10 @@
   },
   "files": [
     "packages",
-    "!packages/*/fixtures"
+    "!packages/*/fixtures",
+    "crates/kotlin-lint/Cargo.toml",
+    "crates/kotlin-lint/Cargo.lock",
+    "crates/kotlin-lint/src"
   ],
   "imports": {
     "#src/*": "./packages/avi12-lint/src/*",
