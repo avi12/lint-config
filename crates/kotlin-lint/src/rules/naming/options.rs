@@ -1,8 +1,8 @@
 //! The settings of one rule, read from its detekt section with the detekt defaults behind them.
 
-use super::pattern::Pattern;
 use crate::config::{Config, RuleConfig};
 use crate::finding::Tool;
+use crate::pattern::Pattern;
 
 /// A rule's section of the detekt config; every getter falls back to detekt's own default.
 pub(super) struct Options<'a> {
@@ -72,6 +72,6 @@ impl NamedPattern<'_> {
     pub(super) fn is_match(&self, name: &str) -> bool {
         self.parsed
             .as_ref()
-            .is_none_or(|pattern| pattern.is_full_match(name))
+            .is_none_or(|pattern| pattern.matches_whole(name))
     }
 }

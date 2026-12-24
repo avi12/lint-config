@@ -2,10 +2,10 @@
 
 use tree_sitter::Node;
 
-use super::pattern::Pattern;
 use super::shared::{ancestor_of_kind, child_of_kind, code_children, each_node, is_test_path};
 use crate::config::Config;
 use crate::finding::Tool;
+use crate::pattern::Pattern;
 use crate::rules::{Report, Rule};
 use crate::source::SourceFile;
 

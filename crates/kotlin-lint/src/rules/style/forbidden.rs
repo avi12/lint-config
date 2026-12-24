@@ -1,9 +1,9 @@
 //! `ForbiddenComment`: comments that carry a marker the config forbids.
 
-use super::pattern::Pattern;
 use super::shared::each_node;
 use crate::config::Config;
 use crate::finding::Tool;
+use crate::pattern::Pattern;
 use crate::rules::{Report, Rule};
 use crate::source::SourceFile;
 

@@ -1,10 +1,12 @@
-//! A small regular-expression matcher for the naming patterns the config holds (`[a-z][A-Za-z0-9]*`,
-//! `^(is|has)[A-Z]`, `[a-z]+(\.[a-z][A-Za-z0-9]*)*`): classes, groups, alternation, repeats and anchors.
+//! A small backtracking regular-expression matcher for the patterns the config and the rules hold: literals, escapes
+//! (`\(`, `\d`, `\w`, `\s`), `.`, character classes, groups with `|`, the quantifiers `*`, `+`, `?` and `{m,n}`, `^`
+//! and `$`. A pattern beyond that (look-around, back-references) is unsupported.
 
-/// A parsed pattern that tells whether a whole name fits it.
+/// A parsed pattern.
 #[derive(Debug, Clone)]
-pub(super) struct Pattern {
-    root: Node,
+pub(crate) struct Pattern {
+    /// `None` for an unsupported pattern, which matches everything.
+    root: Option<Node>,
 }
 
 #[derive(Debug, Clone)]
@@ -29,6 +31,8 @@ enum Node {
 enum ClassItem {
     Range(char, char),
     Digit,
+    Lower,
+    Upper,
     Word,
     Space,
 }
@@ -38,6 +42,8 @@ impl ClassItem {
         match self {
             Self::Range(low, high) => (low..=high).contains(&chr),
             Self::Digit => chr.is_ascii_digit(),
+            Self::Lower => chr.is_lowercase(),
+            Self::Upper => chr.is_uppercase(),
             Self::Word => chr.is_ascii_alphanumeric() || chr == '_',
             Self::Space => chr.is_whitespace(),
         }
@@ -47,36 +53,83 @@ impl ClassItem {
 const UNBOUNDED: usize = usize::MAX;
 
 impl Pattern {
-    /// Parses `source`; `None` when it uses syntax this matcher does not know.
-    pub(super) fn parse(source: &str) -> Option<Self> {
+    /// Parses `source`; `None` when it is unsupported.
+    pub(crate) fn parse(source: &str) -> Option<Self> {
         let chars: Vec<char> = source.chars().collect();
         let mut parser = Parser {
             chars: &chars,
             pos: 0,
+            has_wide_letters: false,
         };
-        let alternatives = parser.alternatives()?;
-        if parser.pos != chars.len() {
-            return None;
-        }
-        Some(Self {
-            root: Node::Group(alternatives),
-        })
+        parser.whole().map(|root| Self { root: Some(root) })
     }
 
-    /// Whether the whole of `text` matches (Kotlin's `Regex.matches`).
-    pub(super) fn is_full_match(&self, text: &str) -> bool {
+    /// Parses `source`; an unsupported pattern gives one that matches everything.
+    pub(crate) fn new(source: &str) -> Self {
+        Self::parse(source).unwrap_or(Self { root: None })
+    }
+
+    /// Parses `source` as ktlint's own naming patterns: `a-z` and `A-Z` stand for the letters of any alphabet.
+    pub(crate) fn of_any_alphabet(source: &str) -> Self {
+        let chars: Vec<char> = source.chars().collect();
+        let mut parser = Parser {
+            chars: &chars,
+            pos: 0,
+            has_wide_letters: true,
+        };
+        Self {
+            root: parser.whole(),
+        }
+    }
+
+    /// Whether the pattern matches all of `text`.
+    pub(crate) fn matches_whole(&self, text: &str) -> bool {
+        let Some(root) = &self.root else {
+            return true;
+        };
         let chars: Vec<char> = text.chars().collect();
         let end = chars.len();
-        matches_node(&self.root, &chars, 0, &mut |pos| pos == end)
+        matches_node(root, &chars, 0, &mut |pos| pos == end)
+    }
+
+    /// Whether the pattern matches somewhere in `text`.
+    pub(crate) fn matches_in(&self, text: &str) -> bool {
+        let Some(root) = &self.root else {
+            return true;
+        };
+        let chars: Vec<char> = text.chars().collect();
+        (0..=chars.len()).any(|start| matches_node(root, &chars, start, &mut |_| true))
     }
 }
 
 struct Parser<'s> {
     chars: &'s [char],
     pos: usize,
+    /// Whether `a-z` and `A-Z` take in every lowercase and uppercase letter there is.
+    has_wide_letters: bool,
 }
 
 impl Parser<'_> {
+    fn whole(&mut self) -> Option<Node> {
+        let alternatives = self.alternatives()?;
+        (self.pos == self.chars.len()).then_some(Node::Group(alternatives))
+    }
+
+    fn range(&self, low: char, high: char) -> ClassItem {
+        match (self.has_wide_letters, low, high) {
+            (true, 'a', 'z') => ClassItem::Lower,
+            (true, 'A', 'Z') => ClassItem::Upper,
+            _ => ClassItem::Range(low, high),
+        }
+    }
+
+    /// Steps over the `?` of a lazy quantifier, which changes what is captured but not what matches.
+    fn skip_lazy_mark(&mut self) {
+        if self.peek() == Some('?') {
+            self.pos += 1;
+        }
+    }
+
     fn peek(&self) -> Option<char> {
         self.chars.get(self.pos).copied()
     }
@@ -140,6 +193,7 @@ impl Parser<'_> {
             _ => return Some(atom),
         };
         self.pos += 1;
+        self.skip_lazy_mark();
         Some(Node::Repeat {
             inner: Box::new(atom),
             min,
@@ -159,6 +213,7 @@ impl Parser<'_> {
             .iter()
             .collect();
         self.pos += close + 1;
+        self.skip_lazy_mark();
         let (low, high) = match body.split_once(',') {
             Some((low, "")) => (low.parse().ok()?, UNBOUNDED),
             Some((low, high)) => (low.parse().ok()?, high.parse().ok()?),
@@ -204,7 +259,7 @@ impl Parser<'_> {
             }
             let high = *self.chars.get(self.pos + 1)?;
             self.pos += 2;
-            items.push(ClassItem::Range(low, high));
+            items.push(self.range(low, high));
         }
     }
 }
@@ -226,12 +281,13 @@ fn escape_node(escaped: char) -> Node {
         'W' => negated(ClassItem::Word),
         'S' => negated(ClassItem::Space),
         'n' => Node::Char('\n'),
+        'r' => Node::Char('\r'),
         't' => Node::Char('\t'),
         other => Node::Char(other),
     }
 }
 
-/// Matches `node` pos `pos` and calls `next` with each position it can end pos, until `next` accepts one.
+/// Matches `node` at `pos` and calls `next` with each position it can end at, until `next` accepts one.
 fn matches_node(
     node: &Node,
     text: &[char],
@@ -291,35 +347,4 @@ fn matches_repeat(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::Pattern;
-
-    fn fits(pattern: &str, text: &str) -> bool {
-        Pattern::parse(pattern).expect("parses").is_full_match(text)
-    }
-
-    #[test]
-    fn matches_whole_names_only() {
-        assert!(fits("[a-z][a-zA-Z0-9]*", "camelCase1"));
-        assert!(!fits("[a-z][a-zA-Z0-9]*", "Camel"));
-        assert!(!fits("[a-z][a-zA-Z0-9]*", "snake_case"));
-        assert!(fits("[A-Z][_A-Z0-9]*", "MAX_VALUE"));
-    }
-
-    #[test]
-    fn handles_groups_alternation_and_anchors() {
-        assert!(fits("(_)?[a-z][A-Za-z0-9]*", "_hidden"));
-        assert!(fits("[a-z]+(\\.[a-z][A-Za-z0-9]*)*", "com.foo.barBaz"));
-        assert!(!fits("[a-z]+(\\.[a-z][A-Za-z0-9]*)*", "com.Foo"));
-        assert!(!fits("^(is|has)[A-Z]", "isReady"));
-        assert!(fits("^(is|has)[A-Z].*", "hasThing"));
-        assert!(!fits("$^", "name"));
-        assert!(fits("[a-z][A-Za-z0-9]*|_", "_"));
-    }
-
-    #[test]
-    fn rejects_unknown_syntax() {
-        assert!(Pattern::parse("(abc").is_none());
-        assert!(Pattern::parse("*a").is_none());
-    }
-}
+mod tests;

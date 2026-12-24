@@ -12,7 +12,6 @@ mod forbidden;
 mod iterators;
 mod magic;
 mod modifiers;
-pub(super) mod pattern;
 mod potential;
 pub(super) mod shared;
 mod throwing;

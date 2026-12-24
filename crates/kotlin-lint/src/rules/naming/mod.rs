@@ -7,7 +7,6 @@ mod function;
 mod ktlint;
 mod options;
 mod package;
-mod pattern;
 mod property;
 mod walk;
 

@@ -4,8 +4,8 @@ use tree_sitter::Node;
 
 use crate::config::Config;
 use crate::finding::Tool;
+use crate::pattern::Pattern;
 use crate::rules::approx::scan::{child_of_kind, has_modifier, identifier_of, walk};
-use crate::rules::style::pattern::Pattern;
 use crate::rules::{Report, Rule};
 use crate::source::SourceFile;
 

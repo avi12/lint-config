@@ -4,6 +4,10 @@ use tree_sitter::Node;
 
 use super::walk::strip_backticks;
 use super::{Named, Options, Report, Rule, SourceFile};
+use crate::pattern::Pattern;
+
+/// The package names ktlint lets pass.
+const PACKAGE: &str = "[a-z_][a-zA-Z\\d_]*(\\.[a-z_][a-zA-Z\\d_]*)*";
 
 pub(super) fn rules() -> Vec<Box<dyn Rule>> {
     vec![
@@ -49,16 +53,14 @@ fn package_name(file: &SourceFile, report: &mut Report<'_>, _options: &Options<'
     let Some((_, name)) = package_of(file) else {
         return;
     };
+    // whitespace around a dot is as wrong here as a backtick
     let text = file.text_of(name);
     let message = if text.contains('_') {
         "Package name must not contain underscore"
-    } else if text
-        .chars()
-        .any(|chr| chr.is_ascii_uppercase() || chr == '`')
-    {
-        "Package name contains a disallowed character"
-    } else {
+    } else if Pattern::of_any_alphabet(PACKAGE).matches_whole(text) {
         return;
+    } else {
+        "Package name contains a disallowed character"
     };
     report.report_at(name.start_byte(), message);
 }

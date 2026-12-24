@@ -1,9 +1,9 @@
 //! `LateinitUsage`.
 
-use super::pattern::Pattern;
 use super::shared::{ancestor_of_kind, each_node, has_modifier, is_test_path, name_node};
 use crate::config::Config;
 use crate::finding::Tool;
+use crate::pattern::Pattern;
 use crate::rules::{Report, Rule};
 use crate::source::SourceFile;
 

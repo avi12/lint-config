@@ -5,6 +5,7 @@ pub mod cli;
 pub mod config;
 pub mod engine;
 pub mod finding;
+mod pattern;
 pub mod rules;
 mod soft_keywords;
 pub mod source;
