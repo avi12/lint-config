@@ -5,6 +5,7 @@ mod complexity;
 mod format;
 mod ktlint;
 mod naming;
+mod psi;
 mod style;
 
 use crate::config::Config;

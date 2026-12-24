@@ -2,7 +2,7 @@
 
 use crate::rules::Report;
 
-use super::super::psi::{Kind, Psi, Tree};
+use crate::rules::psi::{Kind, Psi, Tree};
 
 const MISSING_BRACES: &str = "Missing { ... }";
 

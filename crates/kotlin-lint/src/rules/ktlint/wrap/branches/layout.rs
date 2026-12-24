@@ -2,8 +2,8 @@
 
 use crate::rules::Report;
 
-use super::super::psi::{Kind, Psi, Tree};
 use super::super::walk::next_code_leaf_into;
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// The parts of an `if` that can start a line, in order.
 const PARTS: [(Kind, &str); 3] = [

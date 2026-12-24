@@ -3,8 +3,8 @@
 use crate::rules::Report;
 
 use super::super::lines::Line;
-use super::super::psi::{Kind, Psi, Tree};
 use super::super::walk::{descend, is_part_of};
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// The way from a call to its lambda.
 pub(super) const TO_LAMBDA: [Kind; 3] = [

@@ -2,7 +2,7 @@
 
 use crate::rules::Report;
 
-use super::super::psi::{Kind, Psi, Tree};
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// The rule `when-entry-bracing`.
 pub(in super::super) fn check(tree: &Tree, report: &mut Report<'_>) {

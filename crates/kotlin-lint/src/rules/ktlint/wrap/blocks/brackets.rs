@@ -2,9 +2,9 @@
 
 use crate::rules::Report;
 
-use super::super::psi::{Kind, Psi};
 use super::super::walk::{is_followed_by, is_multiline_template};
 use super::{closing_of, report_missing_after, report_missing_before};
+use crate::rules::psi::{Kind, Psi};
 
 /// The arguments that may go over lines without a line break around them.
 const LOOSE_ARGUMENTS: [Kind; 2] = [Kind::LambdaExpression, Kind::Fun];

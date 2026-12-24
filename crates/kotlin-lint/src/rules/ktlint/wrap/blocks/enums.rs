@@ -2,9 +2,9 @@
 
 use crate::rules::Report;
 
-use super::super::psi::{Kind, Psi, Tree};
 use super::super::walk::{indent_step, is_line_break, line_indent};
 use super::statements::is_enum_class;
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// The rule `enum-wrapping`.
 pub(in super::super) fn check(tree: &Tree, report: &mut Report<'_>) {

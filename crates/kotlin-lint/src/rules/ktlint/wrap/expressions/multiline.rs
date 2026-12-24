@@ -2,7 +2,7 @@
 
 use crate::rules::Report;
 
-use super::super::psi::{Kind, Psi, Tree};
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// Where the body of `fun name() = body` starts; `default` leaves it alone (the official code style wraps it).
 const BODY_WRAPPING_KEY: &str = "ktlint_function_signature_body_expression_wrapping";

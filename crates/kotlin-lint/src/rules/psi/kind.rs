@@ -2,7 +2,7 @@
 
 /// The kind of a leaf or a composite node.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(in crate::rules::ktlint::wrap) enum Kind {
+pub(in crate::rules) enum Kind {
     // Trivia
     Whitespace,
     EolComment,
@@ -216,7 +216,7 @@ pub(in crate::rules::ktlint::wrap) enum Kind {
 
 impl Kind {
     /// Whether this is a comment of any kind.
-    pub(in crate::rules::ktlint::wrap) const fn is_comment(self) -> bool {
+    pub(in crate::rules) const fn is_comment(self) -> bool {
         matches!(
             self,
             Self::EolComment | Self::BlockComment | Self::DocComment

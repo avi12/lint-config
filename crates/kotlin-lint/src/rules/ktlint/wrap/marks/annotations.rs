@@ -2,9 +2,9 @@
 
 use crate::rules::Report;
 
-use super::super::psi::{Kind, Psi, Tree};
 use super::super::walk::{descend, listed_names, offset_before};
 use super::annotation_lists::{check_list, needs_own_lines};
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// The annotations with arguments that may share a line all the same.
 const LOOSE_KEY: &str =

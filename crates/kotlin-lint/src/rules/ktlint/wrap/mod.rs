@@ -5,40 +5,11 @@ mod branches;
 mod expressions;
 mod lines;
 mod marks;
-mod psi;
 mod walk;
 
+use super::tree_rule::{Check, boxed};
 use crate::config::Config;
-use crate::finding::Tool;
-use crate::rules::{Report, Rule};
-use crate::source::SourceFile;
-
-use psi::{Tree, tree_of};
-
-/// What a rule does with the tree of a file.
-type Check = fn(&Tree, &mut Report<'_>);
-
-/// A rule of this family: ktlint's name for it and what reads the tree.
-struct TreeRule {
-    id: &'static str,
-    check: Check,
-}
-
-impl Rule for TreeRule {
-    fn id(&self) -> &'static str {
-        self.id
-    }
-
-    fn tool(&self) -> Tool {
-        Tool::Ktlint
-    }
-
-    fn check(&self, file: &SourceFile, report: &mut Report<'_>) {
-        if let Some(tree) = tree_of(file) {
-            (self.check)(&tree, report);
-        }
-    }
-}
+use crate::rules::Rule;
 
 /// Every rule of this family. ktlint's `condition-wrapping` is not among them: in 1.8.0 it checks nothing.
 const RULES: [(&str, Check); 21] = [
@@ -76,6 +47,5 @@ const RULES: [(&str, Check); 21] = [
 
 /// The rules of this family under `config`.
 pub(super) fn rules(_config: &Config) -> Vec<Box<dyn Rule>> {
-    let boxed = |(id, check)| -> Box<dyn Rule> { Box::new(TreeRule { id, check }) };
-    RULES.into_iter().map(boxed).collect()
+    boxed(&RULES)
 }

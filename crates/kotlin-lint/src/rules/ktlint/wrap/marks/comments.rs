@@ -2,7 +2,7 @@
 
 use crate::rules::Report;
 
-use super::super::psi::{Kind, Psi, Tree};
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// The rule `comment-wrapping`.
 pub(in super::super) fn check_block_comments(tree: &Tree, report: &mut Report<'_>) {

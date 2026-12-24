@@ -3,9 +3,9 @@
 use crate::rules::Report;
 
 use super::super::lines::Line;
-use super::super::psi::{Kind, Psi, Tree};
 use super::super::walk::{descend, is_multiline_template, limit};
 use super::binary::TO_LAMBDA;
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// From how many calls on a chain has to go over lines.
 const FORCE_FROM_KEY: &str =

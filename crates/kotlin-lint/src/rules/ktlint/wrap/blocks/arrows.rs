@@ -2,9 +2,9 @@
 
 use crate::rules::Report;
 
-use super::super::psi::{Kind, Psi};
 use super::super::walk::leaves_into;
 use super::{closing_of, report_missing_after};
+use crate::rules::psi::{Kind, Psi};
 
 pub(super) fn check(arrow: Psi<'_>, report: &mut Report<'_>) {
     let Some(parent) = arrow.parent().filter(|parent| parent.has_newline()) else {

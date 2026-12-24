@@ -20,7 +20,7 @@ struct Node {
 
 /// The nodes of one file.
 #[derive(Debug, Default)]
-pub(in crate::rules::ktlint::wrap) struct Tree {
+pub(in crate::rules) struct Tree {
     text: String,
     nodes: Vec<Node>,
     leaves: Vec<usize>,
@@ -39,7 +39,7 @@ impl Tree {
     }
 
     /// The text the tree was made of.
-    pub(super) fn text(&self) -> &str {
+    pub(in crate::rules) fn text(&self) -> &str {
         &self.text
     }
 
@@ -96,7 +96,7 @@ impl Tree {
     }
 
     /// Every node in document order, parents before children.
-    pub(in crate::rules::ktlint::wrap) fn nodes(&self) -> impl Iterator<Item = Psi<'_>> {
+    pub(in crate::rules) fn nodes(&self) -> impl Iterator<Item = Psi<'_>> {
         self.nodes.iter().enumerate().map(|(id, node)| Psi {
             tree: self,
             node,
@@ -105,12 +105,12 @@ impl Tree {
     }
 
     /// Every node of `kind` in document order.
-    pub(in crate::rules::ktlint::wrap) fn all(&self, kind: Kind) -> impl Iterator<Item = Psi<'_>> {
+    pub(in crate::rules) fn all(&self, kind: Kind) -> impl Iterator<Item = Psi<'_>> {
         self.nodes().filter(move |node| node.kind() == kind)
     }
 
     /// Whether a line break stands in the bytes `start..end`.
-    pub(in crate::rules::ktlint::wrap) fn has_newline(&self, start: usize, end: usize) -> bool {
+    pub(in crate::rules) fn has_newline(&self, start: usize, end: usize) -> bool {
         let index = self.newlines.partition_point(|newline| *newline < start);
         self.newlines
             .get(index)
@@ -118,7 +118,7 @@ impl Tree {
     }
 
     /// The text of the bytes `start..end`.
-    pub(in crate::rules::ktlint::wrap) fn slice(&self, start: usize, end: usize) -> &str {
+    pub(in crate::rules) fn slice(&self, start: usize, end: usize) -> &str {
         self.text.get(start..end).unwrap_or_default()
     }
 
@@ -139,7 +139,7 @@ impl Tree {
 
 /// A node of a [`Tree`]; its walks are named after ktlint's own.
 #[derive(Clone, Copy, Debug)]
-pub(in crate::rules::ktlint::wrap) struct Psi<'t> {
+pub(in crate::rules) struct Psi<'t> {
     tree: &'t Tree,
     node: &'t Node,
     id: usize,
@@ -152,106 +152,106 @@ impl PartialEq for Psi<'_> {
 }
 
 impl<'t> Psi<'t> {
-    pub(in crate::rules::ktlint::wrap) fn tree(self) -> &'t Tree {
+    pub(in crate::rules) fn tree(self) -> &'t Tree {
         self.tree
     }
 
-    pub(in crate::rules::ktlint::wrap) fn kind(self) -> Kind {
+    pub(in crate::rules) fn kind(self) -> Kind {
         self.node.kind
     }
 
-    pub(in crate::rules::ktlint::wrap) fn start(self) -> usize {
+    pub(in crate::rules) fn start(self) -> usize {
         self.node.start
     }
 
-    pub(in crate::rules::ktlint::wrap) fn end(self) -> usize {
+    pub(in crate::rules) fn end(self) -> usize {
         self.node.end
     }
 
-    pub(in crate::rules::ktlint::wrap) fn text(self) -> &'t str {
+    pub(in crate::rules) fn text(self) -> &'t str {
         self.tree.slice(self.node.start, self.node.end)
     }
 
-    pub(in crate::rules::ktlint::wrap) fn parent(self) -> Option<Self> {
+    pub(in crate::rules) fn parent(self) -> Option<Self> {
         self.tree.node_at(self.node.parent)
     }
 
-    pub(in crate::rules::ktlint::wrap) fn first_child(self) -> Option<Self> {
+    pub(in crate::rules) fn first_child(self) -> Option<Self> {
         self.tree.node_at(self.node.first)
     }
 
-    pub(in crate::rules::ktlint::wrap) fn last_child(self) -> Option<Self> {
+    pub(in crate::rules) fn last_child(self) -> Option<Self> {
         self.tree.node_at(self.node.last)
     }
 
-    pub(in crate::rules::ktlint::wrap) fn prev(self) -> Option<Self> {
+    pub(in crate::rules) fn prev(self) -> Option<Self> {
         self.tree.node_at(self.node.prev)
     }
 
-    pub(in crate::rules::ktlint::wrap) fn next(self) -> Option<Self> {
+    pub(in crate::rules) fn next(self) -> Option<Self> {
         self.tree.node_at(self.node.next)
     }
 
     /// The siblings before it, the closest first.
-    pub(in crate::rules::ktlint::wrap) fn before(self) -> impl Iterator<Item = Self> {
+    pub(in crate::rules) fn before(self) -> impl Iterator<Item = Self> {
         std::iter::successors(self.prev(), |node| node.prev())
     }
 
     /// The siblings after it.
-    pub(in crate::rules::ktlint::wrap) fn after(self) -> impl Iterator<Item = Self> {
+    pub(in crate::rules) fn after(self) -> impl Iterator<Item = Self> {
         std::iter::successors(self.next(), |node| node.next())
     }
 
-    pub(in crate::rules::ktlint::wrap) fn children(self) -> impl Iterator<Item = Self> {
+    pub(in crate::rules) fn children(self) -> impl Iterator<Item = Self> {
         std::iter::successors(self.first_child(), |node| node.next())
     }
 
     /// The first child of `kind`.
-    pub(in crate::rules::ktlint::wrap) fn child(self, kind: Kind) -> Option<Self> {
+    pub(in crate::rules) fn child(self, kind: Kind) -> Option<Self> {
         self.children().find(|child| child.kind() == kind)
     }
 
     /// The nodes around it, the closest first.
-    pub(in crate::rules::ktlint::wrap) fn ancestors(self) -> impl Iterator<Item = Self> {
+    pub(in crate::rules) fn ancestors(self) -> impl Iterator<Item = Self> {
         std::iter::successors(self.parent(), |node| node.parent())
     }
 
     /// Whether its parent is of `kind`.
-    pub(in crate::rules::ktlint::wrap) fn is_in(self, kind: Kind) -> bool {
+    pub(in crate::rules) fn is_in(self, kind: Kind) -> bool {
         self.parent().is_some_and(|parent| parent.kind() == kind)
     }
 
-    pub(in crate::rules::ktlint::wrap) fn is_leaf(self) -> bool {
+    pub(in crate::rules) fn is_leaf(self) -> bool {
         self.node.first.is_none()
     }
 
-    pub(in crate::rules::ktlint::wrap) fn is_space(self) -> bool {
+    pub(in crate::rules) fn is_space(self) -> bool {
         self.kind() == Kind::Whitespace
     }
 
-    pub(in crate::rules::ktlint::wrap) fn is_code(self) -> bool {
+    pub(in crate::rules) fn is_code(self) -> bool {
         !self.is_space() && !self.kind().is_comment()
     }
 
     /// Whether its text holds a line break.
-    pub(in crate::rules::ktlint::wrap) fn has_newline(self) -> bool {
+    pub(in crate::rules) fn has_newline(self) -> bool {
         self.tree.has_newline(self.start(), self.end())
     }
 
-    pub(in crate::rules::ktlint::wrap) fn is_newline_space(self) -> bool {
+    pub(in crate::rules) fn is_newline_space(self) -> bool {
         self.is_space() && self.has_newline()
     }
 
     /// Whether it is white space that stays on its line.
-    pub(in crate::rules::ktlint::wrap) fn is_inline_space(self) -> bool {
+    pub(in crate::rules) fn is_inline_space(self) -> bool {
         self.is_space() && !self.has_newline()
     }
 
-    pub(in crate::rules::ktlint::wrap) fn first_leaf(self) -> Self {
+    pub(in crate::rules) fn first_leaf(self) -> Self {
         self.tree.leaf(self.node.leaf_from).unwrap_or(self)
     }
 
-    pub(in crate::rules::ktlint::wrap) fn last_leaf(self) -> Self {
+    pub(in crate::rules) fn last_leaf(self) -> Self {
         self.node
             .leaf_to
             .checked_sub(1)
@@ -260,58 +260,58 @@ impl<'t> Psi<'t> {
     }
 
     /// The leaf before it.
-    pub(in crate::rules::ktlint::wrap) fn prev_leaf(self) -> Option<Self> {
+    pub(in crate::rules) fn prev_leaf(self) -> Option<Self> {
         self.tree.leaf(self.node.leaf_from.checked_sub(1)?)
     }
 
     /// The leaf after it (after all of it, for a composite).
-    pub(in crate::rules::ktlint::wrap) fn next_leaf(self) -> Option<Self> {
+    pub(in crate::rules) fn next_leaf(self) -> Option<Self> {
         self.tree.leaf(self.node.leaf_to)
     }
 
     /// The leaves before it, the closest first.
-    pub(in crate::rules::ktlint::wrap) fn leaves_before(self) -> impl Iterator<Item = Self> {
+    pub(in crate::rules) fn leaves_before(self) -> impl Iterator<Item = Self> {
         std::iter::successors(self.prev_leaf(), |leaf| leaf.prev_leaf())
     }
 
     /// The leaves after it.
-    pub(in crate::rules::ktlint::wrap) fn leaves_after(self) -> impl Iterator<Item = Self> {
+    pub(in crate::rules) fn leaves_after(self) -> impl Iterator<Item = Self> {
         std::iter::successors(self.next_leaf(), |leaf| leaf.next_leaf())
     }
 
     /// Its own first leaf and all after that.
-    pub(in crate::rules::ktlint::wrap) fn leaves_from(self) -> impl Iterator<Item = Self> {
+    pub(in crate::rules) fn leaves_from(self) -> impl Iterator<Item = Self> {
         std::iter::successors(Some(self.first_leaf()), |leaf| leaf.next_leaf())
     }
 
-    pub(in crate::rules::ktlint::wrap) fn prev_code_leaf(self) -> Option<Self> {
+    pub(in crate::rules) fn prev_code_leaf(self) -> Option<Self> {
         self.leaves_before().find(|leaf| leaf.is_code())
     }
 
-    pub(in crate::rules::ktlint::wrap) fn next_code_leaf(self) -> Option<Self> {
+    pub(in crate::rules) fn next_code_leaf(self) -> Option<Self> {
         self.leaves_after().find(|leaf| leaf.is_code())
     }
 
-    pub(in crate::rules::ktlint::wrap) fn prev_code(self) -> Option<Self> {
+    pub(in crate::rules) fn prev_code(self) -> Option<Self> {
         self.before().find(|node| node.is_code())
     }
 
-    pub(in crate::rules::ktlint::wrap) fn next_code(self) -> Option<Self> {
+    pub(in crate::rules) fn next_code(self) -> Option<Self> {
         self.after().find(|node| node.is_code())
     }
 
     /// Whether a line break directly comes before it.
-    pub(in crate::rules::ktlint::wrap) fn starts_line(self) -> bool {
+    pub(in crate::rules) fn starts_line(self) -> bool {
         self.prev_leaf().is_some_and(Self::is_newline_space)
     }
 
     /// Whether a line break directly comes after it.
-    pub(in crate::rules::ktlint::wrap) fn ends_line(self) -> bool {
+    pub(in crate::rules) fn ends_line(self) -> bool {
         self.next_leaf().is_some_and(Self::is_newline_space)
     }
 
     /// Whether a line break stands anywhere from its start to the end of `last`.
-    pub(in crate::rules::ktlint::wrap) fn has_newline_to(self, last: Self) -> bool {
+    pub(in crate::rules) fn has_newline_to(self, last: Self) -> bool {
         self.tree.has_newline(self.start(), last.end())
     }
 }

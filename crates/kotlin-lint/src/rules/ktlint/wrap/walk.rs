@@ -2,7 +2,7 @@
 
 use crate::config::Config;
 
-use super::psi::{Kind, Psi};
+use crate::rules::psi::{Kind, Psi};
 
 const DEFAULT_INDENT_SIZE: usize = 4;
 

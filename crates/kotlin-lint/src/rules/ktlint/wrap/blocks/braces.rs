@@ -3,9 +3,9 @@
 use crate::rules::Report;
 
 use super::super::lines::utf16_length;
-use super::super::psi::{Kind, Psi};
 use super::super::walk::{has_parameter_list, is_part_of};
 use super::{report_missing_after, report_missing_before};
+use crate::rules::psi::{Kind, Psi};
 
 /// Checks the braces of a lambda, or of a block that is not the body of one.
 pub(super) fn check_block(node: Psi<'_>, max_line_length: usize, report: &mut Report<'_>) {

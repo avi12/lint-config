@@ -2,7 +2,7 @@
 
 use crate::rules::Report;
 
-use super::super::psi::{Kind, Psi, Tree};
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// The operators that belong at the start of a line.
 const LEADING: [Kind; 3] = [Kind::Dot, Kind::SafeAccess, Kind::Elvis];

@@ -2,10 +2,10 @@
 
 use crate::rules::Report;
 
-use super::super::psi::{Kind, Psi, Tree};
 use super::super::walk::{
     indent_step, is_followed_by, is_multiline_template, is_string_line_break, line_indent,
 };
+use crate::rules::psi::{Kind, Psi, Tree};
 
 const RAW_QUOTES: &str = "\"\"\"";
 const TRIM_INDENT: [&str; 1] = ["trimIndent()"];

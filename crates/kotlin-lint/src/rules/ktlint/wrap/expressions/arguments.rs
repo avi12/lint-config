@@ -3,8 +3,8 @@
 use crate::rules::Report;
 
 use super::super::lines::Line;
-use super::super::psi::{Kind, Psi, Tree};
 use super::super::walk::limit;
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// From how many arguments on a list may be wrapped at will.
 const IGNORE_FROM_KEY: &str =

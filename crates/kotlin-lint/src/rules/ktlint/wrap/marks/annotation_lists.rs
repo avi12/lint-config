@@ -2,8 +2,8 @@
 
 use crate::rules::Report;
 
-use super::super::psi::{Kind, Psi};
 use super::annotations::{Loose, is_after_entry_on_line, is_entry};
+use crate::rules::psi::{Kind, Psi};
 
 /// The target of an annotation on the receiver of a function.
 const RECEIVER_TARGET: &str = "receiver";

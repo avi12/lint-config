@@ -2,8 +2,8 @@
 
 use crate::rules::Report;
 
-use super::super::psi::{Kind, Psi, Tree};
 use super::super::walk::has_parameter_list;
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// The rule `statement-wrapping`.
 pub(in super::super) fn check(tree: &Tree, report: &mut Report<'_>) {

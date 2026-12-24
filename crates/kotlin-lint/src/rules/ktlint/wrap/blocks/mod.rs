@@ -14,8 +14,8 @@ pub(super) use whens::check as check_whens;
 
 use crate::rules::Report;
 
-use super::psi::{Kind, Psi, Tree};
 use super::walk::offset_before;
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// The kinds of the opening brackets, each with its closing one.
 const BRACKETS: [(Kind, Kind); 4] = [

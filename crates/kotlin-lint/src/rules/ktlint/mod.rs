@@ -4,6 +4,7 @@ mod blank;
 mod indent;
 mod inline;
 mod signature;
+mod tree_rule;
 mod wrap;
 
 use crate::config::Config;

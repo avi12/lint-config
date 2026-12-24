@@ -1,6 +1,6 @@
 //! How long the line around a node is, measured as ktlint does.
 
-use super::psi::{Kind, Psi, Tree};
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// The part of a line that counts towards its length: up to a comment that ends it.
 #[derive(Clone, Copy)]

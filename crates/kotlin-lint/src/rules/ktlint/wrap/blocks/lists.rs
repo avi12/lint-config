@@ -2,9 +2,9 @@
 
 use crate::rules::Report;
 
-use super::super::psi::{Kind, Psi};
 use super::brackets::has_line_break_in_argument;
 use super::{report_missing_after, report_missing_before_at};
+use crate::rules::psi::{Kind, Psi};
 
 /// The kinds of the entries of a super type list.
 const SUPER_TYPES: [Kind; 3] = [

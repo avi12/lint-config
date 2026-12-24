@@ -3,7 +3,7 @@
 use crate::rules::Report;
 
 use super::super::lines::{Line, utf16_length};
-use super::super::psi::{Kind, Psi, Tree};
+use crate::rules::psi::{Kind, Psi, Tree};
 
 /// What stands around the parameters on the line of the brace: a space before, and ` ->` after.
 const AROUND_PARAMETERS: usize = 4;
