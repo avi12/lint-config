@@ -1,6 +1,8 @@
 //! The complexity family of detekt rules: size, nesting and branching of what the code declares.
 
+mod conditions;
 mod long_method;
+mod nesting;
 mod params;
 mod size;
 mod util;
@@ -18,6 +20,8 @@ pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
         Box::new(params::LongParameterList::new(config)),
         Box::new(size::TooManyFunctions::new(config)),
         Box::new(size::LargeClass::new(config)),
+        Box::new(conditions::ComplexCondition::new(config)),
+        Box::new(nesting::NestedBlockDepth::new(config)),
     ];
     rules
         .into_iter()
@@ -43,21 +47,31 @@ impl Rule for OnSoundTrees {
     }
 
     fn check(&self, file: &SourceFile, report: &mut Report<'_>) {
-        if is_sound(file.root()) {
+        if is_sound(file) {
             self.0.check(file, report);
         }
     }
 }
 
-/// Whether the tree is one the rules can count over: no parse error, and no class body the grammar
-/// read as the trailing lambda of a delegate (`: Base by field {`).
-fn is_sound(root: Node<'_>) -> bool {
+/// Whether the tree is one the rules can count over: no parse error, no class body the grammar
+/// read as the trailing lambda of a delegate (`: Base by field {`) and no call with explicit type
+/// arguments it read as a comparison (`Action.run<Error> { }`).
+fn is_sound(file: &SourceFile) -> bool {
+    let root = file.root();
     if root.has_error() {
         return false;
     }
-    !util::all_of_kind(root, "explicit_delegation")
-        .into_iter()
-        .any(has_trailing_lambda)
+    let mut is_sound = true;
+    util::walk(root, |node| {
+        let is_broken = match node.kind() {
+            "explicit_delegation" => has_trailing_lambda(node),
+            "binary_expression" => is_type_arguments_read_as_comparison(file, node),
+            _ => false,
+        };
+        is_sound &= !is_broken;
+        is_sound
+    });
+    is_sound
 }
 
 fn has_trailing_lambda(delegation: Node<'_>) -> bool {
@@ -67,4 +81,19 @@ fn has_trailing_lambda(delegation: Node<'_>) -> bool {
         !is_found && node.kind() != "value_arguments"
     });
     is_found
+}
+
+/// `name<Type> { }` parsed as `(name < Type) > { }`; no typed program compares like that.
+fn is_type_arguments_read_as_comparison(file: &SourceFile, node: Node<'_>) -> bool {
+    let operator_of = |binary: Node<'_>| {
+        binary
+            .child_by_field_name("operator")
+            .map(|operator| file.text_of(operator))
+    };
+    let Some(left) = node.child_by_field_name("left") else {
+        return false;
+    };
+    operator_of(node) == Some(">")
+        && left.kind() == "binary_expression"
+        && operator_of(left) == Some("<")
 }

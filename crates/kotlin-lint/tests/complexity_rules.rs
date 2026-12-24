@@ -173,3 +173,47 @@ fn large_class_names_a_companion_at_its_documentation() {
         ["2:3: Class Companion is too large. Consider splitting it into smaller pieces."]
     );
 }
+
+const CONDITION: &str = "complexity:\n  ComplexCondition:\n    threshold: 4\n";
+
+#[test]
+fn complex_condition_counts_the_parts_joined_by_logical_operators() {
+    let text = "fun f(a: Boolean, b: Boolean, c: Boolean, d: Boolean) {\n  if (a && b || c && d) {}\n  if (a && b || c) {}\n  while (a && b && c && d && a) {}\n}\n";
+    assert_eq!(
+        found("ComplexCondition", CONDITION, text),
+        [
+            "2:7: This condition is too complex (4). Defined complexity threshold for conditions is set to '4'",
+            "4:10: This condition is too complex (5). Defined complexity threshold for conditions is set to '4'"
+        ]
+    );
+}
+
+#[test]
+fn complex_condition_leaves_a_lone_logical_expression_alone() {
+    let yml = "complexity:\n  ComplexCondition:\n    threshold: 1\n";
+    let text = "fun f(a: Boolean, b: Boolean) {\n  if (a && b) {}\n}\n";
+    assert_eq!(found("ComplexCondition", yml, text), Vec::<String>::new());
+}
+
+const DEPTH: &str = "complexity:\n  NestedBlockDepth:\n    threshold: 3\n";
+
+#[test]
+fn nested_block_depth_counts_ifs_loops_when_try_and_scope_calls() {
+    let text = "fun f(a: Boolean) {\n  for (i in 1..2) {\n    try {\n      x.let {\n        a.hashCode()\n      }\n    } catch (e: Exception) {}\n  }\n}\n";
+    assert_eq!(
+        found("NestedBlockDepth", DEPTH, text),
+        ["1:5: Function f is nested too deeply."]
+    );
+}
+
+#[test]
+fn nested_block_depth_does_not_count_else_if_or_a_branch_without_braces() {
+    let text = "fun f(a: Boolean) {\n  if (a) {\n  } else if (a) {\n  } else if (a) {\n  }\n  if (a) if (a) if (a) a.hashCode()\n}\n";
+    assert_eq!(found("NestedBlockDepth", DEPTH, text), Vec::<String>::new());
+}
+
+#[test]
+fn nested_block_depth_does_not_look_into_other_calls() {
+    let text = "fun f(a: Boolean) {\n  if (a) {\n    if (a) {\n      foo {\n        if (a) {}\n      }\n    }\n  }\n}\n";
+    assert_eq!(found("NestedBlockDepth", DEPTH, text), Vec::<String>::new());
+}

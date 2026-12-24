@@ -218,3 +218,24 @@ pub(super) fn is_local(function: Node<'_>) -> bool {
         Some("class_body" | "enum_class_body" | "source_file")
     )
 }
+
+/// The kinds detekt's tree calls a binary expression (`is` and `as` are not).
+const BINARY: [&str; 4] = [
+    "binary_expression",
+    "in_expression",
+    "infix_expression",
+    "range_expression",
+];
+
+/// Whether `node` is a binary expression in detekt's tree.
+pub(super) fn is_binary(node: Node<'_>) -> bool {
+    BINARY.contains(&node.kind())
+}
+
+/// Whether `node` is `&&` or `||`.
+pub(super) fn is_logical(file: &SourceFile, node: Node<'_>) -> bool {
+    node.kind() == "binary_expression"
+        && node
+            .child_by_field_name("operator")
+            .is_some_and(|operator| matches!(file.text_of(operator), "&&" | "||"))
+}
