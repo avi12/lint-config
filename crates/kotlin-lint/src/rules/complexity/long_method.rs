@@ -2,7 +2,9 @@
 
 use std::collections::HashMap;
 
-use super::util::{all_of_kind, enclosing_function, function_body, lines_of_code, name_node};
+use super::util::{
+    all_of_kind, enclosing_function, function_body, lines_of_code, name_node, plain,
+};
 use crate::config::Config;
 use crate::finding::Tool;
 use crate::rules::{Report, Rule};
@@ -63,7 +65,7 @@ impl Rule for LongMethod {
                     name.start_byte(),
                     format!(
                         "The function {} is too long ({counted}). The maximum length is {}.",
-                        file.text_of(name),
+                        plain(file.text_of(name)),
                         self.threshold
                     ),
                 );

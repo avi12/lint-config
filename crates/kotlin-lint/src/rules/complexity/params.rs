@@ -3,7 +3,8 @@
 use tree_sitter::Node;
 
 use super::util::{
-    all_of_kind, child_of_kind, containing_class, has_modifier, is_comment, name_node,
+    all_of_kind, child_of_kind, containing_class, has_modifier, is_comment, is_local, name_node,
+    plain,
 };
 use crate::config::Config;
 use crate::finding::Tool;
@@ -152,7 +153,7 @@ fn print_parameter(file: &SourceFile, parameter: Node<'_>) -> String {
             .unwrap_or_default(),
         _ => "null",
     };
-    format!("{}: {type_text}", file.text_of(name))
+    format!("{}: {type_text}", plain(file.text_of(name)))
 }
 
 fn name_node_of_parameter(parameter: Node<'_>) -> Option<Node<'_>> {
@@ -174,7 +175,7 @@ impl Rule for LongParameterList {
             let Some(list) = child_of_kind(function, "function_value_parameters") else {
                 continue;
             };
-            if is_override || name_node(function).is_none() {
+            if is_override || is_local(function) || name_node(function).is_none() {
                 continue;
             }
             let label = format!(

@@ -2,6 +2,8 @@
 
 use tree_sitter::Node;
 
+use crate::source::SourceFile;
+
 /// Visits `root` and everything under it in document order; `visit` returns whether to go into
 /// the node's children.
 pub(super) fn walk<'t>(root: Node<'t>, mut visit: impl FnMut(Node<'t>) -> bool) {
@@ -141,4 +143,78 @@ pub(super) fn containing_class(node: Node<'_>) -> Option<Node<'_>> {
         }
     }
     None
+}
+
+/// The kinds that declare a class, an object or an enum entry.
+pub(super) const CLASS_LIKE: [&str; 5] = [
+    "class_declaration",
+    "object_declaration",
+    "companion_object",
+    "object_literal",
+    "enum_entry",
+];
+
+/// The body of a class-like declaration, if it has one.
+pub(super) fn class_body(declaration: Node<'_>) -> Option<Node<'_>> {
+    child_of_kind(declaration, "class_body")
+        .or_else(|| child_of_kind(declaration, "enum_class_body"))
+}
+
+/// The nearest class-like declaration that contains `node`, if any.
+pub(super) fn enclosing_class_like(node: Node<'_>) -> Option<Node<'_>> {
+    let mut current = node.parent();
+    while let Some(parent) = current {
+        if CLASS_LIKE.contains(&parent.kind()) {
+            return Some(parent);
+        }
+        current = parent.parent();
+    }
+    None
+}
+
+/// The byte where a declaration starts, counting a doc comment right before it (as detekt's tree does).
+pub(super) fn start_with_doc(file: &SourceFile, declaration: Node<'_>) -> usize {
+    let Some(previous) = declaration.prev_sibling() else {
+        return declaration.start_byte();
+    };
+    let is_doc = previous.kind() == "block_comment" && file.text_of(previous).starts_with("/**");
+    if is_doc {
+        previous.start_byte()
+    } else {
+        declaration.start_byte()
+    }
+}
+
+/// The short names of the annotations on a declaration (`@kotlin.Deprecated(..)` gives `Deprecated`).
+pub(super) fn annotation_names<'f>(file: &'f SourceFile, declaration: Node<'_>) -> Vec<&'f str> {
+    let Some(modifiers) = child_of_kind(declaration, "modifiers") else {
+        return Vec::new();
+    };
+    let mut cursor = modifiers.walk();
+    modifiers
+        .children(&mut cursor)
+        .filter(|child| child.kind() == "annotation")
+        .map(|annotation| {
+            let text = file.text_of(annotation).trim_start_matches('@');
+            let text = text.split_once(':').map_or(text, |(_, rest)| rest);
+            let name = text
+                .split(['(', ' ', '\n', '\t'])
+                .next()
+                .unwrap_or_default();
+            name.rsplit('.').next().unwrap_or(name)
+        })
+        .collect()
+}
+
+/// An identifier as detekt prints it: without the backticks around a quoted name.
+pub(super) fn plain(text: &str) -> &str {
+    text.trim_matches('`')
+}
+
+/// Whether a function is declared inside another function or a lambda rather than in a type or file.
+pub(super) fn is_local(function: Node<'_>) -> bool {
+    !matches!(
+        function.parent().map(|parent| parent.kind()),
+        Some("class_body" | "enum_class_body" | "source_file")
+    )
 }

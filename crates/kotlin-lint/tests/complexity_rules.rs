@@ -76,13 +76,13 @@ fn long_parameter_list_points_at_the_parenthesis() {
 
 #[test]
 fn long_parameter_list_skips_overrides_and_data_class_constructors() {
-    let text = "interface I { fun f(a: Int, b: Int, c: Int) }\n\
+    let text = "interface I {\n  fun f(a: Int, b: Int, c: Int)\n}\n\
                 class C : I {\n  override fun f(a: Int, b: Int, c: Int) {}\n}\n\
                 data class D(val a: Int, val b: Int, val c: Int)\n";
     assert_eq!(
         found("LongParameterList", PARAMETERS, text),
         [
-            "1:20: The function f(a: Int, b: Int, c: Int) has too many parameters. The current threshold is set to 3."
+            "2:8: The function f(a: Int, b: Int, c: Int) has too many parameters. The current threshold is set to 3."
         ]
     );
 }
@@ -105,4 +105,71 @@ fn the_default_thresholds_leave_a_small_file_alone() {
     let text = "package a\n\nclass A {\n  fun f(a: Int) = a\n}\n";
     assert_eq!(lint_text(text), []);
     assert_eq!(rule_names(text), Vec::<&str>::new());
+}
+
+const FUNCTIONS: &str = "complexity:\n  TooManyFunctions:\n    thresholdInFiles: 3\n    thresholdInClasses: 3\n    thresholdInObjects: 3\n    thresholdInInterfaces: 3\n    thresholdInEnums: 3\n";
+
+#[test]
+fn too_many_functions_counts_what_each_holder_declares_itself() {
+    let text = "class A {\n  fun a1() {}\n  fun a2() {}\n  private fun a3() {\n    fun local() {}\n  }\n  companion object {\n    fun c1() {}\n  }\n}\n";
+    assert_eq!(
+        found("TooManyFunctions", FUNCTIONS, text),
+        [
+            "1:7: Class 'A' with '3' functions detected. Defined threshold inside classes is set to '3'"
+        ]
+    );
+}
+
+#[test]
+fn too_many_functions_names_each_kind_of_holder() {
+    let text = "object O {\n  fun a() {}\n  fun b() {}\n  fun c() {}\n}\nenum class E {\n  X;\n  fun a() {}\n  fun b() {}\n  fun c() {}\n}\n/** doc */\nclass K {\n  companion object {\n    fun a() {}\n    fun b() {}\n    fun c() {}\n  }\n}\n";
+    let messages = found("TooManyFunctions", FUNCTIONS, text);
+    assert_eq!(
+        messages,
+        [
+            "1:8: Object 'O' with '3' functions detected. Defined threshold inside objects is set to '3'",
+            "6:12: Enum class 'E' with '3' functions detected. Defined threshold inside enum classes is set to '3'",
+            "14:3: Object 'Companion' with '3' functions detected. Defined threshold inside objects is set to '3'"
+        ]
+    );
+}
+
+#[test]
+fn too_many_functions_counts_top_level_functions_of_the_file() {
+    let text = "fun a() {}\nfun b() {}\nfun c() {}\n";
+    assert_eq!(
+        found("TooManyFunctions", FUNCTIONS, text),
+        [
+            "1:1: File 'A.kt' with '3' functions detected. Defined threshold inside files is set to '3'"
+        ]
+    );
+}
+
+#[test]
+fn too_many_functions_can_leave_private_and_overridden_out() {
+    let yml = "complexity:\n  TooManyFunctions:\n    thresholdInClasses: 3\n    ignorePrivate: true\n    ignoreOverridden: true\n";
+    let text = "class A {\n  fun a() {}\n  private fun b() {}\n  override fun toString() = \"\"\n  fun c() {}\n}\n";
+    assert_eq!(found("TooManyFunctions", yml, text), Vec::<String>::new());
+}
+
+const LARGE: &str = "complexity:\n  LargeClass:\n    threshold: 4\n";
+
+#[test]
+fn large_class_takes_the_classes_inside_it_off() {
+    let text =
+        "class Outer {\n  val a = 1\n  class Inner {\n    val b = 1\n    val c = 1\n  }\n}\n";
+    assert_eq!(
+        found("LargeClass", LARGE, text),
+        ["3:9: Class Inner is too large. Consider splitting it into smaller pieces."]
+    );
+}
+
+#[test]
+fn large_class_names_a_companion_at_its_documentation() {
+    let text =
+        "class K {\n  /** doc */\n  companion object {\n    val a = 1\n    val b = 1\n  }\n}\n";
+    assert_eq!(
+        found("LargeClass", LARGE, text),
+        ["2:3: Class Companion is too large. Consider splitting it into smaller pieces."]
+    );
 }
