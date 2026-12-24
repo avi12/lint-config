@@ -54,3 +54,28 @@ Settings of ktlint this linter does not read, as the preset sets none of them:
 - `ktlint_function_signature_*`
 - `ij_kotlin_imports_layout` other than the default
 - `ktlint_standard = disabled`, which turns off all rules at once
+
+# Detekt potential-bugs and exceptions rules (`src/rules/detekt_bugs`)
+
+These read the compiler-shaped tree, so a file that does not parse is left alone. A type is known when it is written,
+or comes from a literal, a library factory such as `listOf`, a constructor or a member of a class of the same file.
+A name the file declares or imports for something else is not trusted. This section replaces the earlier entries that
+left `UnsafeCast` and `UnnecessaryNotNullOperator` to the compiler.
+
+| Rule | What is reported | What is missed |
+|------|------------------|----------------|
+| `AvoidReferentialEquality` | `===` and `!==` whose left side is a `String` (or another scalar the config forbids) | A left side of unknown type, smart casts, patterns for types other than `kotlin.*` scalars |
+| `DoubleMutabilityForCollection` | A `var` typed, or started as, a mutable collection | A type from `by`, an `if` or a function of the file; constructor calls such as `ArrayList()`, which detekt does not report either |
+| `IgnoredReturnValue` | A discarded call of a same-file function marked by a `CheckResult` annotation the file declares or returning `Sequence`, and discarded sequence chains | Calls in lambdas (other than sequence chains), on other receivers or under a supertype; functions of other files; `Flow` and `Stream` |
+| `MapGetWithNotNullAssertionOperator` | `m[k]!!` and `m.get(k)!!` where `m` is typed `Map` | A map of unknown type |
+| `UnnecessaryNotNullOperator`, `UnnecessarySafeCall` | A receiver that is a literal, `this`, or typed non-null | Smart casts, the result of another `!!` or function call, a member name a lambda receiver could take |
+| `UnsafeCast` | Between scalars, `null` to a non-null type, and two unrelated top-level classes of the file | Interfaces, nested classes, a superclass from another file, other library types |
+| `UnusedUnaryOperator` | A statement starting with `+` or `-` on a number | Other operand types; any file that declares `unaryPlus` or `unaryMinus` |
+| `UselessPostfixExpression` | `x = x++`, and `return x++` of a local `var` | `return` of anything that is not a local `var` |
+| `ReturnFromFinally` | As detekt | Nothing known |
+
+Not built:
+
+| Rule | Why |
+|------|-----|
+| `HasPlatformType` | A platform type comes from a Java declaration on detekt's classpath. The gate passes no JDK, and detekt 1.23.8 reports nothing for calls such as `System.getProperty`, so syntax proves no case |
