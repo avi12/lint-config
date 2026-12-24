@@ -101,7 +101,22 @@ impl UnusedPrivateProperty {
                 continue;
             }
             if let Some(name) = identifier_of(parameter) {
-                self.report_if_unused(file, name, node.byte_range(), report);
+                self.report_if_unused(file, name, 0..file.text.len(), report);
+            }
+        }
+    }
+
+    fn check_loop(&self, file: &SourceFile, node: Node<'_>, report: &mut Report<'_>) {
+        let name = child_of_kind(node, "variable_declaration").and_then(identifier_of);
+        if let Some(name) = name {
+            // detekt counts a read of the name anywhere in the file, so other declarations of it do not count
+            let text = file.text_of(name);
+            let is_read = uses(file, 0..file.text.len(), text) > declarations_of(file, text);
+            if !is_read && !self.allowed.contains(text) {
+                report.report_at(
+                    name.start_byte(),
+                    format!("Private property `{text}` is unused."),
+                );
             }
         }
     }
@@ -143,9 +158,21 @@ impl Rule for UnusedPrivateProperty {
             }
             "class_declaration" => self.check_class(file, node, report),
             "secondary_constructor" => self.check_secondary(file, node, report),
+            "for_statement" => self.check_loop(file, node, report),
             _ => {}
         });
     }
+}
+
+/// How many variables of `file` are declared as `name`.
+fn declarations_of(file: &SourceFile, name: &str) -> usize {
+    let mut found = 0;
+    walk(file.root(), &mut |node| {
+        let is_declaration = node.kind() == "variable_declaration"
+            && identifier_of(node).is_some_and(|declared| file.text_of(declared) == name);
+        found += usize::from(is_declaration);
+    });
+    found
 }
 
 /// A constructor parameter that is not a property, or is a private one.
