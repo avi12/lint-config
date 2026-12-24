@@ -12,7 +12,7 @@ mod psi;
 mod style;
 mod suppressions;
 
-pub(crate) use suppressions::suppressions_of;
+pub(crate) use suppressions::{Suppressions, suppressions_of};
 
 use crate::config::Config;
 use crate::finding::{Finding, Tool};
@@ -78,7 +78,15 @@ impl<'a> Report<'a> {
     /// stands for when it lies inside a character of two units.
     pub fn report_past(&mut self, offset: usize, units: usize, message: impl Into<String>) {
         let tool = self.rule.tool();
-        if tool == Tool::Ktlint && self.file.is_suppressed(self.rule.id(), offset) {
+        let is_suppressed = match tool {
+            Tool::Ktlint => self.file.is_suppressed(self.rule.id(), offset),
+            Tool::Detekt => self.file.is_detekt_suppressed(
+                self.rule.id(),
+                self.config.detekt.rule_set(self.rule.id()),
+                offset,
+            ),
+        };
+        if is_suppressed {
             return;
         }
         let (byte, rest) = advance_within(&self.file.text, offset, units);

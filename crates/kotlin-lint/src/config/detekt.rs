@@ -9,11 +9,12 @@ pub struct DetektConfig {
     root: Yaml,
 }
 
+/// What detekt's own default config gives every run, under the preset and the consumer's file.
+const DEFAULTS: &str = include_str!("detekt_defaults.yml");
+
 impl Default for DetektConfig {
     fn default() -> Self {
-        Self {
-            root: Yaml::Map(Vec::new()),
-        }
+        Self::parse(DEFAULTS)
     }
 }
 
@@ -47,6 +48,18 @@ impl DetektConfig {
             .iter()
             .find_map(|(_, section)| section.get(name))
             .map(|node| RuleConfig { node })
+    }
+
+    /// The rule set that lists rule `name`, which a `@Suppress` may name instead of the rule.
+    #[must_use]
+    pub fn rule_set(&self, name: &str) -> Option<&str> {
+        let Yaml::Map(sections) = &self.root else {
+            return None;
+        };
+        sections
+            .iter()
+            .find(|(_, section)| section.get(name).is_some())
+            .map(|(set, _)| set.as_str())
     }
 
     /// Whether rule `name` runs on `path`: its `active` (else its rule set's, else `default_active`) and not

@@ -1,7 +1,7 @@
 //! Finds the `@Suppress` annotations of a file and the code each stands on.
 
 use crate::source::SourceFile;
-use crate::suppression::Suppression;
+use crate::suppression::{DetektSuppression, Suppression};
 
 use crate::rules::psi::{Kind, Psi, tree_of};
 
@@ -10,17 +10,38 @@ const ANNOTATIONS: [&str; 2] = ["Suppress", "SuppressWarnings"];
 /// A text every such annotation holds, so other files need no search.
 const HINT: &str = "Suppress";
 
-/// Every suppression of a ktlint rule in `file`.
-pub(crate) fn suppressions_of(file: &SourceFile) -> Vec<Suppression> {
+/// The suppressions of a file, as each tool reads them.
+#[derive(Default)]
+pub(crate) struct Suppressions {
+    pub(crate) ktlint: Vec<Suppression>,
+    pub(crate) detekt: Vec<DetektSuppression>,
+}
+
+/// Every suppression in `file`.
+pub(crate) fn suppressions_of(file: &SourceFile) -> Suppressions {
+    let mut found = Suppressions::default();
     if !file.text.contains(HINT) {
-        return Vec::new();
+        return found;
     }
-    tree_of(file).map_or_else(Vec::new, |tree| {
-        tree.all(Kind::AnnotationEntry)
-            .filter(|node| is_suppress(*node))
-            .filter_map(suppression_of)
-            .collect()
-    })
+    let Some(tree) = tree_of(file) else {
+        return found;
+    };
+    for entry in tree
+        .all(Kind::AnnotationEntry)
+        .filter(|node| is_suppress(*node))
+    {
+        let Some(owner) = owner_of(entry) else {
+            continue;
+        };
+        let range = owner.start()..owner.end();
+        found
+            .ktlint
+            .extend(Suppression::new(range.clone(), names_of(entry)));
+        found
+            .detekt
+            .push(DetektSuppression::new(range, names_of(entry)));
+    }
+    found
 }
 
 fn is_suppress(entry: Psi<'_>) -> bool {
@@ -30,17 +51,17 @@ fn is_suppress(entry: Psi<'_>) -> bool {
         .is_some_and(|name| ANNOTATIONS.contains(&name.text()))
 }
 
-fn suppression_of(entry: Psi<'_>) -> Option<Suppression> {
-    let owner = entry
-        .ancestors()
-        .find(|node| can_be_annotated(node.kind()))?;
-    let names = entry
+fn owner_of(entry: Psi<'_>) -> Option<Psi<'_>> {
+    entry.ancestors().find(|node| can_be_annotated(node.kind()))
+}
+
+fn names_of(entry: Psi<'_>) -> impl Iterator<Item = &str> {
+    entry
         .leaves_from()
-        .take_while(|leaf| leaf.start() < entry.end())
-        .flat_map(|leaf| leaf.ancestors().take_while(move |above| *above != entry))
+        .take_while(move |leaf| leaf.start() < entry.end())
+        .flat_map(move |leaf| leaf.ancestors().take_while(move |above| *above != entry))
         .filter(|node| node.kind() == Kind::ValueArgument)
-        .map(|argument| unquoted(argument.text()));
-    Suppression::new(owner.start()..owner.end(), names)
+        .map(|argument| unquoted(argument.text()))
 }
 
 fn unquoted(text: &str) -> &str {

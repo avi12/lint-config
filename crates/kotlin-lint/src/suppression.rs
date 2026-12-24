@@ -1,4 +1,4 @@
-//! What `@Suppress` hides from ktlint: the code it stands on, and the rules it names.
+//! What `@Suppress` hides: the code it stands on, and the rules it names, as ktlint and as detekt read them.
 
 use std::ops::Range;
 
@@ -31,6 +31,91 @@ const IDE_NAMES: [(&str, &[&str]); 10] = [
 
 /// The rules no suppression reaches: code that is suppressed still uses its imports.
 const UNSUPPRESSED: [&str; 1] = ["no-unused-imports"];
+
+/// The other names detekt takes for a rule.
+const DETEKT_ALIASES: [(&str, &[&str]); 17] = [
+    // The compiler's own name: it stops the diagnostic detekt reads
+    ("NoNameShadowing", &["NAME_SHADOWING"]),
+    ("CyclomaticComplexMethod", &["ComplexMethod"]),
+    ("DoubleMutabilityForCollection", &["DoubleMutability"]),
+    ("UnsafeCast", &["UNCHECKED_CAST"]),
+    ("ClassNaming", &["ClassName"]),
+    ("FunctionMaxLength", &["FunctionMaxNameLength"]),
+    ("FunctionMinLength", &["FunctionMinNameLength"]),
+    ("FunctionNaming", &["FunctionName"]),
+    ("InvalidPackageDeclaration", &["PackageDirectoryMismatch"]),
+    (
+        "PackageNaming",
+        &["PackageName", "PackageDirectoryMismatch"],
+    ),
+    ("MayBeConst", &["MayBeConstant"]),
+    (
+        "UnusedParameter",
+        &[
+            "UNUSED_VARIABLE",
+            "UNUSED_PARAMETER",
+            "unused",
+            "UnusedPrivateMember",
+        ],
+    ),
+    ("UnusedPrivateClass", &["unused"]),
+    (
+        "UnusedPrivateMember",
+        &["UNUSED_VARIABLE", "UNUSED_PARAMETER", "unused"],
+    ),
+    (
+        "UnusedPrivateProperty",
+        &[
+            "UNUSED_VARIABLE",
+            "UNUSED_PARAMETER",
+            "unused",
+            "UnusedPrivateMember",
+        ],
+    ),
+    ("VarCouldBeVal", &["CanBeVal"]),
+    ("Deprecation", &["DEPRECATION"]),
+];
+
+/// What the arguments of one annotation hide from detekt on the code at `range`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct DetektSuppression {
+    range: Range<usize>,
+    names: Vec<String>,
+}
+
+impl DetektSuppression {
+    /// The suppression the `names` of an annotation on the code at `range` make, without detekt's own prefix.
+    pub(crate) fn new<'n>(range: Range<usize>, names: impl Iterator<Item = &'n str>) -> Self {
+        let names = names
+            .map(|name| {
+                let (prefix, rest) = name.split_at_checked("detekt.".len()).unwrap_or(("", name));
+                let is_prefixed = prefix.eq_ignore_ascii_case("detekt.")
+                    || prefix.eq_ignore_ascii_case("detekt:");
+                if is_prefixed { rest } else { name }.to_owned()
+            })
+            .collect();
+        Self { range, names }
+    }
+
+    /// Whether a finding of the detekt rule `id`, of the rule set `set`, at the byte `offset` is hidden.
+    pub(crate) fn hides(&self, id: &str, set: Option<&str>, offset: usize) -> bool {
+        let aliases = DETEKT_ALIASES
+            .iter()
+            .find(|(rule, _)| *rule == id)
+            .map_or(&[][..], |(_, aliases)| aliases);
+        let is_named = |name: &str| {
+            let of_set = set.is_some_and(|set| {
+                name == set
+                    || name
+                        .strip_prefix(set)
+                        .and_then(|rest| rest.strip_prefix(['.', ':']))
+                        == Some(id)
+            });
+            of_set || name == id || matches!(name, "all" | "All" | "ALL") || aliases.contains(&name)
+        };
+        self.range.contains(&offset) && self.names.iter().any(|name| is_named(name))
+    }
+}
 
 /// The code one annotation stands on, and what it suppresses there.
 #[derive(Clone, Debug, PartialEq, Eq)]

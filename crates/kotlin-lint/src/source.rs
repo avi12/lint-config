@@ -5,9 +5,8 @@ use std::ops::Range;
 
 use tree_sitter::{Node, Parser, Tree};
 
-use crate::rules::suppressions_of;
+use crate::rules::{Suppressions, suppressions_of};
 use crate::soft_keywords::hide_names;
-use crate::suppression::Suppression;
 
 thread_local! {
     static PARSER: RefCell<Option<Parser>> = const { RefCell::new(None) };
@@ -26,7 +25,7 @@ pub struct SourceFile {
     /// Where each line starts.
     line_starts: Vec<usize>,
     /// Found when a ktlint rule first reports: most files have no finding at all.
-    suppressions: OnceCell<Vec<Suppression>>,
+    suppressions: OnceCell<Suppressions>,
 }
 
 impl SourceFile {
@@ -102,8 +101,18 @@ impl SourceFile {
     pub(crate) fn is_suppressed(&self, id: &str, offset: usize) -> bool {
         self.suppressions
             .get_or_init(|| suppressions_of(self))
+            .ktlint
             .iter()
             .any(|suppression| suppression.hides(id, offset))
+    }
+
+    /// Whether a `@Suppress` around the byte `offset` hides the detekt rule `id` of the rule set `set` there.
+    pub(crate) fn is_detekt_suppressed(&self, id: &str, set: Option<&str>, offset: usize) -> bool {
+        self.suppressions
+            .get_or_init(|| suppressions_of(self))
+            .detekt
+            .iter()
+            .any(|suppression| suppression.hides(id, set, offset))
     }
 
     /// The text of `node`; empty when the range is not valid text.
