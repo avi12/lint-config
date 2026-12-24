@@ -2,7 +2,9 @@
 
 use tree_sitter::Node;
 
-use super::util::{all_of_kind, enclosing_function, is_comment, name_node, plain};
+use super::util::{
+    Call, all_of_kind, enclosing_function, is_comment, is_misread_call, name_node, plain,
+};
 use crate::config::Config;
 use crate::finding::Tool;
 use crate::rules::{Report, Rule};
@@ -72,7 +74,7 @@ fn descend(file: &SourceFile, node: Node<'_>, depth: usize, deepest: &mut usize)
 }
 
 fn visit(file: &SourceFile, node: Node<'_>, depth: usize, deepest: &mut usize) {
-    if node.kind() == "call_expression" {
+    if node.kind() == "call_expression" || is_misread_call(file, node) {
         visit_call(file, node, depth, deepest);
         return;
     }
@@ -90,50 +92,22 @@ fn visit(file: &SourceFile, node: Node<'_>, depth: usize, deepest: &mut usize) {
 }
 
 /// A scope call opens a level for its arguments; any other call is not looked into, only its
-/// receiver is. The grammar nests `f(x) { }` as a call of a call, which is one call to detekt.
+/// receiver is.
 fn visit_call(file: &SourceFile, call: Node<'_>, depth: usize, deepest: &mut usize) {
-    let mut layers = vec![call];
-    while let Some(callee) = layers.last().and_then(|layer| layer.child(0)) {
-        if callee.kind() != "call_expression" {
-            break;
-        }
-        layers.push(callee);
-    }
-    let Some(callee) = layers.last().and_then(|layer| layer.child(0)) else {
-        return;
-    };
-    let (receiver, name) = match callee.kind() {
-        "identifier" => (None, Some(callee)),
-        "navigation_expression" => {
-            let mut inner = callee.walk();
-            let first = callee.children(&mut inner).next();
-            let last = callee.named_children(&mut inner).last();
-            (first, last.filter(|node| node.kind() == "identifier"))
-        }
-        _ => (None, None),
-    };
-    if let Some(receiver) = receiver {
+    let call = Call::from_node(call);
+    if let Some(receiver) = call.receiver {
         visit(file, receiver, depth, deepest);
     }
-    let is_scope_call = name.is_some_and(|node| NESTING_CALLS.contains(&file.text_of(node)));
+    let is_scope_call = call
+        .name_in(file)
+        .is_some_and(|name| NESTING_CALLS.contains(&name));
     if !is_scope_call {
         return;
     }
-    let has_lambda = layers.iter().any(|layer| {
-        let mut cursor = layer.walk();
-        layer
-            .children(&mut cursor)
-            .any(|child| child.kind() == "annotated_lambda")
-    });
-    let inner = depth + usize::from(has_lambda);
-    if has_lambda {
-        *deepest = (*deepest).max(inner);
-    }
-    for layer in layers.iter().rev() {
-        let mut cursor = layer.walk();
-        for child in layer.children(&mut cursor).skip(1) {
-            visit(file, child, inner, deepest);
-        }
+    let inner = depth + usize::from(call.has_trailing_lambda());
+    *deepest = (*deepest).max(inner);
+    for argument in call.arguments() {
+        visit(file, argument, inner, deepest);
     }
 }
 

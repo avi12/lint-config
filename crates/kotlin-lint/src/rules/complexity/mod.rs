@@ -1,6 +1,7 @@
 //! The complexity family of detekt rules: size, nesting and branching of what the code declares.
 
 mod conditions;
+mod cyclomatic;
 mod long_method;
 mod nesting;
 mod params;
@@ -22,6 +23,7 @@ pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
         Box::new(size::LargeClass::new(config)),
         Box::new(conditions::ComplexCondition::new(config)),
         Box::new(nesting::NestedBlockDepth::new(config)),
+        Box::new(cyclomatic::CyclomaticComplexMethod::new(config)),
     ];
     rules
         .into_iter()
@@ -55,7 +57,7 @@ impl Rule for OnSoundTrees {
 
 /// Whether the tree is one the rules can count over: no parse error, no class body the grammar
 /// read as the trailing lambda of a delegate (`: Base by field {`) and no call with explicit type
-/// arguments it read as a comparison (`Action.run<Error> { }`).
+/// arguments it read as a comparison that is not a lambda call (`Action.run<Error> { }` is read back).
 fn is_sound(file: &SourceFile) -> bool {
     let root = file.root();
     if root.has_error() {
@@ -65,7 +67,7 @@ fn is_sound(file: &SourceFile) -> bool {
     util::walk(root, |node| {
         let is_broken = match node.kind() {
             "explicit_delegation" => has_trailing_lambda(node),
-            "binary_expression" => is_type_arguments_read_as_comparison(file, node),
+            "binary_expression" => is_unreadable_comparison(file, node),
             _ => false,
         };
         is_sound &= !is_broken;
@@ -83,8 +85,9 @@ fn has_trailing_lambda(delegation: Node<'_>) -> bool {
     is_found
 }
 
-/// `name<Type> { }` parsed as `(name < Type) > { }`; no typed program compares like that.
-fn is_type_arguments_read_as_comparison(file: &SourceFile, node: Node<'_>) -> bool {
+/// `name<Type> { }` parsed as `(name < Type) > { }` is read back as the call it is; a `<` and `>`
+/// that join anything else the grammar made of a call are not.
+fn is_unreadable_comparison(file: &SourceFile, node: Node<'_>) -> bool {
     let operator_of = |binary: Node<'_>| {
         binary
             .child_by_field_name("operator")
@@ -93,7 +96,8 @@ fn is_type_arguments_read_as_comparison(file: &SourceFile, node: Node<'_>) -> bo
     let Some(left) = node.child_by_field_name("left") else {
         return false;
     };
-    operator_of(node) == Some(">")
+    let is_chain = operator_of(node) == Some(">")
         && left.kind() == "binary_expression"
-        && operator_of(left) == Some("<")
+        && operator_of(left) == Some("<");
+    is_chain && !util::is_misread_call(file, node)
 }

@@ -239,3 +239,123 @@ pub(super) fn is_logical(file: &SourceFile, node: Node<'_>) -> bool {
             .child_by_field_name("operator")
             .is_some_and(|operator| matches!(file.text_of(operator), "&&" | "||"))
 }
+
+/// The pieces of a call as detekt sees one: the grammar makes `f(x) { }` a call of a call, and
+/// `a.f()` a call whose callee is a navigation.
+pub(super) struct Call<'t> {
+    /// What the call is made on (`a` in `a.f { }`).
+    pub(super) receiver: Option<Node<'t>>,
+    /// The identifier that names the called function.
+    pub(super) name: Option<Node<'t>>,
+    /// The call and the calls it wraps, outermost first; each holds some of the arguments.
+    pub(super) layers: Vec<Node<'t>>,
+}
+
+/// `Action.run<Error> { }` and `List<Error>(size)`, which the grammar reads as `(Action.run < Error) >
+/// { }` and `(List < Error) > (size)`: a comparison chain whose right side is a lambda or a
+/// parenthesis is a call with explicit type arguments.
+pub(super) fn is_misread_call(file: &SourceFile, node: Node<'_>) -> bool {
+    let operator_of = |binary: Node<'_>| {
+        binary
+            .child_by_field_name("operator")
+            .map(|operator| file.text_of(operator))
+    };
+    let (Some(left), Some(right)) = (
+        node.child_by_field_name("left"),
+        node.child_by_field_name("right"),
+    ) else {
+        return false;
+    };
+    node.kind() == "binary_expression"
+        && operator_of(node) == Some(">")
+        && matches!(right.kind(), "lambda_literal" | "parenthesized_expression")
+        && left.kind() == "binary_expression"
+        && operator_of(left) == Some("<")
+        && left
+            .child_by_field_name("left")
+            .is_some_and(|callee| matches!(callee.kind(), "identifier" | "navigation_expression"))
+}
+
+impl<'t> Call<'t> {
+    /// Takes `call` apart; a misread call (see [`is_misread_call`]) is taken as the call it is.
+    pub(super) fn from_node(call: Node<'t>) -> Self {
+        if call.kind() == "binary_expression" {
+            return Self::of_misread(call);
+        }
+        let mut layers = vec![call];
+        while let Some(callee) = layers.last().and_then(|layer| layer.child(0)) {
+            if callee.kind() != "call_expression" {
+                break;
+            }
+            layers.push(callee);
+        }
+        let callee = layers.last().and_then(|layer| layer.child(0));
+        let (receiver, name) = match callee {
+            Some(node) if node.kind() == "identifier" => (None, Some(node)),
+            Some(node) if node.kind() == "navigation_expression" => {
+                let mut cursor = node.walk();
+                let receiver = node.child(0);
+                let name = node
+                    .named_children(&mut cursor)
+                    .last()
+                    .filter(|last| last.kind() == "identifier");
+                (receiver, name)
+            }
+            _ => (None, None),
+        };
+        Self {
+            receiver,
+            name,
+            layers,
+        }
+    }
+
+    fn of_misread(binary: Node<'t>) -> Self {
+        let callee = binary
+            .child_by_field_name("left")
+            .and_then(|left| left.child_by_field_name("left"));
+        let (receiver, name) = match callee {
+            Some(node) if node.kind() == "navigation_expression" => {
+                let mut cursor = node.walk();
+                (
+                    node.child(0),
+                    node.named_children(&mut cursor)
+                        .last()
+                        .filter(|last| last.kind() == "identifier"),
+                )
+            }
+            Some(node) => (None, Some(node)),
+            None => (None, None),
+        };
+        Self {
+            receiver,
+            name,
+            layers: vec![binary],
+        }
+    }
+
+    /// Whether a lambda follows the parentheses (or stands in for them).
+    pub(super) fn has_trailing_lambda(&self) -> bool {
+        self.layers.iter().any(|layer| {
+            let mut cursor = layer.walk();
+            layer
+                .children(&mut cursor)
+                .any(|child| matches!(child.kind(), "annotated_lambda" | "lambda_literal"))
+        })
+    }
+
+    /// The text of the called name.
+    pub(super) fn name_in<'f>(&self, file: &'f SourceFile) -> Option<&'f str> {
+        self.name.map(|name| file.text_of(name))
+    }
+
+    /// Every child after the callee, innermost layer first.
+    pub(super) fn arguments(&self) -> Vec<Node<'t>> {
+        let mut found = Vec::new();
+        for layer in self.layers.iter().rev() {
+            let mut cursor = layer.walk();
+            found.extend(layer.children(&mut cursor).skip(1));
+        }
+        found
+    }
+}

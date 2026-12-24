@@ -217,3 +217,40 @@ fn nested_block_depth_does_not_look_into_other_calls() {
     let text = "fun f(a: Boolean) {\n  if (a) {\n    if (a) {\n      foo {\n        if (a) {}\n      }\n    }\n  }\n}\n";
     assert_eq!(found("NestedBlockDepth", DEPTH, text), Vec::<String>::new());
 }
+
+const CYCLOMATIC: &str = "complexity:\n  CyclomaticComplexMethod:\n    threshold: 8\n";
+
+#[test]
+fn cyclomatic_complexity_counts_each_path() {
+    let text = "fun f(a: Boolean, b: Int?) {\n  if (a && a || a) {\n    for (i in 1..2) {\n      when (i) {\n        1 -> {}\n        else -> {}\n      }\n    }\n  }\n  b ?: return\n}\n";
+    assert_eq!(
+        found("CyclomaticComplexMethod", CYCLOMATIC, text),
+        [
+            "1:5: The function f appears to be too complex based on Cyclomatic Complexity (complexity: 8). Defined complexity threshold for methods is set to '8'"
+        ]
+    );
+}
+
+#[test]
+fn cyclomatic_complexity_counts_scope_calls_with_a_lambda_and_catch_clauses() {
+    let text = "fun f(items: List<Int>) {\n  items.forEach { it }\n  items.let { it }\n  items.also { it }\n  items.map { it }\n  try {\n    g()\n  } catch (e: Exception) {\n  } catch (e: Error) {\n  }\n  items.let(::g)\n}\n";
+    let yml = "complexity:\n  CyclomaticComplexMethod:\n    threshold: 6\n";
+    assert_eq!(
+        found("CyclomaticComplexMethod", yml, text),
+        [
+            "1:5: The function f appears to be too complex based on Cyclomatic Complexity (complexity: 6). Defined complexity threshold for methods is set to '6'"
+        ]
+    );
+}
+
+#[test]
+fn cyclomatic_complexity_skips_functions_in_anonymous_objects_and_inside_functions() {
+    let yml = "complexity:\n  CyclomaticComplexMethod:\n    threshold: 2\n";
+    let text = "fun f(a: Boolean) {\n  fun local() {\n    if (a) {}\n  }\n  val o = object : Runnable {\n    override fun run() {\n      if (a) {}\n    }\n  }\n}\n";
+    assert_eq!(
+        found("CyclomaticComplexMethod", yml, text),
+        [
+            "1:5: The function f appears to be too complex based on Cyclomatic Complexity (complexity: 3). Defined complexity threshold for methods is set to '2'"
+        ]
+    );
+}
