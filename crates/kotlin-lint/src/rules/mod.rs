@@ -4,6 +4,7 @@ mod approx;
 mod complexity;
 mod format;
 mod imports;
+mod ktlint;
 mod naming;
 mod style;
 mod text;
@@ -80,6 +81,7 @@ pub fn all(config: &Config) -> Vec<Box<dyn Rule>> {
         text::rules(config),
         imports::rules(config),
         format::rules(config),
+        ktlint::rules(config),
         naming::rules(config),
         complexity::rules(config),
         style::rules(config),

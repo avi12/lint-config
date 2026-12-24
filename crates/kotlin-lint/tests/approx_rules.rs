@@ -16,11 +16,7 @@ fn count(text: &str, rule: &str) -> usize {
 fn every_double_bang_outside_tests_is_reported() {
     let text = "fun f(a: String?, b: List<String?>) = a!!.length + b[0]!!.length\n";
     assert_eq!(count(text, "UnsafeCallOnNullableType"), 2);
-    let in_test = lint_at(
-        "src/test/kotlin/A.kt",
-        text,
-        &support::config_with_detekt(""),
-    );
+    let in_test = lint_at("src/test/kotlin/A.kt", text, &config_with_detekt(""));
     assert!(
         in_test
             .iter()
