@@ -130,3 +130,53 @@ fn empty_blocks_are_flagged_at_the_brace_unless_a_comment_or_an_allowed_name_is_
     assert_eq!(found(text, "EmptyClassBlock"), ["13:11"]);
     assert_eq!(found("", "EmptyKtFile"), ["1:1"]);
 }
+
+#[test]
+fn exception_rules_follow_detekt_on_throws_and_catches() {
+    let text = "\
+fun f(a: Int) {
+  if (a > 1) throw IllegalArgumentException(\"x\")
+  throw Exception(\"y\")
+}
+
+fun g() {
+  try {
+    f(1)
+  } catch (e: IllegalStateException) {
+    println(\"x\")
+  }
+}
+";
+    assert_eq!(found(text, "UseRequire"), ["2:14"]);
+    assert_eq!(found(text, "TooGenericExceptionThrown"), ["3:3"]);
+    assert_eq!(found(text, "SwallowedException"), ["9:12"]);
+    assert_eq!(found(text, "ThrowsCount"), Vec::<String>::new());
+}
+
+#[test]
+fn call_and_loop_rules_read_the_syntax() {
+    let text = "\
+fun f(list: List<Int>) {
+  for (i in 5..1) {
+    println(i)
+  }
+  list.map { it -> it }
+  System.gc()
+  while (true) {
+    if (list.isEmpty()) break
+    continue
+  }
+}
+";
+    assert_eq!(found(text, "InvalidRange"), ["2:13"]);
+    assert_eq!(found(text, "ExplicitItLambdaParameter"), ["5:12"]);
+    assert_eq!(found(text, "ExplicitGarbageCollectionCall"), ["6:10"]);
+    assert_eq!(found(text, "LoopWithTooManyJumpStatements"), ["7:3"]);
+}
+
+#[test]
+fn wildcard_imports_and_the_final_newline() {
+    let text = "import a.b.*\nimport java.util.*\nclass A";
+    assert_eq!(found(text, "WildcardImport"), ["1:1"]);
+    assert_eq!(found(text, "NewLineAtEndOfFile"), ["3:8"]);
+}

@@ -1,9 +1,11 @@
 //! Detekt's style, comments, empty-blocks, exceptions and potential-bugs rules that read syntax.
 
 mod braces;
+mod calls;
 mod catching;
 mod docs;
 mod empty;
+mod file;
 mod forbidden;
 mod magic;
 mod pattern;
@@ -46,5 +48,7 @@ pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
     all.extend(empty::rules(config));
     all.extend(catching::rules(config));
     all.extend(throwing::rules(config));
+    all.extend(calls::rules(config));
+    all.extend(file::rules(config));
     all
 }
