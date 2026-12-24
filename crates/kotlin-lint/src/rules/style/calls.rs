@@ -198,6 +198,62 @@ fn destructuring(rule: &NodeRule, _: &SourceFile, node: Node<'_>, report: &mut R
     }
 }
 
+/// The names of the calls that build an array, which an annotation writes as `[...]`.
+const ARRAY_BUILDERS: [&str; 9] = [
+    "arrayOf",
+    "booleanArrayOf",
+    "byteArrayOf",
+    "charArrayOf",
+    "doubleArrayOf",
+    "floatArrayOf",
+    "intArrayOf",
+    "longArrayOf",
+    "shortArrayOf",
+];
+
+fn array_literal(_: &NodeRule, file: &SourceFile, node: Node<'_>, report: &mut Report<'_>) {
+    if node.kind() != "annotation" {
+        return;
+    }
+    each_node(node, &mut |argument| {
+        if argument.kind() != "value_argument" {
+            return;
+        }
+        let value = code_children(argument)
+            .into_iter()
+            .find(|child| child.kind() == "call_expression");
+        let is_builder = value
+            .and_then(|call| call.child(0))
+            .is_some_and(|callee| ARRAY_BUILDERS.contains(&file.text_of(callee)));
+        if is_builder {
+            report.report_at(
+                argument.start_byte(),
+                "Use an array literal [] instead of a call to arrayOf.",
+            );
+        }
+    });
+}
+
+fn default_locale(_: &NodeRule, file: &SourceFile, node: Node<'_>, report: &mut Report<'_>) {
+    let Some((receiver, selector)) = qualified_call(node) else {
+        return;
+    };
+    if file.text_of(receiver) != "String" || file.text_of(selector) != "format" {
+        return;
+    }
+    let first = child_of_kind(node, "value_arguments").and_then(|list| {
+        code_children(list)
+            .into_iter()
+            .find(|child| child.kind() == "value_argument")
+    });
+    if first.is_some_and(|argument| !file.text_of(argument).contains("Locale")) {
+        report.report_at(
+            node.start_byte(),
+            "Implicit default locale used for string formatting.",
+        );
+    }
+}
+
 /// The rules of this module.
 pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
     let limit = |rule: &str, key: &str, default: usize| {
@@ -212,6 +268,8 @@ pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
         plain("ExplicitGarbageCollectionCall", explicit_gc, 0),
         plain("ExplicitItLambdaParameter", explicit_it, 0),
         plain("InvalidRange", invalid_range, 0),
+        plain("UseArrayLiteralsInAnnotations", array_literal, 0),
+        plain("ImplicitDefaultLocale", default_locale, 0),
         plain(
             "LoopWithTooManyJumpStatements",
             loop_jumps,

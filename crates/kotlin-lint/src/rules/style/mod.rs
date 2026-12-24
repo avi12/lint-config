@@ -9,6 +9,7 @@ mod docs;
 mod empty;
 mod file;
 mod forbidden;
+mod iterators;
 mod magic;
 mod modifiers;
 mod pattern;
@@ -55,6 +56,7 @@ pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
     all.extend(file::rules(config));
     all.extend(modifiers::rules());
     all.extend(classes::rules());
+    all.extend(iterators::rules());
     all.extend(constants::rules(config));
     all
 }

@@ -25,6 +25,26 @@ fn if_parts(node: Node<'_>) -> (Option<Node<'_>>, Option<Node<'_>>, Option<Node<
     (then, else_keyword, else_body)
 }
 
+/// Whether a navigation is a callable reference (`a::b`) rather than a qualified access.
+fn is_reference(node: Node<'_>) -> bool {
+    node.kind() == "navigation_expression"
+        && code_children(node).iter().any(|child| child.kind() == "::")
+}
+
+/// An `else` branch detekt does not ask braces for: a binary or qualified expression.
+fn is_unflagged_else(body: Node<'_>) -> bool {
+    let is_qualified_call = body.kind() == "call_expression"
+        && body.child(0).is_some_and(|callee| {
+            callee.kind() == "navigation_expression" && !is_reference(callee)
+        });
+    is_qualified_call
+        || (body.kind() == "navigation_expression" && !is_reference(body))
+        || matches!(
+            body.kind(),
+            "binary_expression" | "in_expression" | "infix_expression" | "range_expression"
+        )
+}
+
 pub(super) struct BracesOnIfStatements {
     pub(super) is_always: bool,
 }
@@ -55,8 +75,9 @@ impl Rule for BracesOnIfStatements {
             if is_then_bare {
                 report.report_at(node.start_byte(), MISSING);
             }
-            let is_else_bare =
-                else_body.is_some_and(|body| !is_block(body) && body.kind() != "if_expression");
+            let is_else_bare = else_body.is_some_and(|body| {
+                !is_block(body) && body.kind() != "if_expression" && !is_unflagged_else(body)
+            });
             if let (true, Some(keyword)) = (is_else_bare, else_keyword) {
                 report.report_at(keyword.start_byte(), MISSING);
             }

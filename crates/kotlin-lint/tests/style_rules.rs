@@ -208,3 +208,32 @@ class B {
         ["2:21", "3:17"]
     );
 }
+
+#[test]
+fn iterator_array_literal_and_locale_rules() {
+    let text = "\
+@Anno(arrayOf(\"a\"))
+class A : Iterator<Int> {
+  override fun hasNext() = next() > 1
+  override fun next() = 1
+}
+
+fun f() = String.format(\"%s\", 1)
+";
+    assert_eq!(found(text, "UseArrayLiteralsInAnnotations"), ["1:7"]);
+    assert_eq!(found(text, "IteratorHasNextCallsNextMethod"), ["2:7"]);
+    assert_eq!(
+        found(text, "IteratorNotThrowingNoSuchElementException"),
+        ["2:7"]
+    );
+    assert_eq!(found(text, "ImplicitDefaultLocale"), ["7:11"]);
+}
+
+#[test]
+fn an_else_branch_that_is_qualified_or_binary_is_left_alone() {
+    let text = "fun f(b: Boolean, x: Any) = if (b) 1 else x.hashCode()\nfun g(b: Boolean) = if (b) 1 else 2\n";
+    assert_eq!(
+        found(text, "BracesOnIfStatements"),
+        ["1:29", "2:21", "2:30"]
+    );
+}
