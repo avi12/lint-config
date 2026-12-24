@@ -9,6 +9,7 @@ mod magic;
 mod pattern;
 mod potential;
 mod shared;
+mod throwing;
 
 use crate::config::Config;
 use crate::rules::Rule;
@@ -44,5 +45,6 @@ pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
     ];
     all.extend(empty::rules(config));
     all.extend(catching::rules(config));
+    all.extend(throwing::rules(config));
     all
 }
