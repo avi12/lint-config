@@ -99,7 +99,18 @@ writeFileSync(listFile, absolute.join("\n"));
 const ours = run(bin, ["--tool", options.tool, "--config-dir", options.preset, ...(options["detekt-config"] ? ["--detekt-config", options["detekt-config"]] : []), `@${listFile}`], [0, 1]);
 mine.push(...parse(ours, KTLINT), ...parse(ours, DETEKT));
 
-const wanted = (finding) => !options.rule || finding.rule === options.rule;
+/** Files ktlint could not parse: it says so and checks nothing in them, so neither side's findings there count. */
+const unparsed = new Set(
+  realText.split(/\r?\n/).flatMap((line) => {
+    const match = /^(.+?):\d+:\d+: .*(?:Not a valid Kotlin file|Can't parse)/.exec(line.trim());
+    return match ? [resolve(match[1]).replaceAll("\\", "/").toLowerCase()] : [];
+  })
+);
+if (unparsed.size > 0) {
+  console.log(`${unparsed.size} files skipped: ktlint cannot parse them`);
+}
+const isParsed = (finding) => !unparsed.has(finding.key.replace(/:\d+:\d+:[\w-]+$/, ""));
+const wanted = (finding) => isParsed(finding) && (!options.rule || finding.rule === options.rule);
 const byKey = (list) => new Map(list.filter(wanted).map((finding) => [finding.key, finding]));
 const expected = byKey(real);
 const actual = byKey(mine);
