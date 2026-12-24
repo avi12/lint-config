@@ -15,11 +15,16 @@
  *   --rule <name>           Only this rule (ktlint id such as indent, or detekt name such as MagicNumber).
  *   --bin <path>            The kotlin-lint binary (default target/release/kotlin-lint(.exe); build it first).
  *   --java <path>           The java launcher (default `java` on PATH).
+ *   --jar-cache <file>      Keep the jars' raw output here and reuse it when it exists (a typed detekt run takes minutes).
  *   --limit <n>             Findings listed per rule and side (default 8).
+ * detekt runs as avi12-lint ran it: once over every file (type resolution sees only its own run), over its default
+ * config and with its own jar as the classpath, without which the type-bound rules are silent. A tool that fails to
+ * start or crashes ends the comparison with exit code 2, so SAME is never printed for a run that did not happen.
  * `@list` is a file with one path a line. Exit code 0 when nothing is missing or extra, 1 otherwise.
  */
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -53,26 +58,45 @@ const parse = (text, pattern) =>
   });
 const KTLINT = /^(.+?):(\d+):(\d+): (.*) \(standard:([\w-]+)\)$/;
 const DETEKT = /^(.+?):(\d+):(\d+): (.*) \[(\w+)\]$/;
-const run = (command, args) => {
+const run = (command, args, okCodes) => {
   const result = spawnSync(command, args, { encoding: "utf8", maxBuffer: 1 << 28 });
+  if (result.error || !okCodes.includes(result.status)) {
+    console.error(`${command} failed (${result.error?.message ?? `exit ${result.status}`})\n${(result.stderr ?? "").slice(-2000)}`);
+    process.exit(2);
+  }
   return `${result.stdout}\n${result.stderr}`;
 };
 const chunks = Array.from({ length: Math.ceil(absolute.length / CHUNK) }, (_, n) => absolute.slice(n * CHUNK, (n + 1) * CHUNK));
 const configs = [join(options.preset, "detekt.yml"), ...(options["detekt-config"] ? [options["detekt-config"]] : [])].join(",");
 
-const real = [];
-if (options.tool !== "detekt") {
-  for (const chunk of chunks) {
-    real.push(...parse(run(options.java, ["-jar", join(options.jars, "ktlint-1.8.0.jar"), `--editorconfig=${join(options.preset, ".editorconfig")}`, ...chunk]), KTLINT));
+const scratch = mkdtempSync(join(tmpdir(), "kotlin-lint-compare-"));
+process.on("exit", () => rmSync(scratch, { recursive: true, force: true }));
+const runJars = () => {
+  const output = [];
+  if (options.tool !== "detekt") {
+    for (const chunk of chunks) {
+      output.push(run(options.java, ["-jar", join(options.jars, "ktlint-1.8.0.jar"), `--editorconfig=${join(options.preset, ".editorconfig")}`, ...chunk], [0, 1]));
+    }
   }
-}
-if (options.tool !== "ktlint") {
-  for (const chunk of chunks) {
-    real.push(...parse(run(options.java, ["-jar", join(options.jars, "detekt-cli-1.23.8-all.jar"), "--config", configs, "--input", chunk.join(",")]), DETEKT));
+  if (options.tool !== "ktlint") {
+    const jar = join(options.jars, "detekt-cli-1.23.8-all.jar");
+    const argumentFile = join(scratch, "detekt.args");
+    const args = ["--parallel", "--build-upon-default-config", "--config", configs, "--classpath", jar, "--input", absolute.join(",")];
+    writeFileSync(argumentFile, args.map((arg) => arg.replaceAll("\\", "/")).join("\n"));
+    output.push(run(options.java, ["-Xmx768m", "-cp", jar, "io.gitlab.arturbosch.detekt.cli.Main", `@${argumentFile}`], [0, 2]));
   }
+  return output.join("\n");
+};
+const cache = options["jar-cache"];
+const realText = cache && existsSync(cache) ? readFileSync(cache, "utf8") : runJars();
+if (cache && !existsSync(cache)) {
+  writeFileSync(cache, realText);
 }
+const real = [...parse(realText, KTLINT), ...parse(realText, DETEKT)];
 const mine = [];
-const ours = run(bin, ["--tool", options.tool, "--config-dir", options.preset, ...(options["detekt-config"] ? ["--detekt-config", options["detekt-config"]] : []), ...absolute]);
+const listFile = join(scratch, "files.txt");
+writeFileSync(listFile, absolute.join("\n"));
+const ours = run(bin, ["--tool", options.tool, "--config-dir", options.preset, ...(options["detekt-config"] ? ["--detekt-config", options["detekt-config"]] : []), `@${listFile}`], [0, 1]);
 mine.push(...parse(ours, KTLINT), ...parse(ours, DETEKT));
 
 const wanted = (finding) => !options.rule || finding.rule === options.rule;
