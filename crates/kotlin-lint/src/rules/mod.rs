@@ -3,6 +3,7 @@
 mod approx;
 mod complexity;
 mod detekt_bugs;
+mod detekt_rest;
 mod format;
 mod ktlint;
 mod naming;
@@ -102,6 +103,7 @@ pub fn all(config: &Config) -> Vec<Box<dyn Rule>> {
         complexity::rules(config),
         style::rules(config),
         approx::rules(config),
+        detekt_rest::rules(config),
         detekt_bugs::rules(config),
     ]
     .into_iter()

@@ -79,3 +79,22 @@ Not built:
 | Rule | Why |
 |------|-----|
 | `HasPlatformType` | A platform type comes from a Java declaration on detekt's classpath. The gate passes no JDK, and detekt 1.23.8 reports nothing for calls such as `System.getProperty`, so syntax proves no case |
+
+## Coroutines, naming and performance (`src/rules/detekt_rest`)
+
+Checked against the jar with probe files. These rules stay quiet on a file the compiler-shaped parser rejects.
+None of them reads `@Suppress`, like the other detekt rules here.
+
+| Rule | What is reported | What is missed |
+|------|------------------|----------------|
+| `InjectDispatcher` | `Dispatchers.IO` and the like outside parameter defaults, with `Dispatchers` imported from kotlinx.coroutines or written in full, or the member itself imported | A dispatcher reached through a variable or an alias |
+| `InvalidPackageDeclaration` | Package segments that are not the last folders of the path | A file given as a bare name, without folders |
+| `MemberNameEqualsClassName` | As detekt for members; a companion function when its written type, block body or literal value shows it is no factory | A companion function whose inferred type is another class |
+| `NoNameShadowing` | A local, lambda parameter or loop variable hiding a local one; `it` hiding `it` between `let`, `also`, `takeIf` and `takeUnless` | `it` in any other function's lambda |
+| `ArrayPrimitive` | `Array<Int>` in the type of a parameter, property or function; `arrayOf` or `emptyArray` with a primitive type argument, a declared type, or literals where no type is expected | An `arrayOf` whose element type comes from a variable, a call or the expected type |
+| `ForEachOnRange` | As detekt | Nothing known |
+| `SpreadOperator` | A spread of anything but a new array or a `vararg` parameter, outside annotations | A spread of a `vararg` property through another name, or of a lowercase function of another object named like a builder |
+| `UnnecessaryTemporaryInstantiation` | As detekt: `.toString()` with no space before it, outside another call | Nothing known |
+
+Not built: `SleepInsteadOfDelay`. The gate passes detekt no JDK, so `Thread` does not resolve and the rule never fired,
+on `Thread.sleep` in a `suspend` function or in a coroutine builder alike.
