@@ -205,10 +205,10 @@ the runner integration and the per-language presets; nothing else until a measur
   (the changed files, or the project for compiler-backed tools)
 - Memory and time guards extend `guard.js` with the measured numbers above:
   clang-tidy `-j` is the free memory divided by 450 MB, JVM tools never run together, `dotnet build -m:1`, `cargo clippy -j`
-- Changed-files mode: ast-grep, clang-format, clang-tidy, ktlint and detekt take file lists;
+- Changed-files mode: ast-grep, clang-format, clang-tidy and kotlin-lint take file lists;
   clippy and `dotnet build` are project-wide and run only when a file of their language changed; Rust narrows to the crates that own a changed `.rs` file (`-p crate`)
-- Kotlin runs the CLI jars from a cache folder instead of Gradle (done, 0.7.0); Gradle stays the build's own gate
-- detekt rules that need types run against the Kotlin standard library only (detekt's own jar as the classpath), because the project classpath needs Gradle; the two rules that misfire on unresolved calls are off
+- Kotlin is checked by the native `kotlin-lint`, with no JVM; Gradle stays the build's own gate
+- The detekt rules that need types are judged by syntax alone (`crates/kotlin-lint/APPROX.md`)
 - C++ runs one `clang-format` call over every covered file and one `clang-tidy` process per translation unit through a pool; a passed unit is cached by the tool version, the `.clang-tidy`, the compile arguments, the unit and the project headers it includes (found by following its `#include` lines), so a header edit reruns every unit that includes it and nothing else
 - clang-tidy `--fix` is opt in (`AVI12_LINT_TIDY_FIX=1`) and runs as export, merge and apply: an in-place fix per unit renames a declaration and only the uses in that unit, so every unit analysed after it fails to compile; the merge is per diagnostic (whole or not at all) and keys a file by its canonical path, because a unit in `test/` names a header as `test/../src/x.h`
 - Four fixer defects found by the pilots: `modernize-use-ranges` writes `std::ranges::sort(range, , comparator)` (off in the preset), `misc-use-internal-linkage` makes `DllMain` and `wmain` static (off in the preset), a rename of `__ImageBase` or `wmain` breaks the link (ignored by default), and `readability-identifier-naming` renames a hand-declared mirror of a Windows type (each repo ignores its mirrors, with a reason)

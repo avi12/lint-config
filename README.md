@@ -17,11 +17,11 @@ It is consumed straight from GitHub and never published to npm
 | `packages/biome-config` | optional and minimal: only `noFloatingPromises` |
 | `packages/house-rules` | the rule parity matrix (`rules.json`): each TypeScript house rule and its Rust, C++, C# and Kotlin equivalent; see `docs/non-ts-languages.md` |
 | `packages/ast-grep-rules` | ast-grep rule packs, one per language (`rust`, `cpp`, `csharp`, `kotlin`): the house rules no linter of those languages has; each rule has a fixture of must-flag and must-not-flag lines |
-| `packages/kotlin-config` | the Kotlin presets: `.editorconfig` for ktlint, `detekt.yml`, and `tools.json` with the pinned ktlint and detekt versions and checksums; fixtures of must-flag and must-not-flag files per rule |
+| `packages/kotlin-config` | the Kotlin presets: `.editorconfig` for the ktlint rules and `detekt.yml` for the detekt ones; fixtures of must-flag and must-not-flag files per rule |
 | `packages/rust-config` | the Rust presets: `lints.toml` (every matrix row as a rustc or clippy lint level), `clippy.toml` (thresholds, the short-name idioms, tests may unwrap), `rustfmt.toml` (width 100) and `deny.toml` (advisories, licences, bans, sources); `avi12-lint rust-config` writes them into a repo; fixture crates mark the line each lint must flag |
 | `packages/cpp-config` | the C++ presets: `format.json` (Google, 80 columns, `InsertBraces`) and `tidy.json` (every matrix row for C++ as clang-tidy checks, the house naming and the thresholds, a reason for each check that is off); `avi12-lint cpp-config` writes `.clang-format` and `.clang-tidy` into a repo; fixtures mark the line each check must flag |
 | `packages/csharp-config` | the C# presets: `analyzers.json` (Roslynator, Meziantou, StyleCop for two rules, banned API, at pinned versions), `style.json` (the Google layout and the house naming), `diagnostics.json` (a severity per rule, a reason for each rule that is off, the thresholds) and `banned.json`; `avi12-lint csharp-config` writes `.editorconfig`, `Directory.Build.props` and `.avi12-csharp/` into a repo; fixtures mark the line each rule must flag |
-| `packages/avi12-lint` | `avi12-lint` runs the tools one after another; for Rust, C++, C# and Kotlin it runs ast-grep and a text check, for Kotlin also the native `kotlin-lint` (no JVM) with an optional ktlint fallback, for Rust also `cargo fmt`, `clippy`, `machete` and `deny`, for C++ also `clang-format` and a cached, memory-bounded `clang-tidy`, and for C# also `dotnet format` and `dotnet build` with every analyzer warning an error |
+| `packages/avi12-lint` | `avi12-lint` runs the tools one after another; for Rust, C++, C# and Kotlin it runs ast-grep and a text check, for Kotlin also the native `kotlin-lint` (no JVM), for Rust also `cargo fmt`, `clippy`, `machete` and `deny`, for C++ also `clang-format` and a cached, memory-bounded `clang-tidy`, and for C# also `dotnet format` and `dotnet build` with every analyzer warning an error |
 
 ## Install
 
@@ -156,6 +156,19 @@ Where one program or one build must see several packages, keep `@/` for the pack
 | `.forEach` and `.reduce` bans | `unicorn/no-array-for-each`, `unicorn/no-array-reduce` |
 | the `Reflect` ban | `no-restricted-globals` |
 | `import-newlines`, the `formatter: "eslint"` layout rules | dropped: oxfmt formats |
+
+### Migrating from 0.16.0 (Kotlin needs no JVM)
+
+- The optional ktlint jar step is gone, with its Java detection, the jar downloads, `packages/kotlin-config/tools.json`, the `lint-config/avi12-lint/kotlin-tools` module and `AVI12_LINT_KOTLIN_JVM`; nothing to change, and a cached `.verify/kotlin-tools/*.jar` can be deleted
+- A built `crates/kotlin-lint/target` is used as it is, so delete it after upgrading for the new rules to be built
+
+### Kotlin rules that are approximate or absent
+
+`kotlin-lint` reads syntax, one file at a time, with no types; [crates/kotlin-lint/APPROX.md](crates/kotlin-lint/APPROX.md) says per rule what is reported and what is missed
+
+- Absent detekt rules (on in the preset or by default): `ForbiddenVoid`, `HasPlatformType`, `SleepInsteadOfDelay`
+- Approximate detekt rules, which may miss findings: `ArrayPrimitive`, `AvoidReferentialEquality`, `BooleanPropertyNaming`, `CanBeNonNullable`, `DoubleMutabilityForCollection`, `ForbiddenAnnotation`, `IgnoredReturnValue`, `InjectDispatcher`, `InvalidPackageDeclaration`, `MapGetWithNotNullAssertionOperator`, `MemberNameEqualsClassName`, `NoNameShadowing`, `ObjectLiteralToLambda`, `RedundantHigherOrderMapUsage`, `RedundantSuspendModifier`, `SpreadOperator`, `SuspendFunWithFlowReturnType`, `UnnecessaryAbstractClass`, `UnnecessaryApply`, `UnnecessaryFilter`, `UnnecessaryLet`, `UnnecessaryNotNullOperator`, `UnnecessarySafeCall`, `UnsafeCast`, `UnusedParameter`, `UnusedPrivateClass`, `UnusedPrivateMember`, `UnusedPrivateProperty`, `UnusedUnaryOperator`, `UseAnyOrNoneInsteadOfFind`, `UseCheckNotNull`, `UseIsNullOrEmpty`, `UseOrEmpty`, `UseRequireNotNull`, `UselessCallOnNotNull`, `UselessPostfixExpression`, `VarCouldBeVal`
+- Absent ktlint rules: the two `trailing-comma-*` rules (the preset turns them off), `expression-operand-wrapping` (experimental), and `condition-wrapping` and `discouraged-comment-location` (they report nothing)
 
 ### Migrating from 0.15.3 (Kotlin: ktlint and detekt are native)
 

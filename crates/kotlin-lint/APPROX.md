@@ -18,12 +18,7 @@ Without the classpath these rules are silent, which once made them look unnecess
 | `SuspendFunWithFlowReturnType` | A `suspend` function with a written `Flow` type | An inferred return type |
 | `UnusedPrivateMember`, `UnusedPrivateProperty`, `UnusedParameter` | A name that occurs nowhere else in its scope | A name another declaration shares |
 
-Not built:
-
-| Rule | Why |
-|------|-----|
-| `UnsafeCast`, `UnnecessaryNotNullOperator` | The Kotlin compiler warns about both itself |
-| `CanBeNonNullable` | Needs the types of every use of the parameter |
+`ForbiddenVoid`, `HasPlatformType` and `SleepInsteadOfDelay` are not built.
 
 ## The grammar
 
@@ -39,7 +34,7 @@ ktlint reports the syntax error and nothing else.
 # ktlint
 
 The rules were compared with ktlint 1.8.0 finding by finding, by line and column
-(`scripts/compare.mjs`). These rules are left to the optional jar:
+(`scripts/compare.mjs`). These rules are not built:
 
 | Rule | Why |
 |------|-----|
