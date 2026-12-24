@@ -5,6 +5,7 @@ mod class;
 mod function;
 mod options;
 mod pattern;
+mod property;
 mod walk;
 
 
@@ -112,6 +113,7 @@ pub(super) fn rules(_config: &Config) -> Vec<Box<dyn Rule>> {
     [
         class::rules(),
         function::rules(),
+        property::rules(),
     ]
     .into_iter()
     .flatten()
