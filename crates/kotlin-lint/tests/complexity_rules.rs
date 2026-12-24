@@ -254,3 +254,27 @@ fn cyclomatic_complexity_skips_functions_in_anonymous_objects_and_inside_functio
         ]
     );
 }
+
+#[test]
+fn cognitive_complexity_adds_nesting_and_boolean_runs() {
+    let text = "fun f(a: Boolean, b: Boolean, c: Boolean) {\n  if (a && b || c) {\n    for (i in 1..2) {\n      if (a) {}\n    }\n  } else {\n  }\n}\n";
+    let yml = "complexity:\n  CognitiveComplexMethod:\n    threshold: 9\n";
+    assert_eq!(
+        found("CognitiveComplexMethod", yml, text),
+        [
+            "1:5: The function f appears to be too complex based on Cognitive Complexity (complexity: 9). Defined complexity threshold for methods is set to '9'"
+        ]
+    );
+}
+
+#[test]
+fn cognitive_complexity_counts_a_call_of_the_function_itself() {
+    let text = "fun f(n: Int): Int {\n  return f(n - 1)\n}\nfun g(n: Int): Int {\n  return other.g(n - 1)\n}\n";
+    let yml = "complexity:\n  CognitiveComplexMethod:\n    threshold: 1\n";
+    assert_eq!(
+        found("CognitiveComplexMethod", yml, text),
+        [
+            "1:5: The function f appears to be too complex based on Cognitive Complexity (complexity: 1). Defined complexity threshold for methods is set to '1'"
+        ]
+    );
+}

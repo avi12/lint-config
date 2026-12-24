@@ -1,5 +1,6 @@
 //! The complexity family of detekt rules: size, nesting and branching of what the code declares.
 
+mod cognitive;
 mod conditions;
 mod cyclomatic;
 mod long_method;
@@ -24,6 +25,7 @@ pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
         Box::new(conditions::ComplexCondition::new(config)),
         Box::new(nesting::NestedBlockDepth::new(config)),
         Box::new(cyclomatic::CyclomaticComplexMethod::new(config)),
+        Box::new(cognitive::CognitiveComplexMethod::new(config)),
     ];
     rules
         .into_iter()

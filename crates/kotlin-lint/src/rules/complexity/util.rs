@@ -344,6 +344,28 @@ impl<'t> Call<'t> {
         })
     }
 
+    /// How many arguments the call gives, a trailing lambda included.
+    pub(super) fn argument_count(&self) -> usize {
+        let mut count = 0;
+        for layer in &self.layers {
+            let mut cursor = layer.walk();
+            for child in layer.children(&mut cursor) {
+                match child.kind() {
+                    "value_arguments" => {
+                        let mut inner = child.walk();
+                        count += child
+                            .named_children(&mut inner)
+                            .filter(|argument| argument.kind() == "value_argument")
+                            .count();
+                    }
+                    "annotated_lambda" | "lambda_literal" => count += 1,
+                    _ => {}
+                }
+            }
+        }
+        count
+    }
+
     /// The text of the called name.
     pub(super) fn name_in<'f>(&self, file: &'f SourceFile) -> Option<&'f str> {
         self.name.map(|name| file.text_of(name))
