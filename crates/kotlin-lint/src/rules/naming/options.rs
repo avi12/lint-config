@@ -1,7 +1,6 @@
 //! The settings of one rule, read from its detekt section with the detekt defaults behind them.
 
 use crate::config::{Config, RuleConfig};
-use crate::finding::Tool;
 use crate::pattern::Pattern;
 
 /// A rule's section of the detekt config; every getter falls back to detekt's own default.
@@ -10,12 +9,10 @@ pub(super) struct Options<'a> {
 }
 
 impl<'a> Options<'a> {
-    pub(super) fn new(config: &'a Config, tool: Tool, id: &str) -> Self {
-        let section = match tool {
-            Tool::Detekt => config.detekt.rule(id),
-            Tool::Ktlint => None,
-        };
-        Self { section }
+    pub(super) fn new(config: &'a Config, id: &str) -> Self {
+        Self {
+            section: config.detekt.rule(id),
+        }
     }
 
     /// Whether the rule's section sets `key`.

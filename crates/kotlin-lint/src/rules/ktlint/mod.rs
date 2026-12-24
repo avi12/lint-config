@@ -1,8 +1,10 @@
 //! The ktlint formatting rules, one folder a family.
 
 mod blank;
+mod files;
 mod indent;
 mod inline;
+mod naming;
 mod signature;
 mod tree_rule;
 mod wrap;
@@ -16,6 +18,8 @@ pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
         blank::rules(config),
         indent::rules(config),
         inline::rules(config),
+        files::rules(config),
+        naming::rules(config),
         signature::rules(config),
         wrap::rules(config),
     ]

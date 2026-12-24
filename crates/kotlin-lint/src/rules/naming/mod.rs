@@ -1,10 +1,8 @@
-//! The naming family: ktlint's `filename`, `class-naming`, `property-naming`, `function-naming` and
-//! `package-name`, and detekt's naming rules that need no type information.
+//! detekt's naming rules that need no type information.
 
 mod class;
-mod filename;
+mod declaration;
 mod function;
-mod ktlint;
 mod options;
 mod package;
 mod property;
@@ -19,10 +17,9 @@ use options::Options;
 /// What a named rule runs on a file, with the options its detekt section holds.
 type Check = fn(&SourceFile, &mut Report<'_>, &Options<'_>);
 
-/// A rule made of a name, the tool it replaces and a check function.
+/// A rule made of a name and a check function.
 struct Named {
     id: &'static str,
-    tool: Tool,
     is_default_active: bool,
     /// Folders detekt's own config leaves a rule out of (used when the config sets no `excludes`).
     default_excluded_folders: &'static [&'static str],
@@ -49,16 +46,6 @@ fn is_in_folder(path: &str, folders: &[&str]) -> bool {
 }
 
 impl Named {
-    fn ktlint(id: &'static str, check: Check) -> Box<dyn Rule> {
-        Box::new(Self {
-            id,
-            tool: Tool::Ktlint,
-            is_default_active: true,
-            default_excluded_folders: &[],
-            check,
-        })
-    }
-
     /// A detekt rule that, unless the config sets `excludes`, leaves out the folders named `folders`.
     fn detekt_skipping(
         id: &'static str,
@@ -67,7 +54,6 @@ impl Named {
     ) -> Box<dyn Rule> {
         Box::new(Self {
             id,
-            tool: Tool::Detekt,
             is_default_active: true,
             default_excluded_folders: folders,
             check,
@@ -77,7 +63,6 @@ impl Named {
     fn detekt(id: &'static str, is_default_active: bool, check: Check) -> Box<dyn Rule> {
         Box::new(Self {
             id,
-            tool: Tool::Detekt,
             is_default_active,
             default_excluded_folders: &[],
             check,
@@ -91,7 +76,7 @@ impl Rule for Named {
     }
 
     fn tool(&self) -> Tool {
-        self.tool
+        Tool::Detekt
     }
 
     fn is_detekt_default_active(&self) -> bool {
@@ -99,7 +84,7 @@ impl Rule for Named {
     }
 
     fn check(&self, file: &SourceFile, report: &mut Report<'_>) {
-        let options = Options::new(report.config(), self.tool, self.id);
+        let options = Options::new(report.config(), self.id);
         let is_skipped = !self.default_excluded_folders.is_empty()
             && !options.has("excludes")
             && is_in_folder(&file.path, self.default_excluded_folders);
@@ -112,8 +97,6 @@ impl Rule for Named {
 /// The rules of this family under `config`.
 pub(super) fn rules(_config: &Config) -> Vec<Box<dyn Rule>> {
     [
-        filename::rules(),
-        ktlint::rules(),
         class::rules(),
         function::rules(),
         property::rules(),

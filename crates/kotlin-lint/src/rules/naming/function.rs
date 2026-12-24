@@ -2,7 +2,8 @@
 
 use tree_sitter::Node;
 
-use super::walk::{Declaration, Kind, declarations};
+use super::declaration::{Declaration, Kind};
+use super::walk::declarations;
 use super::{Named, Options, Report, Rule, SourceFile};
 
 const NOTHING_PATTERN: &str = "$^";

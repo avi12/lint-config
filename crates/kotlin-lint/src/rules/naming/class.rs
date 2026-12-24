@@ -1,6 +1,7 @@
 //! detekt's rules for the names of classes, enum entries and the file's single declaration.
 
-use super::walk::{Kind, Owner, declarations};
+use super::declaration::{Kind, Owner};
+use super::walk::declarations;
 use super::{Named, Options, Report, Rule, SourceFile};
 
 pub(super) fn rules() -> Vec<Box<dyn Rule>> {

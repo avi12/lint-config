@@ -1,19 +1,12 @@
-//! The package name rules: detekt's `PackageNaming` and ktlint's `package-name`.
+//! detekt's `PackageNaming`.
 
 use tree_sitter::Node;
 
-use super::walk::strip_backticks;
+use super::declaration::strip_backticks;
 use super::{Named, Options, Report, Rule, SourceFile};
-use crate::pattern::Pattern;
-
-/// The package names ktlint lets pass.
-const PACKAGE: &str = "[a-z_][a-zA-Z\\d_]*(\\.[a-z_][a-zA-Z\\d_]*)*";
 
 pub(super) fn rules() -> Vec<Box<dyn Rule>> {
-    vec![
-        Named::detekt("PackageNaming", true, package_naming),
-        Named::ktlint("package-name", package_name),
-    ]
+    vec![Named::detekt("PackageNaming", true, package_naming)]
 }
 
 /// The package directive and the qualified name in it.
@@ -47,20 +40,4 @@ fn package_naming(file: &SourceFile, report: &mut Report<'_>, options: &Options<
             format!("Package name should match the pattern: {}", pattern.source),
         );
     }
-}
-
-fn package_name(file: &SourceFile, report: &mut Report<'_>, _options: &Options<'_>) {
-    let Some((_, name)) = package_of(file) else {
-        return;
-    };
-    // whitespace around a dot is as wrong here as a backtick
-    let text = file.text_of(name);
-    let message = if text.contains('_') {
-        "Package name must not contain underscore"
-    } else if Pattern::of_any_alphabet(PACKAGE).matches_whole(text) {
-        return;
-    } else {
-        "Package name contains a disallowed character"
-    };
-    report.report_at(name.start_byte(), message);
 }

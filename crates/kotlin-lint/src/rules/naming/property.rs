@@ -1,7 +1,8 @@
 //! detekt's rules for property and variable names and their length.
 
+use super::declaration::{Kind, Owner};
 use super::function::is_excluded;
-use super::walk::{Kind, Owner, declarations};
+use super::walk::declarations;
 use super::{Named, Options, Report, Rule, SourceFile};
 
 const NAMES: &str = "[A-Za-z][_A-Za-z0-9]*";
@@ -120,6 +121,9 @@ fn variable_max_length(file: &SourceFile, report: &mut Report<'_>, options: &Opt
     }
 }
 
-fn is_variable_length_checked(declaration: &super::walk::Declaration<'_>, name: &str) -> bool {
+fn is_variable_length_checked(
+    declaration: &super::declaration::Declaration<'_>,
+    name: &str,
+) -> bool {
     declaration.kind == Kind::Property && !declaration.is_override() && name != UNDERSCORE
 }
