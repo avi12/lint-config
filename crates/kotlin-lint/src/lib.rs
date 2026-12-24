@@ -6,4 +6,5 @@ pub mod config;
 pub mod engine;
 pub mod finding;
 pub mod rules;
+mod soft_keywords;
 pub mod source;

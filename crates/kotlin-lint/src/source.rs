@@ -5,6 +5,8 @@ use std::ops::Range;
 
 use tree_sitter::{Node, Parser, Tree};
 
+use crate::soft_keywords::hide_names;
+
 thread_local! {
     static PARSER: RefCell<Option<Parser>> = const { RefCell::new(None) };
 }
@@ -34,7 +36,7 @@ impl SourceFile {
                     .ok()?;
                 *slot = Some(parser);
             }
-            slot.as_mut()?.parse(&text, None)
+            slot.as_mut()?.parse(hide_names(&text).as_ref(), None)
         })?;
         let mut ranges = Ranges::default();
         collect_ranges(tree.root_node(), &mut ranges);
