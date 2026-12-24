@@ -243,3 +243,24 @@ fn a_package_name_has_no_underscore() {
     assert!(flagged("package a.b_c\n\nval a = 1\n"));
     assert!(!flagged("package a.bC\n\nval a = 1\n"));
 }
+
+#[test]
+fn a_comment_above_the_first_declaration_of_a_script_belongs_to_it() {
+    let rule = "blank-line-before-declaration";
+    let lines = |path: &str, text: &str| -> Vec<usize> {
+        lint_at(path, text, &Config::default())
+            .iter()
+            .filter(|finding| finding.rule == rule)
+            .map(|finding| finding.line)
+            .collect()
+    };
+    assert_eq!(lines("a.kts", "// c\nclass A\n"), [0; 0]);
+    assert_eq!(
+        lines("a.kts", "import b.C\n\n// c\nclass A : C()\n"),
+        [0; 0]
+    );
+    assert_eq!(lines("a.kts", "import b.C\n// c\nclass A : C()\n"), [2]);
+    assert_eq!(lines("a.kts", "package a\nclass A\n"), [2]);
+    assert_eq!(lines("a.kts", "val x = 1\nclass A\n"), [2]);
+    assert_eq!(lines("a.kts", "println(1)\nval y = 2\nfun g() = 1\n"), [3]);
+}

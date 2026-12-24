@@ -20,8 +20,9 @@ impl Parser<'_> {
         if is_script {
             let mark = self.mark();
             self.statements(true);
-            self.done(mark, Kind::Block);
-            self.done(mark, Kind::Script);
+            // The comments above the first statement are in them, so that it can take its own
+            self.done_bound(mark, Kind::Block, Binding::All);
+            self.done_bound(mark, Kind::Script, Binding::All);
         }
         while !self.is_at(Kind::Eof) {
             self.top_level_declaration();

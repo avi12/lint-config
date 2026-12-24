@@ -15,7 +15,7 @@ pub(super) enum Binding {
     Documented,
     /// The comments on their own lines right before it, and those after it on its last line.
     Commented,
-    /// All (the statements of a lambda).
+    /// All (the statements of a lambda or a script).
     All,
 }
 
