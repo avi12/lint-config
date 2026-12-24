@@ -11,7 +11,6 @@ mod pattern;
 mod property;
 mod walk;
 
-
 use super::{Report, Rule};
 use crate::config::Config;
 use crate::finding::Tool;
