@@ -223,7 +223,7 @@ fn tabs() {
         ["2: Unexpected tab character(s)".to_owned(), wrong(2, 1, 2)]
     );
     let tabbed = indents_at("A.kt", "fun f() {\n\ta()\n}\n", "indent_style = tab\n");
-    assert!(tabbed.is_empty());
+    assert_eq!(tabbed, Vec::<String>::new());
 }
 
 #[test]

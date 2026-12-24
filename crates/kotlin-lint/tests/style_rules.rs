@@ -69,7 +69,7 @@ fn a_multi_line_loop_needs_braces_even_though_the_grammar_splits_the_body_off() 
 
 #[test]
 fn a_rule_the_config_does_not_list_stays_off() {
-    let text = "fun f(b: Boolean) {\n  if (b) g()\n}\n";
+    let text = "fun f(b: Boolean) {\n    if (b) g()\n}\n";
     assert_eq!(lint_at("A.kt", text, &config_with_detekt("")).len(), 0);
 }
 

@@ -103,7 +103,8 @@ fn long_parameter_list_can_ignore_defaults() {
 
 #[test]
 fn the_default_thresholds_leave_a_small_file_alone() {
-    let text = "package a\n\nclass A {\n  fun f(a: Int) = a\n}\n";
+    // the default indent of ktlint is four spaces
+    let text = "package a\n\nclass A {\n    fun f(a: Int) = a\n}\n";
     assert_eq!(lint_text(text), []);
     assert_eq!(rule_names(text), Vec::<&str>::new());
 }
