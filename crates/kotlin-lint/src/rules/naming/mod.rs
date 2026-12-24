@@ -2,6 +2,7 @@
 //! `package-name`, and detekt's naming rules that need no type information.
 
 mod class;
+mod function;
 mod options;
 mod pattern;
 mod walk;
@@ -110,6 +111,7 @@ impl Rule for Named {
 pub(super) fn rules(_config: &Config) -> Vec<Box<dyn Rule>> {
     [
         class::rules(),
+        function::rules(),
     ]
     .into_iter()
     .flatten()
