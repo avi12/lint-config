@@ -1,9 +1,33 @@
-//! The style family of rules; its agent fills in `rules`.
+//! Detekt's style, comments, empty-blocks, exceptions and potential-bugs rules that read syntax.
+
+mod braces;
+mod shared;
 
 use crate::config::Config;
 use crate::rules::Rule;
 
 /// The rules of this family under `config`.
-pub(super) fn rules(_config: &Config) -> Vec<Box<dyn Rule>> {
-    Vec::new()
+pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
+    let when_setting = |key: &str, default: &str| {
+        config.detekt.rule("BracesOnWhenStatements").map_or_else(
+            || braces::WhenPolicy::parse(default),
+            |rule| braces::WhenPolicy::parse(rule.string(key, default)),
+        )
+    };
+    let if_rule = config.detekt.rule("BracesOnIfStatements");
+    let is_always = |key: &str| {
+        if_rule
+            .as_ref()
+            .is_some_and(|rule| rule.string(key, "") == "always")
+    };
+    vec![
+        Box::new(braces::BracesOnIfStatements {
+            is_always: is_always("singleLine") && is_always("multiLine"),
+        }),
+        Box::new(braces::BracesOnWhenStatements {
+            single_line: when_setting("singleLine", "necessary"),
+            multi_line: when_setting("multiLine", "consistent"),
+        }),
+        Box::new(braces::MandatoryBracesLoops),
+    ]
 }
