@@ -27,7 +27,30 @@ Not built:
 
 ## The grammar
 
-tree-sitter-kotlin-ng reads `open`, `by`, `inline` and the other soft keywords as keywords everywhere;
-`src/soft_keywords.rs` hides those that are names before parsing. Two of its misreadings remain, and the
-rules allow for them: the body of a class after `: Base by value {` comes out as a lambda, and
-`call<Type>(x)` as two comparisons.
+detekt's rules read the tree of tree-sitter-kotlin-ng, which reads `open`, `by`, `inline` and the other
+soft keywords as keywords everywhere; `src/soft_keywords.rs` hides those that are names before parsing.
+Two of its misreadings remain, and the rules allow for them: the body of a class after `: Base by value {`
+comes out as a lambda, and `call<Type>(x)` as two comparisons.
+
+ktlint's rules that depend on structure read `src/rules/psi` instead, a parser that gives the shape of
+Kotlin's own compiler. It says no to a file that is not valid Kotlin, on which these rules stay quiet, as
+ktlint reports the syntax error and nothing else.
+
+# ktlint
+
+The rules were compared with ktlint 1.8.0 finding by finding, by line and column
+(`scripts/compare.mjs`). These rules are left to the optional jar:
+
+| Rule | Why |
+|------|-----|
+| `trailing-comma-on-call-site`, `trailing-comma-on-declaration-site` | The preset turns them off |
+| `expression-operand-wrapping` | Experimental, off by default |
+| `condition-wrapping`, `discouraged-comment-location` | They report nothing themselves |
+
+Settings of ktlint this linter does not read, as the preset sets none of them:
+
+- `ij_formatter_tags_enabled` with its `@formatter:off` comments
+- `indent_style = tab`
+- `ktlint_function_signature_*`
+- `ij_kotlin_imports_layout` other than the default
+- `ktlint_standard = disabled`, which turns off all rules at once
