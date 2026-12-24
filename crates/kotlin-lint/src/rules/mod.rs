@@ -52,7 +52,7 @@ impl<'a> Report<'a> {
 
     /// The config the run reads (rules may also copy what they need when built).
     #[must_use]
-    pub fn config(&self) -> &Config {
+    pub fn config(&self) -> &'a Config {
         self.config
     }
 
