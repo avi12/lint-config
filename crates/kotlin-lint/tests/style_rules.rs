@@ -16,6 +16,18 @@ style:
     multiLine: consistent
   MandatoryBracesLoops:
     active: true
+  LateinitUsage:
+    active: true
+  UndocumentedPublicClass:
+    active: true
+  UndocumentedPublicFunction:
+    active: true
+  ForbiddenComment:
+    active: true
+    comments:
+      - value: \"TODO\"
+        reason: \"needs an owner\"
+    allowedPatterns: 'TODO\\([A-Za-z0-9_-]+\\)'
   MagicNumber:
     active: true
     ignorePropertyDeclaration: true
@@ -88,4 +100,23 @@ fun h(): Int {
     assert_eq!(found(text, "MagicNumber"), ["5:15", "7:14", "8:14"]);
     let in_tests = lint_at("src/test/A.kt", text, &config_with_detekt(PRESET));
     assert!(in_tests.iter().all(|finding| finding.rule != "MagicNumber"));
+}
+
+#[test]
+fn forbidden_comments_are_found_unless_the_allowed_pattern_matches() {
+    let text = "// TODO: a\n// TODO(avi): b\n// todo c\n/** TODO in kdoc */\nclass A\n";
+    assert_eq!(found(text, "ForbiddenComment"), ["1:1", "4:4"]);
+}
+
+#[test]
+fn lateinit_is_flagged_at_the_declaration() {
+    let text = "class A {\n  @Inject lateinit var a: String\n}\n";
+    assert_eq!(found(text, "LateinitUsage"), ["2:3"]);
+}
+
+#[test]
+fn only_public_declarations_without_kdoc_need_documentation() {
+    let text = "/** D. */\nclass A {\n  fun open() = 1\n  private fun hidden() = 1\n  override fun toString() = \"\"\n  /** D. */\n  fun fine() = 1\n}\nclass B\nprivate class C\n";
+    assert_eq!(found(text, "UndocumentedPublicFunction"), ["3:7"]);
+    assert_eq!(found(text, "UndocumentedPublicClass"), ["9:7"]);
 }

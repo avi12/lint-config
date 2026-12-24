@@ -2,6 +2,8 @@
 
 use tree_sitter::Node;
 
+use crate::source::SourceFile;
+
 /// Calls `visit` on `root` and every node under it, parents before children.
 pub(super) fn each_node<'tree>(root: Node<'tree>, visit: &mut impl FnMut(Node<'tree>)) {
     let mut cursor = root.walk();
@@ -64,4 +66,60 @@ pub(super) fn ancestor_of_kind<'tree>(node: Node<'tree>, kinds: &[&str]) -> Opti
         current = parent.parent();
     }
     None
+}
+
+/// The first child of `node` of kind `kind`.
+pub(super) fn child_of_kind<'tree>(node: Node<'tree>, kind: &str) -> Option<Node<'tree>> {
+    let mut cursor = node.walk();
+    node.children(&mut cursor)
+        .find(|child| child.kind() == kind)
+}
+
+/// The words of the modifiers of a declaration (`public`, `override`, `data`, ...), in order,
+/// without its annotations.
+pub(super) fn modifier_words<'file>(file: &'file SourceFile, node: Node<'_>) -> Vec<&'file str> {
+    let Some(modifiers) = child_of_kind(node, "modifiers") else {
+        return Vec::new();
+    };
+    let mut cursor = modifiers.walk();
+    modifiers
+        .children(&mut cursor)
+        .filter(|child| child.kind() != "annotation" && !child.kind().contains("comment"))
+        .map(|child| file.text_of(child).trim())
+        .collect()
+}
+
+/// Whether the declaration has the modifier `word`.
+pub(super) fn has_modifier(file: &SourceFile, node: Node<'_>, word: &str) -> bool {
+    modifier_words(file, node).contains(&word)
+}
+
+/// Whether the text of a comment node is a `KDoc` (`/** ... */`).
+pub(super) fn is_kdoc(file: &SourceFile, comment: Node<'_>) -> bool {
+    let text = file.text_of(comment);
+    comment.kind() == "block_comment" && text.starts_with("/**") && text != "/**/"
+}
+
+/// Whether a `KDoc` belongs to the declaration: just before it (line comments may sit between) or
+/// among its modifiers.
+pub(super) fn has_kdoc(file: &SourceFile, node: Node<'_>) -> bool {
+    let mut cursor = node.walk();
+    let has_inside = node.children(&mut cursor).any(|child| is_kdoc(file, child));
+    if has_inside {
+        return true;
+    }
+    let mut previous = node.prev_sibling();
+    while let Some(sibling) = previous {
+        if sibling.kind() == "line_comment" {
+            previous = sibling.prev_sibling();
+            continue;
+        }
+        return is_kdoc(file, sibling);
+    }
+    false
+}
+
+/// The declaration's own name (its first `identifier` child).
+pub(super) fn name_node(node: Node<'_>) -> Option<Node<'_>> {
+    child_of_kind(node, "identifier")
 }
