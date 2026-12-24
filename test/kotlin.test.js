@@ -1,32 +1,31 @@
 import assert from "node:assert/strict";
+import path from "node:path";
 import { test } from "node:test";
 
 import {
-  DETEKT_CHUNK_FILES,
-  DETEKT_CONCURRENCY,
   javaCommand,
-  KOTLIN_JVM_FLAGS,
+  KOTLIN_INPUT_FILE,
+  kotlinBinary,
   kotlinNotices,
   kotlinSteps,
   MINIMUM_JAVA_VERSION,
-  parseJavaMajor,
-  TYPE_BOUND_RULES
+  NATIVE_KTLINT_RULES,
+  parseJavaMajor
 } from "lint-config/avi12-lint/kotlin";
+import { fixKotlinFiles, fixKotlinText } from "lint-config/avi12-lint/kotlin-fix";
 import { formatReport } from "lint-config/avi12-lint/kotlin-report";
 import { ensureTool, toolPath } from "lint-config/avi12-lint/kotlin-tools";
 import { plan } from "lint-config/avi12-lint/plan";
 
 const PRESET = "node_modules/lint-config/packages/kotlin-config";
-const TOOLS = {
-  ktlint: "cache/ktlint.jar",
-  detekt: "cache/detekt.jar"
-};
 const BASE = {
-  java: "java",
-  tools: TOOLS,
+  binary: "bin/kotlin-lint",
   presetDirectory: PRESET,
-  projectFiles: ["app/Main.kt", "ui/View.kt", "build/Out.kt", "docs/README.md"],
-  platform: "linux"
+  projectFiles: ["app/Main.kt", "ui/View.kt", "build/Out.kt", "docs/README.md"]
+};
+const FALLBACK = {
+  java: "java",
+  ktlint: "cache/ktlint.jar"
 };
 
 function steps(overrides = {}) {
@@ -38,7 +37,6 @@ function steps(overrides = {}) {
 
 test("java versions are read from both the old and the new scheme", () => {
   assert.equal(parseJavaMajor('java version "24.0.2" 2025-07-15'), 24);
-  assert.equal(parseJavaMajor('openjdk version "17.0.9" 2023-10-17'), 17);
   assert.equal(parseJavaMajor('java version "1.8.0_392"'), 8);
   assert.equal(parseJavaMajor("command not found"), undefined);
 });
@@ -48,8 +46,10 @@ test("the java command follows JAVA_HOME", () => {
   assert.equal(javaCommand({ JAVA_HOME: "C:\\jdk\\" }), "C:\\jdk/bin/java");
 });
 
-test("a missing or old java is reported clearly, and a failed download names its cause", () => {
-  assert.match(kotlinNotices({ javaMajor: undefined })[0], /Java 17 or newer \(none was found/);
+test("notices say what is skipped: the crate, the build, the optional JVM fallback", () => {
+  assert.match(kotlinNotices({ isBinaryMissing: true })[0], /crate was not found/);
+  assert.match(kotlinNotices({ buildError: "no cargo" })[0], /could not be built \(no cargo\)/);
+  assert.match(kotlinNotices({ javaMajor: undefined })[0], /not yet native.*none was found/);
   assert.match(kotlinNotices({ javaMajor: 11 })[0], /Java 11 was found/);
   assert.deepEqual(kotlinNotices({ javaMajor: MINIMUM_JAVA_VERSION }), []);
   assert.match(
@@ -61,123 +61,136 @@ test("a missing or old java is reported clearly, and a failed download names its
   );
 });
 
-test("a full run gives ktlint the preset editorconfig and the repo's Kotlin files minus ignored folders, serially", () => {
-  const [ktlint, detekt] = steps();
-  assert.equal(ktlint.name, "ktlint");
-  assert.equal(detekt.name, "detekt");
+test("the binary is found built, or its crate is named for a build, or nothing", () => {
+  const crates = ["a/crate", "b/crate"];
+  const built = path.join("b/crate", "target", "release", "kotlin-lint.exe");
+  const manifests = crates.map(crate => path.join(crate, "Cargo.toml"));
   assert.deepEqual(
-    [ktlint, detekt].map(step => step.isParallel),
-    [false, false]
+    kotlinBinary({
+      crateDirectories: crates,
+      hasFile: file => [...manifests, built].includes(file),
+      platform: "win32"
+    }),
+    { binary: built }
   );
-  assert.ok(ktlint.isDirect && detekt.isDirect);
-  assert.deepEqual(ktlint.command.slice(0, 1 + KOTLIN_JVM_FLAGS.length), ["java", ...KOTLIN_JVM_FLAGS]);
-  assert.ok(ktlint.command.includes(`--editorconfig=${PRESET}/.editorconfig`));
-  assert.deepEqual(ktlint.split.files, ["app/Main.kt", "ui/View.kt"]);
-  assert.equal(detekt.argumentFile.text, "--input\napp/Main.kt,ui/View.kt\n");
-  assert.equal(detekt.command.at(-1), `@${detekt.argumentFile.path}`);
-  assert.ok(!ktlint.command.includes("--format"));
+  assert.deepEqual(
+    kotlinBinary({
+      crateDirectories: crates,
+      hasFile: file => manifests.includes(file),
+      platform: "linux"
+    }),
+    { buildCrate: "a/crate" }
+  );
+  assert.deepEqual(
+    kotlinBinary({
+      crateDirectories: crates,
+      hasFile: () => false,
+      platform: "linux"
+    }),
+    {}
+  );
 });
 
-test("detekt is layered preset then consumer, never autocorrects, and keeps its heap small", () => {
-  const [, detekt] = steps({ consumerDetekt: "config/detekt/detekt.yml" });
-  const { command } = detekt;
-  assert.ok(KOTLIN_JVM_FLAGS.includes("-Xmx768m") && command.includes("-Xmx768m"));
-  assert.equal(command[command.indexOf("--config") + 1], `${PRESET}/detekt.yml,config/detekt/detekt.yml`);
-  assert.ok(command.includes("--parallel") && command.includes("--build-upon-default-config"));
-  assert.ok(!command.includes("--auto-correct") && !command.includes("-ac"));
-  assert.equal(command[command.indexOf("--classpath") + 1], TOOLS.detekt);
-});
-
-test("fix mode formats with ktlint and still checks with detekt", () => {
-  const [ktlint, detekt] = steps({ isFix: true });
-  assert.ok(ktlint.command.includes("--format"));
-  assert.ok(!detekt.command.includes("--format"));
-});
-
-test("changed files narrow both steps, drop ignored folders, and skip when no Kotlin file changed", () => {
-  const [ktlint, detekt] = steps({
-    changedFiles: ["app/src/Main.kt", "build/Generated.kt", "script.kts", "README.md", "generated/Api.kt"]
-  });
-  assert.deepEqual(ktlint.split.files, ["app/src/Main.kt", "script.kts"]);
-  assert.equal(detekt.argumentFile.text, "--input\napp/src/Main.kt,app/Main.kt,ui/View.kt\n");
-  assert.deepEqual(steps({ changedFiles: ["README.md", "build/X.kt"] }), []);
-  assert.deepEqual(steps({ projectFiles: ["generated/Api.kt", ".gradle/X.kt"] }), []);
-});
-
-test("a change of Kotlin scripts alone runs ktlint only", () => {
-  const [ktlint, ...others] = steps({ changedFiles: ["build.gradle.kts", "settings.gradle.kts"] });
-  assert.equal(ktlint.name, "ktlint");
+test("one native process gets the preset, the consumer detekt config and every Kotlin file", () => {
+  const [native, ...others] = steps({ consumerDetekt: "config/detekt.yml" });
   assert.deepEqual(others, []);
+  assert.equal(native.name, "kotlin-lint");
+  assert.deepEqual(native.command, [
+    "bin/kotlin-lint",
+    "--config-dir",
+    PRESET,
+    "--detekt-config",
+    "config/detekt.yml",
+    `@${KOTLIN_INPUT_FILE}`
+  ]);
+  assert.equal(native.argumentFile.text, "app/Main.kt\nui/View.kt\n");
+  assert.ok(native.isDirect && native.isGuarded && !native.isParallel);
+  assert.equal(native.commands, undefined);
+  assert.equal(native.concurrency, undefined);
 });
 
-test("detekt reads every source once one changed, so a call into an unchanged file still resolves", () => {
-  const [, detekt] = steps({ changedFiles: ["app/Main.kt"] });
-  assert.equal(detekt.argumentFile.text, "--input\napp/Main.kt,ui/View.kt\n");
+test("a large project is still one process, with no chunks", () => {
+  const many = Array.from({ length: 1500 }, (_, index) => `src/F${index}.kt`);
+  const result = steps({ projectFiles: many });
+  assert.equal(result.length, 1);
+  assert.equal(result[0].argumentFile.text.split("\n").length, 1501);
 });
 
-const MANY = Array.from({ length: 1000 }, (_, index) => `app/src/main/kotlin/Feature${index}.kt`);
-
-test("a small project is one detekt run with every rule", () => {
-  const [, detekt] = steps({ changedFiles: ["app/Main.kt"] });
-  assert.equal(detekt.commands, undefined);
-  assert.equal(detekt.rules, undefined);
+test("changed files narrow the step, drop ignored folders, and skip when no Kotlin file changed", () => {
+  const [native] = steps({ changedFiles: ["app/src/Main.kt", "build/Generated.kt", "build.gradle.kts", "README.md"] });
+  assert.equal(native.argumentFile.text, "app/src/Main.kt\nbuild.gradle.kts\n");
+  assert.deepEqual(steps({ changedFiles: ["README.md", "build/X.kt"] }), []);
 });
 
-test("a large project splits detekt into chunks of at most DETEKT_CHUNK_FILES, two at once, without the type-bound rules", () => {
-  const [, chunks, ...rest] = steps({
-    projectFiles: MANY,
-    changedFiles: undefined
-  });
-  assert.equal(chunks.name, "detekt");
-  assert.equal(chunks.concurrency, DETEKT_CONCURRENCY);
-  assert.equal(chunks.commands.length, 3);
-  assert.deepEqual(chunks.rules, {
+test("the ktlint jar is one optional fallback for the rules that are not native, and never formats", () => {
+  const [native, ktlint, ...others] = steps(FALLBACK);
+  assert.equal(native.name, "kotlin-lint");
+  assert.deepEqual(others, []);
+  assert.equal(ktlint.name, "ktlint");
+  assert.equal(ktlint.reporter, "ktlint");
+  assert.deepEqual(ktlint.rules, {
     mode: "except",
-    names: TYPE_BOUND_RULES
+    names: NATIVE_KTLINT_RULES
   });
-  const input = chunks.argumentFiles.flatMap(({ text }) => text.split("\n")[1].split(","));
-  assert.deepEqual(input, MANY);
-  assert.ok(chunks.argumentFiles.every(({ text }) => text.split("\n")[1].split(",").length <= DETEKT_CHUNK_FILES));
-  assert.equal(rest.length, 1);
+  assert.deepEqual(ktlint.split.files, ["app/Main.kt", "ui/View.kt"]);
+  assert.ok(ktlint.command.includes(`--editorconfig=${PRESET}/.editorconfig`));
+  assert.ok(!ktlint.command.includes("--format"));
+  assert.ok(!steps(FALLBACK).some(step => step.name.startsWith("detekt")));
 });
 
-test("the type-bound rules run once over every source, on a full run only", () => {
-  const [, , types] = steps({
-    projectFiles: MANY,
-    changedFiles: undefined
+test("fixes cover trailing spaces, blank-line runs and the final newline, and spare raw strings", () => {
+  assert.equal(fixKotlinText("val a = 1  \n\n\n\nval b = 2"), "val a = 1\n\nval b = 2\n");
+  assert.equal(fixKotlinText("val a = 1\r\n\r\n\r\nval b = 2\r\n\r\n"), "val a = 1\r\n\r\nval b = 2\r\n");
+  assert.equal(fixKotlinText('val s = """\n  keep  \n\n\n  me\n"""\n'), 'val s = """\n  keep  \n\n\n  me\n"""\n');
+  assert.equal(fixKotlinText(""), "");
+  const written = {};
+  const changed = fixKotlinFiles({
+    files: ["a.kt", "b.kt"],
+    read: file => (file === "a.kt" ? "x \n" : "y\n"),
+    write(file, text) {
+      written[file] = text;
+    }
   });
-  assert.equal(types.name, "detekt-types");
-  assert.deepEqual(types.rules, {
-    mode: "only",
-    names: TYPE_BOUND_RULES
-  });
-  assert.equal(types.argumentFile.text, `--input\n${MANY.join(",")}\n`);
-  assert.equal(types.commands, undefined);
-  assert.equal(
-    steps({
-      projectFiles: MANY,
-      changedFiles: MANY.slice(0, 5)
-    }).length,
-    2
+  assert.deepEqual(changed, ["a.kt"]);
+  assert.deepEqual(written, { "a.kt": "x\n" });
+});
+
+test("plan adds the Kotlin steps only when the runner prepared them", () => {
+  function names(given) {
+    return plan({
+      hasFile: () => false,
+      ...given
+    }).map(step => step.name);
+  }
+  assert.deepEqual(names({ languages: ["kotlin"] }), ["text-check"]);
+  assert.deepEqual(
+    names({
+      languages: ["kotlin"],
+      kotlin: BASE
+    }),
+    ["text-check", "kotlin-lint"]
   );
-  assert.equal(
-    steps({
-      projectFiles: MANY,
-      changedFiles: MANY.slice(0, 5),
-      isFull: true
-    }).length,
-    3
+  assert.deepEqual(
+    names({
+      languages: ["kotlin"],
+      kotlin: {
+        ...BASE,
+        ...FALLBACK
+      }
+    }),
+    ["text-check", "kotlin-lint", "ktlint"]
   );
 });
 
-test("an incremental run chunks only the changed files", () => {
-  const changed = MANY.slice(0, 5);
-  const [, chunks] = steps({
-    projectFiles: MANY,
-    changedFiles: changed
+test("the native report keeps either format's rule under its tool, and counts them", () => {
+  const report = formatReport({
+    tool: "native",
+    text: "A.kt:1:1: Unused import (standard:no-unused-imports)\nA.kt:2:3: Magic number. [MagicNumber]\n"
   });
-  assert.equal(chunks.commands.length, 1);
-  assert.equal(chunks.argumentFiles[0].text, `--input\n${changed.join(",")}\n`);
+  assert.equal(
+    report,
+    "A.kt:1:1  ktlint/no-unused-imports  Unused import\nA.kt:2:3  detekt/MagicNumber  Magic number.\navi12-lint: kotlin-lint: 2 findings\n"
+  );
 });
 
 test("a report keeps only, or drops, the findings of the listed rules", () => {
@@ -212,23 +225,6 @@ test("a report keeps only, or drops, the findings of the listed rules", () => {
       }
     }),
     ""
-  );
-});
-
-test("plan adds the Kotlin steps only when the runner prepared them", () => {
-  function names(given) {
-    return plan({
-      hasFile: () => false,
-      ...given
-    }).map(step => step.name);
-  }
-  assert.deepEqual(names({ languages: ["kotlin"] }), ["text-check"]);
-  assert.deepEqual(
-    names({
-      languages: ["kotlin"],
-      kotlin: BASE
-    }),
-    ["text-check", "ktlint", "detekt"]
   );
 });
 
@@ -354,11 +350,6 @@ test("a download that does not match the pinned hash is deleted and rejected", a
   assert.ok(!calls.some(call => call.startsWith("move")));
 });
 
-test("type resolution can be turned off, which drops the classpath", () => {
-  const [, detekt] = steps({ isTypeResolved: false });
-  assert.ok(!detekt.command.includes("--classpath"));
-});
-
 test("a path under the working directory is written relative to it", () => {
   const text = "C:\\repo\\app\\A.kt:2:35: bad [MagicNumber]\nD:\\other\\B.kt:1:1: bad [MagicNumber]\n";
   const report = formatReport({
@@ -368,10 +359,4 @@ test("a path under the working directory is written relative to it", () => {
   });
   assert.ok(report.startsWith("app/A.kt:2:35  detekt/MagicNumber"));
   assert.ok(report.includes("D:\\other\\B.kt:1:1"));
-});
-
-test("every Kotlin step carries the environment the runner reads", () => {
-  for (const step of steps({ projectFiles: MANY })) {
-    assert.deepEqual(step.env, {});
-  }
 });

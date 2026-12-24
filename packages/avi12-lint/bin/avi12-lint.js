@@ -29,12 +29,16 @@ import {
   treeUsage,
   watchdog
 } from "#src/guard.js";
+import { fixKotlinFiles } from "#src/kotlin-fix.js";
 import { formatReport } from "#src/kotlin-report.js";
 import { ensureTool } from "#src/kotlin-tools.js";
 import {
   javaCommand,
   KOTLIN_CACHE_DIRECTORY,
+  KOTLIN_CRATE_DIRECTORY,
   KOTLIN_PRESET_DIRECTORY,
+  kotlinBinary,
+  kotlinFiles,
   kotlinNotices,
   parseJavaMajor
 } from "#src/kotlin.js";
@@ -49,7 +53,7 @@ import {
   staleRustFiles
 } from "#src/rust-config.js";
 import { probeRustTools, rustNotices } from "#src/rust.js";
-import { affectsLanguage } from "#src/scope.js";
+import { affectsLanguage, toolFiles } from "#src/scope.js";
 import { snapshotStaged, writeBackFixes } from "#src/staged/fixes.js";
 import { rewritePaths } from "#src/staged/sync.js";
 import { materializeStagedTree } from "#src/staged/tree.js";
@@ -469,14 +473,41 @@ function findConsumerDetekt() {
   return shallowest ? path.resolve(shallowest) : undefined;
 }
 
-async function prepareKotlin() {
-  const isPresetInstalled = existsSync(KOTLIN_TOOLS_FILE);
-  if (!isPresetInstalled) {
-    return {
-      notices: ["avi12-lint: lint-config kotlin-config is not installed, so ktlint and detekt were skipped"]
-    };
+const OWN_KOTLIN_CRATE = fileURLToPath(new URL("../../../crates/kotlin-lint", import.meta.url));
+
+/** The native linter's binary, built with cargo only when it is missing; `{ error }` says why there is none. */
+function prepareKotlinBinary() {
+  const located = kotlinBinary({
+    crateDirectories: [path.resolve(KOTLIN_CRATE_DIRECTORY), OWN_KOTLIN_CRATE],
+    hasFile: existsSync,
+    platform: process.platform
+  });
+  if (located.binary) {
+    return located;
   }
 
+  if (!located.buildCrate) {
+    return { isMissing: true };
+  }
+
+  const build = spawnSync(
+    "cargo",
+    ["build", "--release", "--quiet", "--manifest-path", path.join(located.buildCrate, "Cargo.toml")],
+    { encoding: "utf8" }
+  );
+  if (build.error || build.status !== 0) {
+    return { error: build.error?.message ?? build.stderr.trim().split("\n").at(-1) ?? "cargo failed" };
+  }
+
+  return kotlinBinary({
+    crateDirectories: [located.buildCrate],
+    hasFile: existsSync,
+    platform: process.platform
+  });
+}
+
+/** The optional ktlint fallback for the rules that are not native yet: `{ java, ktlint }` or the notices saying why not. */
+async function prepareKtlintFallback() {
   const java = javaCommand(process.env);
   const probe = spawnSync(java, ["-version"], { encoding: "utf8" });
   const javaMajor = probe.error ? undefined : parseJavaMajor(`${probe.stderr}${probe.stdout}`);
@@ -486,38 +517,56 @@ async function prepareKotlin() {
   }
 
   try {
-    const { ktlint, detekt } = JSON.parse(readFileSync(KOTLIN_TOOLS_FILE, "utf8"));
-    const [ktlintJar, detektJar] = await Promise.all(
-      [ktlint, detekt].map(tool =>
-        ensureTool({
-          tool,
-          cacheDirectory: KOTLIN_CACHE_DIRECTORY
-        })
-      )
-    );
+    const { ktlint } = JSON.parse(readFileSync(KOTLIN_TOOLS_FILE, "utf8"));
+    const jar = await ensureTool({
+      tool: ktlint,
+      cacheDirectory: KOTLIN_CACHE_DIRECTORY
+    });
     return {
       notices: [],
-      kotlin: {
-        java,
-        tools: {
-          ktlint: path.resolve(ktlintJar),
-          detekt: path.resolve(detektJar)
-        },
-        presetDirectory: path.resolve(KOTLIN_PRESET_DIRECTORY),
-        consumerDetekt: findConsumerDetekt(),
-        projectFiles: listProjectFiles(),
-        isTypeResolved: process.env["AVI12_LINT_KOTLIN_TYPES"] !== "0"
-      }
+      java,
+      ktlint: path.resolve(jar)
     };
   } catch (error) {
-    const toolError = error instanceof Error ? error.message : String(error);
     return {
       notices: kotlinNotices({
         javaMajor,
-        toolError
+        toolError: error instanceof Error ? error.message : String(error)
       })
     };
   }
+}
+
+async function prepareKotlin() {
+  const isPresetInstalled = existsSync(KOTLIN_TOOLS_FILE);
+  if (!isPresetInstalled) {
+    return {
+      notices: ["avi12-lint: lint-config kotlin-config is not installed, so the Kotlin checks were skipped"]
+    };
+  }
+
+  const native = prepareKotlinBinary();
+  if (!native.binary) {
+    return {
+      notices: kotlinNotices({
+        isBinaryMissing: native.isMissing,
+        buildError: native.error
+      })
+    };
+  }
+
+  const fallback = process.env["AVI12_LINT_KOTLIN_JVM"] === "0" ? { notices: [] } : await prepareKtlintFallback();
+  return {
+    notices: fallback.notices,
+    kotlin: {
+      binary: path.resolve(native.binary),
+      java: fallback.java,
+      ktlint: fallback.ktlint,
+      presetDirectory: path.resolve(KOTLIN_PRESET_DIRECTORY),
+      consumerDetekt: findConsumerDetekt(),
+      projectFiles: listProjectFiles()
+    }
+  };
 }
 
 const kotlinPreparation = isAffected("kotlin") ? await prepareKotlin() : { notices: [] };
@@ -648,6 +697,22 @@ function prepareCsharp() {
 }
 
 const csharpPreparation = isAffected("csharp") ? prepareCsharp() : { notices: [] };
+const isKotlinFix = args.includes("--fix") && Boolean(kotlinPreparation.kotlin);
+if (isKotlinFix) {
+  const fixed = fixKotlinFiles({
+    files: kotlinFiles(
+      toolFiles({
+        tool: "kotlin",
+        changedFiles: files
+      }) ?? listProjectFiles()
+    ).filter(existsSync),
+    read: file => readFileSync(file, "utf8"),
+    write: (file, text) => writeFileSync(file, text)
+  });
+  if (fixed.length > 0) {
+    console.log(`avi12-lint: kotlin: fixed trailing spaces, blank lines and final newline in ${fixed.join(", ")}`);
+  }
+}
 
 const steps = plan({
   hasFile: existsSync,

@@ -1,44 +1,50 @@
-import { isIgnoredPath, LANGUAGE_PATTERNS } from "./languages.js";
+import path from "node:path";
 
-/** The JVM flags both tools run with: a modest heap and the serial collector, the cheapest for a short run. */
-export const KOTLIN_JVM_FLAGS = ["-Xmx768m", "-XX:+UseSerialGC"];
+import { isIgnoredPath, LANGUAGE_PATTERNS } from "./languages.js";
 
 /** The preset package a consumer installs; `avi12-lint` reads its `.editorconfig`, `detekt.yml` and `tools.json`. */
 export const KOTLIN_PRESET_DIRECTORY = "node_modules/lint-config/packages/kotlin-config";
 
-/** Where the CLI jars are cached, under the repo's own `.verify` folder. */
+/** Where the optional ktlint jar and the native linter's input list are cached, under the repo's own `.verify` folder. */
 export const KOTLIN_CACHE_DIRECTORY = ".verify/kotlin-tools";
 
-/** Kotlin scripts (`build.gradle.kts`): detekt's type resolution crashes on them, so only ktlint reads them. */
-const SCRIPT_PATTERN = /\.kts$/;
+/** Where the native linter's input list is written: one path per line, read through its `@file` syntax. */
+export const KOTLIN_INPUT_FILE = `${KOTLIN_CACHE_DIRECTORY}/kotlin-lint-input.txt`;
 
-/** Where detekt's input list is written: one argument per line, read through the `@file` syntax. */
-export const DETEKT_ARGUMENT_FILE = `${KOTLIN_CACHE_DIRECTORY}/detekt-input.args`;
+/** The crate of the native linter, inside an installed `lint-config`. */
+export const KOTLIN_CRATE_DIRECTORY = "node_modules/lint-config/crates/kotlin-lint";
+
+/** The Java release ktlint 1.8 needs, for the optional fallback only. */
+export const MINIMUM_JAVA_VERSION = 17;
 
 /**
- * The detekt rules whose answer can depend on a declaration in another file (they read type information), so they only
- * give the same answer when one run sees every source. Every other rule reads one file alone and is correct in a chunk.
+ * The ktlint rules the native linter checks. The optional ktlint jar runs every other rule, so a rule the native
+ * linter does not port yet still reports, and a new ktlint rule is covered by default.
  */
-export const TYPE_BOUND_RULES = [
-  "CanBeNonNullable",
-  "RedundantSuspendModifier",
-  "SuspendFunWithFlowReturnType",
-  "UnnecessaryLet",
-  "UnsafeCallOnNullableType",
-  "UnsafeCast",
-  "UnusedParameter",
-  "UnusedPrivateMember",
-  "UnusedPrivateProperty"
+export const NATIVE_KTLINT_RULES = [
+  "class-naming",
+  "filename",
+  "final-newline",
+  "function-naming",
+  "import-ordering",
+  "max-line-length",
+  "no-blank-line-before-rbrace",
+  "no-consecutive-blank-lines",
+  "no-empty-first-line-in-class-body",
+  "no-empty-first-line-in-method-block",
+  "no-multi-spaces",
+  "no-semi",
+  "no-trailing-spaces",
+  "no-unused-imports",
+  "no-wildcard-imports",
+  "package-name",
+  "property-naming"
 ];
 
-/** The most files one detekt run reads when the rules are split: a run's heap grows with its files (measured: 1,500 files need over 768 MB, 400 fit). */
-export const DETEKT_CHUNK_FILES = 400;
-
-/** How many detekt runs go at once; each keeps its own small heap, so two use the cores without the memory of one big run. */
-export const DETEKT_CONCURRENCY = 2;
-
-/** The Java release ktlint 1.8 needs. */
-export const MINIMUM_JAVA_VERSION = 17;
+/** Kotlin scripts (`build.gradle.kts`) are linted like sources by the native linter and by ktlint. */
+export function kotlinFiles(candidates) {
+  return candidates.filter(file => LANGUAGE_PATTERNS.kotlin.test(file) && !isIgnoredPath(file));
+}
 
 /**
  * Reads the Java major version from the text `java -version` prints (`version "24.0.2"` or the old `"1.8.0_392"`);
@@ -61,184 +67,119 @@ export function javaCommand(env) {
   return home ? `${home.replace(/[\\/]+$/, "")}/bin/java` : "java";
 }
 
-function javaArguments({ jar, tail }) {
-  return [...KOTLIN_JVM_FLAGS, "-jar", jar, ...tail];
-}
+/**
+ * Where the native linter's release binary is, or the crate to build when it is missing. `crateDirectories` are the
+ * candidates in order (the installed package, then the one next to this module); `hasFile` answers for a path.
+ * Gives `{ binary }` for a built one, `{ buildCrate }` for the first crate whose manifest exists, or `{}`. Pure.
+ */
+export function kotlinBinary({ crateDirectories, hasFile, platform }) {
+  const name = platform === "win32" ? "kotlin-lint.exe" : "kotlin-lint";
+  const crates = crateDirectories.filter(directory => hasFile(path.join(directory, "Cargo.toml")));
+  const built = crates.map(directory => path.join(directory, "target", "release", name)).find(file => hasFile(file));
+  if (built) {
+    return { binary: built };
+  }
 
-/** Splits `items` into the fewest slices of at most `size`, of about equal length and in order, so neighbours stay together. Pure. */
-function chunked({ items, size }) {
-  const count = Math.max(1, Math.ceil(items.length / size));
-  const length = Math.ceil(items.length / count);
-  return Array.from({ length: count }, (_, index) => items.slice(index * length, (index + 1) * length)).filter(
-    slice => slice.length > 0
-  );
-}
-
-function isSource(file) {
-  return !SCRIPT_PATTERN.test(file);
-}
-
-function kotlinFiles(candidates) {
-  return candidates.filter(file => LANGUAGE_PATTERNS.kotlin.test(file) && !isIgnoredPath(file));
+  return crates[0] ? { buildCrate: crates[0] } : {};
 }
 
 /**
- * The ktlint and detekt steps for a repo that holds Kotlin, or none when `changedFiles` has no Kotlin file.
- * `java` is the command, `tools` the jar paths `{ ktlint, detekt }`, `presetDirectory` the shared preset and
- * `consumerDetekt` the repo's own `detekt.yml` (layered over the preset, so it wins). ktlint checks, or formats with
- * `isFix`, and reads the preset's `.editorconfig` as its default; detekt never autocorrects and is given the
- * detekt jar as its classpath (unless `isTypeResolved` is false, which is faster), so the rules that need type
- * resolution run on the Kotlin standard library. Both are serial, so one JVM runs at a time. ktlint is given the files
- * in batches that fit the command line; detekt runs once, with its list in `argumentFile` (`{ path, text }`, which the
- * runner writes first), because type resolution only sees the files of its own run, so it reads every source of
- * `projectFiles` once any source changed. ktlint reads the `changedFiles` or else every `projectFiles` (the repo's own files, so ignored trees are never walked), minus build, dependency,
- * generated and vendored folders; with none the steps are skipped, and detekt is skipped when none is a source (a `.kts` script is not). Pure.
+ * The Kotlin steps for a repo that holds Kotlin, or none when `changedFiles` has no Kotlin file.
+ * The native step runs `binary` once over every file (it parses each once and checks them in parallel), with the
+ * preset directory and the consumer's own `detekt.yml` layered over it, its list in `KOTLIN_INPUT_FILE` (the runner
+ * writes it first). detekt's type-bound rules are not ported (the real tool reports none without a classpath), so
+ * no detekt jar runs. When `ktlint` (the jar path) and `java` are given, ONE optional fallback step runs ktlint
+ * restricted to every rule `NATIVE_KTLINT_RULES` does not name, in batches that fit the command line; it never
+ * formats, because the native fixer owns the safe fixes (`fixKotlinText`). Pure.
  */
-export function kotlinSteps({
-  java,
-  tools,
-  presetDirectory,
-  consumerDetekt,
-  projectFiles,
-  changedFiles,
-  isFix,
-  isTypeResolved = true,
-  isFull = false
-}) {
+export function kotlinSteps({ binary, java, ktlint, presetDirectory, consumerDetekt, projectFiles, changedFiles }) {
   const files = kotlinFiles(changedFiles ?? projectFiles);
-  const isSkipped = files.length === 0;
-  if (isSkipped) {
+  if (files.length === 0) {
     return [];
   }
 
-  const ktlintHead = [
-    java,
-    ...javaArguments({
-      jar: tools.ktlint,
-      tail: [`--editorconfig=${presetDirectory}/.editorconfig`, "--relative", ...(isFix ? ["--format"] : [])]
-    })
-  ];
-  const detektConfig = [`${presetDirectory}/detekt.yml`, ...(consumerDetekt ? [consumerDetekt] : [])].join(",");
-  const detektHead = [
-    java,
-    ...javaArguments({
-      jar: tools.detekt,
-      tail: [
-        "--parallel",
-        "--build-upon-default-config",
-        "--config",
-        detektConfig,
-        ...(isTypeResolved ? ["--classpath", tools.detekt] : [])
-      ]
-    })
-  ];
-  const ktlintStep = {
-    name: "ktlint",
-    command: [...ktlintHead, ...files],
-    split: {
-      head: ktlintHead,
-      files,
-      tail: []
+  const nativeStep = {
+    name: "kotlin-lint",
+    command: [
+      binary,
+      "--config-dir",
+      presetDirectory,
+      ...(consumerDetekt ? ["--detekt-config", consumerDetekt] : []),
+      `@${KOTLIN_INPUT_FILE}`
+    ],
+    argumentFile: {
+      path: KOTLIN_INPUT_FILE,
+      text: `${files.join("\n")}\n`
     },
     env: {},
     isDirect: true,
-    reporter: "ktlint",
+    reporter: "native",
     family: "kotlin",
     isGuarded: true,
     isParallel: false
   };
-  // Without a changed source there is nothing for detekt to say, and it crashes on an empty input list
-  const hasSource = files.some(isSource);
-  if (!hasSource) {
-    return [ktlintStep];
+  if (!ktlint || !java) {
+    return [nativeStep];
   }
 
-  const detektStep = {
-    env: {},
-    isDirect: true,
-    reporter: "detekt",
-    family: "kotlin",
-    isGuarded: true,
-    isParallel: false
-  };
-  const changedSources = files.filter(isSource);
-  const everySource = [...new Set([...changedSources, ...kotlinFiles(projectFiles).filter(isSource)])];
-  const isSmall = everySource.length <= DETEKT_CHUNK_FILES;
-  if (isSmall) {
-    const all = everySource;
-    return [
-      ktlintStep,
-      {
-        ...detektStep,
-        name: "detekt",
-        command: [...detektHead, `@${DETEKT_ARGUMENT_FILE}`],
-        argumentFile: {
-          path: DETEKT_ARGUMENT_FILE,
-          text: `--input\n${all.join(",")}\n`
-        }
-      }
-    ];
-  }
-
-  // A large project: the file-local rules run in chunks of the changed files (or of every file), two runs at once;
-  // the rules that read other files' declarations run once over every source, and only on a full run
-  const isTyped = isFull || !changedFiles;
-  const chunks = chunked({
-    items: isTyped ? everySource : changedSources,
-    size: DETEKT_CHUNK_FILES
-  });
-  const argumentFiles = chunks.map((chunk, index) => ({
-    path: `${KOTLIN_CACHE_DIRECTORY}/detekt-chunk-${index}.args`,
-    text: `--input\n${chunk.join(",")}\n`
-  }));
-  const chunkStep = {
-    ...detektStep,
-    name: "detekt",
-    commands: argumentFiles.map(({ path }) => [...detektHead, `@${path}`]),
-    argumentFiles,
-    concurrency: DETEKT_CONCURRENCY,
-    rules: {
-      mode: "except",
-      names: TYPE_BOUND_RULES
-    }
-  };
-  if (!isTyped) {
-    return [ktlintStep, chunkStep];
-  }
-
+  const head = [
+    java,
+    "-Xmx768m",
+    "-XX:+UseSerialGC",
+    "-jar",
+    ktlint,
+    `--editorconfig=${presetDirectory}/.editorconfig`,
+    "--relative"
+  ];
   return [
-    ktlintStep,
-    chunkStep,
+    nativeStep,
     {
-      ...detektStep,
-      name: "detekt-types",
-      command: [...detektHead, `@${DETEKT_ARGUMENT_FILE}`],
-      argumentFile: {
-        path: DETEKT_ARGUMENT_FILE,
-        text: `--input\n${everySource.join(",")}\n`
+      name: "ktlint",
+      command: [...head, ...files],
+      split: {
+        head,
+        files,
+        tail: []
       },
+      env: {},
+      isDirect: true,
+      reporter: "ktlint",
+      family: "kotlin",
+      isGuarded: true,
+      isParallel: false,
       rules: {
-        mode: "only",
-        names: TYPE_BOUND_RULES
+        mode: "except",
+        names: NATIVE_KTLINT_RULES
       }
     }
   ];
 }
 
 /**
- * What `avi12-lint` says when Kotlin cannot be checked: no Java 17 or newer (`javaMajor` undefined or too old), or a
- * jar that could not be fetched (`toolError`). Pure.
+ * What `avi12-lint` says when part of the Kotlin checking is unavailable: the native linter could not be built
+ * (`buildError`, or `isBinaryMissing` when no crate was found either), or the optional ktlint fallback cannot run
+ * (`javaMajor` undefined or too old, or `toolError` for a jar that could not be fetched). Pure.
  */
-export function kotlinNotices({ javaMajor, toolError }) {
+export function kotlinNotices({ isBinaryMissing, buildError, javaMajor, toolError }) {
+  if (isBinaryMissing) {
+    return ["avi12-lint: the kotlin-lint crate was not found in lint-config, so the Kotlin checks were skipped"];
+  }
+
+  if (buildError) {
+    return [
+      `avi12-lint: kotlin-lint could not be built (${buildError}), so the Kotlin checks were skipped; install cargo`
+    ];
+  }
+
   const isJavaTooOld = javaMajor === undefined || javaMajor < MINIMUM_JAVA_VERSION;
   if (isJavaTooOld) {
     const found = javaMajor === undefined ? "none was found" : `Java ${javaMajor} was found`;
     return [
-      `avi12-lint: ktlint and detekt need Java ${MINIMUM_JAVA_VERSION} or newer (${found} on the PATH or in JAVA_HOME), so the Kotlin checks were skipped; install a JRE`
+      `avi12-lint: ktlint's rules not yet native (indent, wrapping, spacing) need Java ${MINIMUM_JAVA_VERSION} or newer (${found}), so they were skipped`
     ];
   }
 
   return toolError
-    ? [`avi12-lint: the Kotlin tools could not be prepared (${toolError}), so ktlint and detekt were skipped`]
+    ? [`avi12-lint: ktlint could not be prepared (${toolError}), so the rules not yet native were skipped`]
     : [];
 }

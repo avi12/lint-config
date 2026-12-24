@@ -51,8 +51,9 @@ const STYLE_PATTERN = /\.(?:css|svelte|vue|html)$/;
  * skipped when neither `changedFiles` nor `removedFiles` holds a type input. With `isStaged`, type-aware oxlint
  * also checks the whole project, without fixing. fallow has no file list: it is planned only with `fallowBase` (a git ref), through its
  * own changed-files mode `fallow audit --base <ref>`, so a staged run, which has no base, leaves it out.
- * `kotlin` (`{ java, tools, presetDirectory, consumerDetekt }`, see `kotlinSteps`) adds the ktlint and detekt steps; the
- * runner passes it only when Java and the jars are ready.
+ * `kotlin` (`{ binary, java, ktlint, presetDirectory, consumerDetekt, projectFiles }`, see `kotlinSteps`) adds the
+ * native kotlin-lint step and, when Java and the jar are ready, the ktlint fallback for the rules not yet native; the
+ * runner passes it only when the native binary is ready.
  * `rust` (`{ roots, tools, env, cwd }`, see `rustSteps`) adds the cargo fmt, clippy, machete and deny steps.
  * `cpp` (`{ files, local, tools, env, cwd }`, see `cppSteps`) adds the clang-format step and the clang-tidy step.
  * `csharp` (`{ targets, tools, env, cwd }`, see `csharpSteps`) adds the dotnet format and dotnet build steps.
@@ -316,9 +317,7 @@ export function plan({
         changedFiles: toolFiles({
           tool: "kotlin",
           changedFiles
-        }),
-        isFix,
-        isFull: isFallowFull
+        })
       })
     );
   }
