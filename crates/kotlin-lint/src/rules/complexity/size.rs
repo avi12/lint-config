@@ -131,6 +131,16 @@ impl TooManyFunctions {
     }
 }
 
+/// Where detekt puts a file's finding: its package line, else its first declaration.
+fn package_or_first(root: Node<'_>) -> usize {
+    let mut cursor = root.walk();
+    let found = root.named_children(&mut cursor).find(|child| {
+        !matches!(child.kind(), "file_annotation" | "import" | "shebang")
+            && !child.kind().contains("comment")
+    });
+    found.map_or(0, |child| child.start_byte())
+}
+
 impl Rule for TooManyFunctions {
     fn id(&self) -> &'static str {
         "TooManyFunctions"
@@ -157,7 +167,7 @@ impl Rule for TooManyFunctions {
         let top_level = self.count(file, root);
         if top_level >= self.in_files {
             report.report_at(
-                0,
+                package_or_first(root),
                 format!(
                     "File '{}' with '{top_level}' functions detected. Defined threshold inside \
                      files is set to '{}'",

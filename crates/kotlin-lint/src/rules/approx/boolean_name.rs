@@ -41,6 +41,9 @@ fn operator_of<'file>(file: &'file SourceFile, node: Node<'_>) -> &'file str {
 /// Whether the value can only be a Boolean, whatever the names in it are.
 fn is_boolean_value(file: &SourceFile, value: Node<'_>) -> bool {
     match value.kind() {
+        "parenthesized_expression" => value
+            .named_child(0)
+            .is_some_and(|inner| is_boolean_value(file, inner)),
         "in_expression" | "is_expression" => true,
         "unary_expression" => {
             let text = file.text_of(value);
@@ -68,7 +71,7 @@ fn is_boolean_type(file: &SourceFile, declaration: Node<'_>) -> Option<bool> {
 
 /// The name node of a declaration that is a Boolean property.
 fn boolean_property<'tree>(file: &SourceFile, node: Node<'tree>) -> Option<Node<'tree>> {
-    if has_modifier(file, node, "override") {
+    if has_modifier(file, node, "override") || has_modifier(file, node, "const") {
         return None;
     }
     if node.kind() == "class_parameter" {

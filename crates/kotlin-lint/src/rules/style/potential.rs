@@ -70,7 +70,8 @@ impl Rule for LateinitUsage {
         each_node(file.root(), &mut |node| {
             let is_lateinit =
                 node.kind() == "property_declaration" && has_modifier(file, node, "lateinit");
-            if is_lateinit && !self.is_excluded(file, node) {
+            let is_visited = ancestor_of_kind(node, &["property_declaration"]).is_none();
+            if is_lateinit && is_visited && !self.is_excluded(file, node) {
                 report.report_at(node.start_byte(), "Usages of lateinit should be avoided.");
             }
         });

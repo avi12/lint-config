@@ -2,7 +2,7 @@
 
 use tree_sitter::Node;
 
-use super::shared::{child_of_kind, code_children, each_node, has_modifier};
+use super::shared::{ancestor_of_kind, child_of_kind, code_children, each_node, has_modifier};
 use crate::config::Config;
 use crate::finding::Tool;
 use crate::pattern::Pattern;
@@ -55,7 +55,10 @@ fn function(context: &EmptyContext<'_>, node: Node<'_>) -> Option<usize> {
     if !is_function || is_skipped {
         return None;
     }
-    let body = child_of_kind(node, "function_body")?;
+    // A function with a body in an interface is a default, which detekt leaves alone
+    let is_default = ancestor_of_kind(node, &["class_declaration"])
+        .is_some_and(|class| child_of_kind(class, "interface").is_some());
+    let body = child_of_kind(node, "function_body").filter(|_| !is_default)?;
     blank(child_of_kind(body, "block"), &["block"])
 }
 
@@ -160,7 +163,7 @@ fn secondary_constructor(_: &EmptyContext<'_>, node: Node<'_>) -> Option<usize> 
     blank(child_of_kind(node, "block"), &["block"])
 }
 
-fn default_constructor(_: &EmptyContext<'_>, node: Node<'_>) -> Option<usize> {
+fn default_constructor(context: &EmptyContext<'_>, node: Node<'_>) -> Option<usize> {
     if node.kind() != "primary_constructor" {
         return None;
     }
@@ -169,7 +172,17 @@ fn default_constructor(_: &EmptyContext<'_>, node: Node<'_>) -> Option<usize> {
         .iter()
         .all(|child| matches!(child.kind(), "(" | ")"));
     let is_plain = child_of_kind(node, "modifiers").is_none();
-    (!has_parameters && is_plain).then(|| node.start_byte())
+    // `expect` and `actual` classes need the explicit constructor
+    let is_multiplatform = node.parent().is_some_and(|class| {
+        ["expect", "actual"]
+            .iter()
+            .any(|word| has_modifier(context.file, class, word))
+    });
+    // A secondary constructor that delegates to `this()` calls it
+    let is_called = node
+        .parent()
+        .is_some_and(|class| context.file.text_of(class).contains(": this()"));
+    (!has_parameters && is_plain && !is_multiplatform && !is_called).then(|| node.start_byte())
 }
 
 /// The rules of the family, each with how it finds an empty block.

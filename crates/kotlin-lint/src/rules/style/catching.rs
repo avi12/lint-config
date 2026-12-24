@@ -2,6 +2,7 @@
 
 use tree_sitter::Node;
 
+use super::caught_names::{is_in_template, is_jdk_type};
 use super::shared::{ancestor_of_kind, child_of_kind, code_children, each_node, is_test_path};
 use crate::config::Config;
 use crate::finding::Tool;
@@ -125,7 +126,7 @@ fn swallowed(rule: &CatchRule, file: &SourceFile, caught: &Catch<'_, '_>, report
         return;
     }
     let uses = references(file, caught.body, &name);
-    let mut is_swallowed = uses.is_empty();
+    let mut is_swallowed = uses.is_empty() && !is_in_template(file.text_of(caught.body), &name);
     each_node(caught.body, &mut |node| {
         if node.kind() != "throw_expression" {
             return;
@@ -162,7 +163,17 @@ fn rethrow(_: &CatchRule, file: &SourceFile, caught: &Catch<'_, '_>, report: &mu
     let Some((throw, value)) = thrown(caught.first_statement()) else {
         return;
     };
-    if value.kind() == "identifier" && file.text_of(value) == caught.name_text(file) {
+    // Only the last catches of a `try` count: an earlier rethrow keeps what follows from catching it
+    let block = caught.body.parent();
+    let is_followed_by_work = std::iter::successors(block, Node::next_named_sibling)
+        .skip(1)
+        .filter_map(|node| Catch::parse(file, node))
+        .any(|later| {
+            thrown(later.first_statement())
+                .is_none_or(|(_, value)| file.text_of(value) != later.name_text(file))
+        });
+    let is_same = value.kind() == "identifier" && file.text_of(value) == caught.name_text(file);
+    if is_same && !is_followed_by_work {
         report.report_at(
             throw.start_byte(),
             "Do not rethrow a caught exception of the same type.",
@@ -184,10 +195,15 @@ fn wrapped_same_type(
             .child(0)
             .is_some_and(|callee| file.text_of(callee) == caught.type_text);
     let name = caught.name_text(file);
+    // Only the lone argument counts: with a message beside it the new instance says more
     let is_wrapping = child_of_kind(call, "value_arguments").is_some_and(|arguments| {
-        code_children(arguments)
-            .iter()
-            .any(|argument| argument.kind() == "value_argument" && file.text_of(*argument) == name)
+        let mut passed = code_children(arguments)
+            .into_iter()
+            .filter(|argument| argument.kind() == "value_argument");
+        passed
+            .next()
+            .is_some_and(|argument| file.text_of(argument) == name)
+            && passed.next().is_none()
     });
     if is_same_type && is_wrapping {
         report.report_at(
@@ -201,7 +217,10 @@ fn instance_of(_: &CatchRule, file: &SourceFile, caught: &Catch<'_, '_>, report:
     let name = caught.name_text(file);
     each_node(caught.body, &mut |node| {
         let is_check = node.kind() == "is_expression"
-            && node.child(0).is_some_and(|left| file.text_of(left) == name);
+            && node.child(0).is_some_and(|left| file.text_of(left) == name)
+            && node
+                .named_child(1)
+                .is_some_and(|checked| !is_jdk_type(file, file.text_of(checked)));
         if is_check {
             report.report_at(
                 node.start_byte(),

@@ -3,6 +3,7 @@
 mod braces;
 mod calls;
 mod catching;
+mod caught_names;
 mod classes;
 mod constants;
 mod docs;

@@ -93,10 +93,12 @@ fn is_checked(file: &SourceFile, node: Node<'_>) -> bool {
         node.children(&mut cursor)
             .any(|child| child.kind() == "function_body")
     };
-    let is_main = node
+    let is_entry_place = node
         .parent()
         .is_some_and(|parent| parent.kind() == "source_file")
-        && identifier_of(node).is_some_and(|name| file.text_of(name) == "main");
+        || is_annotated_with(file, node, "JvmStatic");
+    let is_main =
+        is_entry_place && identifier_of(node).is_some_and(|name| file.text_of(name) == "main");
     has_body
         && !is_main
         && !is_in_interface(node)

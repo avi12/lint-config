@@ -3,11 +3,19 @@
 use super::declaration::{Kind, Owner};
 use super::function::is_excluded;
 use super::walk::declarations;
-use super::{Named, Options, Report, Rule, SourceFile};
+use super::{Named, Options, Report, Rule, SourceFile, is_nested_in};
 
 const NAMES: &str = "[A-Za-z][_A-Za-z0-9]*";
 const PRIVATE_NAMES: &str = "(_)?[A-Za-z][_A-Za-z0-9]*";
 const UNDERSCORE: &str = "_";
+const PROPERTY: &[&str] = &["property_declaration"];
+/// Where `VariableNaming` leaves the names to the object's own rule.
+const OUTSIDE_VARIABLES: &[&str] = &[
+    "property_declaration",
+    "object_declaration",
+    "companion_object",
+    "object_literal",
+];
 
 pub(super) fn rules() -> Vec<Box<dyn Rule>> {
     vec![
@@ -25,7 +33,8 @@ fn variable_naming(file: &SourceFile, report: &mut Report<'_>, options: &Options
     for declaration in declarations(file) {
         let is_variable = declaration.kind == Kind::Property
             && matches!(declaration.owner, Owner::Class | Owner::Local)
-            && !declaration.is_override();
+            && !declaration.is_override()
+            && !is_nested_in(declaration.node, OUTSIDE_VARIABLES);
         let name = declaration.text(file);
         if !is_variable || name == UNDERSCORE || is_excluded(options, &declaration) {
             continue;
@@ -125,5 +134,8 @@ fn is_variable_length_checked(
     declaration: &super::declaration::Declaration<'_>,
     name: &str,
 ) -> bool {
-    declaration.kind == Kind::Property && !declaration.is_override() && name != UNDERSCORE
+    declaration.kind == Kind::Property
+        && !declaration.is_override()
+        && name != UNDERSCORE
+        && !is_nested_in(declaration.node, PROPERTY)
 }

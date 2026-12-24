@@ -122,7 +122,7 @@ impl Rule for UnnecessaryLet {
                 .sum();
             let is_single_call = matches!(body.as_slice(), [only] if starts_at(file, *only, name));
             let message = match (found.is_safe, count) {
-                (true, 0) if is_result_unused(node) => {
+                (true, 0) if found.is_on_name && is_result_unused(node) => {
                     "let expression can be replaced with a simple if"
                 }
                 (true, 1) if is_single_call => "let expression can be omitted",

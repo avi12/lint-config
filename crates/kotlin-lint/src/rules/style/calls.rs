@@ -253,7 +253,13 @@ fn default_locale(_: &NodeRule, file: &SourceFile, node: Node<'_>, report: &mut 
             .into_iter()
             .find(|child| child.kind() == "value_argument")
     });
-    if first.is_some_and(|argument| !file.text_of(argument).contains("Locale")) {
+    // detekt takes only a written format string for one
+    let is_literal = first.is_some_and(|argument| {
+        code_children(argument)
+            .first()
+            .is_some_and(|value| value.kind().ends_with("string_literal"))
+    });
+    if is_literal {
         report.report_at(
             node.start_byte(),
             "Implicit default locale used for string formatting.",

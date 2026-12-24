@@ -38,6 +38,20 @@ const TEST_FOLDERS: &[&str] = &[
     "iosTest",
 ];
 
+/// The kinds of a class or an object.
+const CLASS_LIKE: &[&str] = &[
+    "class_declaration",
+    "object_declaration",
+    "companion_object",
+    "object_literal",
+];
+
+/// Whether `node` lies in a node of one of `kinds`: detekt's naming visitors do not descend into what they check.
+fn is_nested_in(node: tree_sitter::Node<'_>, kinds: &[&str]) -> bool {
+    std::iter::successors(node.parent(), tree_sitter::Node::parent)
+        .any(|above| kinds.contains(&above.kind()))
+}
+
 /// Whether a folder named like one of `folders` lies on `path`.
 fn is_in_folder(path: &str, folders: &[&str]) -> bool {
     let mut parts = path.split(['/', '\\']).collect::<Vec<_>>();

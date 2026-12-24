@@ -23,9 +23,12 @@ impl Rule for UnsafeCallOnNullableType {
             return;
         }
         walk(file.root(), &mut |node| {
-            if node.kind() == "unary_expression" && file.text_of(node).ends_with("!!") {
+            let text = file.text_of(node);
+            if node.kind() == "unary_expression" && text.ends_with("!!") {
+                // The grammar reads `!a!!` as `(!a)!!`; the compiler's `!!` starts at `a`
+                let prefix = text.len() - text.trim_start_matches(['!', '-', '+', ' ']).len();
                 report.report_at(
-                    node.start_byte(),
+                    node.start_byte() + prefix,
                     "Calling !! on a nullable type will throw a NullPointerException at runtime in case the value is null. It should be avoided.",
                 );
             }

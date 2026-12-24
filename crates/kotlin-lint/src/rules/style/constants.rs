@@ -74,7 +74,7 @@ impl Rule for MayBeConst {
                 && is_constant_scope(node)
                 && child_of_kind(node, "val").is_some()
                 && child_of_kind(node, "getter").is_none();
-            let is_excluded = ["const", "override", "lateinit"]
+            let is_excluded = ["const", "override", "lateinit", "actual"]
                 .iter()
                 .any(|word| has_modifier(file, node, word))
                 || has_annotation(file, node, "JvmStatic");

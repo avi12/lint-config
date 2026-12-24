@@ -2,7 +2,7 @@
 
 use super::declaration::{Kind, Owner};
 use super::walk::declarations;
-use super::{Named, Options, Report, Rule, SourceFile};
+use super::{CLASS_LIKE, Named, Options, Report, Rule, SourceFile, is_nested_in};
 
 pub(super) fn rules() -> Vec<Box<dyn Rule>> {
     vec![
@@ -16,7 +16,9 @@ pub(super) fn rules() -> Vec<Box<dyn Rule>> {
 fn class_naming(file: &SourceFile, report: &mut Report<'_>, options: &Options<'_>) {
     let pattern = options.pattern("classPattern", "[A-Z][a-zA-Z0-9]*");
     for declaration in declarations(file) {
-        if !declaration.kind.is_class_like() || pattern.is_match(declaration.text(file)) {
+        let is_checked =
+            declaration.kind.is_class_like() && !is_nested_in(declaration.node, CLASS_LIKE);
+        if !is_checked || pattern.is_match(declaration.text(file)) {
             continue;
         }
         report.report_at(
@@ -89,7 +91,7 @@ fn matching_declaration_name(file: &SourceFile, report: &mut Report<'_>, options
         .iter()
         .find(|declaration| declaration.owner == Owner::File)
         .is_some_and(|declaration| declaration.node.id() == only.node.id());
-    let stem = file_stem(&file.path);
+    let stem = platformless(file_stem(&file.path));
     let is_aliased = top_level()
         .any(|declaration| declaration.kind == Kind::TypeAlias && declaration.plain(file) == stem);
     let name = only.plain(file);
@@ -100,6 +102,17 @@ fn matching_declaration_name(file: &SourceFile, report: &mut Report<'_>, options
         only.name.start_byte(),
         format!("The file name '{stem}' does not match the name of the single top-level declaration '{name}'."),
     );
+}
+
+/// The multiplatform targets a file name may end in, as in `MyClass.jvm.kt`.
+const PLATFORMS: [&str; 9] = [
+    "ios", "android", "js", "jvm", "native", "iosArm64", "iosX64", "macosX64", "mingwX64",
+];
+
+fn platformless(stem: &str) -> &str {
+    stem.rsplit_once('.')
+        .filter(|(_, target)| PLATFORMS.contains(target))
+        .map_or(stem, |(name, _)| name)
 }
 
 /// The file's name without its folder and its `.kt` or `.kts` suffix.
