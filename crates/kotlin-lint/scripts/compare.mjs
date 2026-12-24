@@ -60,7 +60,9 @@ const KTLINT = /^(.+?):(\d+):(\d+): (.*) \(standard:([\w-]+)\)$/;
 const DETEKT = /^(.+?):(\d+):(\d+): (.*) \[(\w+)\]$/;
 const run = (command, args, okCodes) => {
   const result = spawnSync(command, args, { encoding: "utf8", maxBuffer: 1 << 28 });
-  if (result.error || !okCodes.includes(result.status)) {
+  // ktlint ends with 1 both for findings and for a crash
+  const hasCrashed = /^Exception in thread "main"/m.test(result.stderr ?? "");
+  if (result.error || hasCrashed || !okCodes.includes(result.status)) {
     console.error(`${command} failed (${result.error?.message ?? `exit ${result.status}`})\n${(result.stderr ?? "").slice(-2000)}`);
     process.exit(2);
   }
