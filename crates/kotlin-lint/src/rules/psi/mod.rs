@@ -20,7 +20,7 @@ use crate::source::SourceFile;
 const SCRIPT_EXTENSION: &str = ".kts";
 
 /// Whether the file at `path` is a Kotlin script.
-pub(in crate::rules) fn is_script(path: &str) -> bool {
+pub(crate) fn is_script(path: &str) -> bool {
     path.ends_with(SCRIPT_EXTENSION)
 }
 

@@ -14,7 +14,7 @@ export const KOTLIN_INPUT_FILE = `${KOTLIN_CACHE_DIRECTORY}/kotlin-lint-input.tx
 /** The crate of the native linter, inside an installed `lint-config`. */
 export const KOTLIN_CRATE_DIRECTORY = "node_modules/lint-config/crates/kotlin-lint";
 
-/** Kotlin scripts (`build.gradle.kts`) are linted like sources. */
+/** Kotlin scripts (`build.gradle.kts`) are files too; the linter holds them to ktlint's rules alone. */
 export function kotlinFiles(candidates) {
   return candidates.filter(file => LANGUAGE_PATTERNS.kotlin.test(file) && !isIgnoredPath(file));
 }

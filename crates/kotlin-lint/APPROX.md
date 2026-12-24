@@ -27,6 +27,8 @@ soft keywords as keywords everywhere; `src/soft_keywords.rs` hides those that ar
 Two of its misreadings remain, and the rules allow for them: the body of a class after `: Base by value {`
 comes out as a lambda, and `call<Type>(x)` as two comparisons.
 
+A Kotlin script (`.kts`) is held to ktlint's rules alone: detekt with a classpath crashes on one.
+
 ktlint's rules that depend on structure read `src/rules/psi` instead, a parser that gives the shape of
 Kotlin's own compiler. It says no to a file that is not valid Kotlin, on which these rules stay quiet, as
 ktlint reports the syntax error and nothing else.

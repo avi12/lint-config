@@ -52,3 +52,15 @@ fn naming_stops_at_what_it_has_checked() {
     assert_eq!(found(text, "ClassNaming"), [""; 0]);
     assert_eq!(found(text, "VariableMinLength"), [""; 0]);
 }
+
+#[test]
+fn a_script_is_not_held_to_the_rules_of_detekt() {
+    let text = "class Undocumented {\n  fun f(x: Int) = if (x > 1) 2 else 3\n}\n";
+    let has_detekt = |path: &str| {
+        lint_at(path, text, &Config::default())
+            .iter()
+            .any(|finding| finding.tool == kotlin_lint::finding::Tool::Detekt)
+    };
+    assert!(has_detekt("a.kt"));
+    assert!(!has_detekt("a.gradle.kts"));
+}

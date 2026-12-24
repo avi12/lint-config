@@ -124,10 +124,6 @@ impl Rule for NoNameShadowing {
     }
 
     fn check(&self, file: &SourceFile, report: &mut Report<'_>) {
-        // A script's top level is made of statements, not of members
-        if psi::is_script(&file.path) {
-            return;
-        }
         let Some(tree) = psi::tree_of(file) else {
             return;
         };

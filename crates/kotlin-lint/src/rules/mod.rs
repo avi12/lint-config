@@ -18,6 +18,7 @@ use crate::config::Config;
 use crate::finding::{Finding, Tool};
 use crate::source::SourceFile;
 use format::layout::advance_within;
+pub(crate) use psi::is_script;
 
 /// A check that reads one file and reports where it fails.
 pub trait Rule: Send + Sync {

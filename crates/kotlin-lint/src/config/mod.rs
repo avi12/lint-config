@@ -60,9 +60,12 @@ impl Config {
     pub fn is_rule_enabled(&self, rule: &dyn crate::rules::Rule, path: &str) -> bool {
         match rule.tool() {
             crate::finding::Tool::Ktlint => self.editorconfig.is_ktlint_rule_enabled(rule.id()),
+            // Detekt's type resolution, which the gate runs it with, crashes on a script, so none is held to its rules
             crate::finding::Tool::Detekt => {
-                self.detekt
-                    .is_enabled(rule.id(), path, rule.is_detekt_default_active())
+                !crate::rules::is_script(path)
+                    && self
+                        .detekt
+                        .is_enabled(rule.id(), path, rule.is_detekt_default_active())
             }
         }
     }
