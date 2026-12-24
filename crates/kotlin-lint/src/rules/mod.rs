@@ -7,10 +7,14 @@ mod ktlint;
 mod naming;
 mod psi;
 mod style;
+mod suppressions;
+
+pub(crate) use suppressions::suppressions_of;
 
 use crate::config::Config;
 use crate::finding::{Finding, Tool};
 use crate::source::SourceFile;
+use format::layout::advance_within;
 
 /// A check that reads one file and reports where it fails.
 pub trait Rule: Send + Sync {
@@ -56,17 +60,31 @@ impl<'a> Report<'a> {
         self.config
     }
 
-    /// Reports `message` at the byte `offset`.
+    /// The path of the file the report is about.
+    #[must_use]
+    pub fn path(&self) -> &'a str {
+        &self.file.path
+    }
+
+    /// Reports `message` at the byte `offset`, unless a `@Suppress` there hides the rule from ktlint.
     pub fn report_at(&mut self, offset: usize, message: impl Into<String>) {
-        let before = self.file.text.get(..offset).unwrap_or_default();
-        let line = before.matches('\n').count() + 1;
-        let line_start = before.rfind('\n').map_or(0, |index| index + 1);
-        let column = before.get(line_start..).unwrap_or_default().chars().count() + 1;
+        self.report_past(offset, 0, message);
+    }
+
+    /// Reports `message` so many UTF-16 `units` after the byte `offset`, line ends counting as one: a place no byte
+    /// stands for when it lies inside a character of two units.
+    pub fn report_past(&mut self, offset: usize, units: usize, message: impl Into<String>) {
+        let tool = self.rule.tool();
+        if tool == Tool::Ktlint && self.file.is_suppressed(self.rule.id(), offset) {
+            return;
+        }
+        let (byte, rest) = advance_within(&self.file.text, offset, units);
+        let (line, column) = self.file.position_of(byte);
         self.found.push(Finding {
             path: self.file.path.clone(),
             line,
-            column,
-            tool: self.rule.tool(),
+            column: column + rest,
+            tool,
             rule: self.rule.id(),
             message: message.into(),
         });

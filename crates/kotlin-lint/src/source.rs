@@ -1,11 +1,13 @@
 //! A parsed file: its text, its syntax tree and the places rules keep asking about.
 
-use std::cell::RefCell;
+use std::cell::{OnceCell, RefCell};
 use std::ops::Range;
 
 use tree_sitter::{Node, Parser, Tree};
 
+use crate::rules::suppressions_of;
 use crate::soft_keywords::hide_names;
+use crate::suppression::Suppression;
 
 thread_local! {
     static PARSER: RefCell<Option<Parser>> = const { RefCell::new(None) };
@@ -21,6 +23,10 @@ pub struct SourceFile {
     raw_strings: Vec<Range<usize>>,
     comments: Vec<Range<usize>>,
     strings: Vec<Range<usize>>,
+    /// Where each line starts.
+    line_starts: Vec<usize>,
+    /// Found when a ktlint rule first reports: most files have no finding at all.
+    suppressions: OnceCell<Vec<Suppression>>,
 }
 
 impl SourceFile {
@@ -40,6 +46,9 @@ impl SourceFile {
         })?;
         let mut ranges = Ranges::default();
         collect_ranges(tree.root_node(), &mut ranges);
+        let line_starts = std::iter::once(0)
+            .chain(text.match_indices('\n').map(|(index, _)| index + 1))
+            .collect();
         Some(Self {
             path,
             text,
@@ -47,6 +56,8 @@ impl SourceFile {
             raw_strings: ranges.raw_strings,
             comments: ranges.comments,
             strings: ranges.strings,
+            line_starts,
+            suppressions: OnceCell::new(),
         })
     }
 
@@ -72,6 +83,27 @@ impl SourceFile {
     #[must_use]
     pub fn string_starting_at(&self, offset: usize) -> Option<&Range<usize>> {
         self.strings.iter().find(|range| range.start == offset)
+    }
+
+    /// The one-based line and column of the byte `offset`; the column counts UTF-16 units, as the JVM does.
+    #[must_use]
+    pub fn position_of(&self, offset: usize) -> (usize, usize) {
+        let line = self.line_starts.partition_point(|start| *start <= offset);
+        let line_start = line
+            .checked_sub(1)
+            .and_then(|index| self.line_starts.get(index))
+            .copied()
+            .unwrap_or_default();
+        let before = self.text.get(line_start..offset).unwrap_or_default();
+        (line, before.encode_utf16().count() + 1)
+    }
+
+    /// Whether a `@Suppress` around the byte `offset` hides the ktlint rule `id` there.
+    pub(crate) fn is_suppressed(&self, id: &str, offset: usize) -> bool {
+        self.suppressions
+            .get_or_init(|| suppressions_of(self))
+            .iter()
+            .any(|suppression| suppression.hides(id, offset))
     }
 
     /// The text of `node`; empty when the range is not valid text.

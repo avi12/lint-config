@@ -18,7 +18,7 @@ pub struct Finding {
     pub path: String,
     /// One-based line.
     pub line: usize,
-    /// One-based column, counted in characters.
+    /// One-based column, counted in UTF-16 units as the replaced tools do.
     pub column: usize,
     /// The tool whose format prints it.
     pub tool: Tool,

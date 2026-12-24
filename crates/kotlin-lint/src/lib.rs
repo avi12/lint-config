@@ -9,3 +9,4 @@ mod pattern;
 pub mod rules;
 mod soft_keywords;
 pub mod source;
+mod suppression;

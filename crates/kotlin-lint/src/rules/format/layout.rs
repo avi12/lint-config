@@ -24,17 +24,27 @@ pub(in crate::rules) fn is_blank(text: &str) -> bool {
 
 /// The byte offset `units` UTF-16 units after `from`, line ends counting as one: how ktlint counts offsets.
 pub(in crate::rules) fn advance(text: &str, from: usize, units: usize) -> usize {
+    let (offset, rest) = advance_within(text, from, units);
+    let width = text.get(offset..).and_then(|after| after.chars().next());
+    offset + width.filter(|_| rest > 0).map_or(0, char::len_utf8)
+}
+
+/// Like [`advance`], but gives the start of the character the place lies in, and the units from there to it.
+pub(in crate::rules) fn advance_within(text: &str, from: usize, units: usize) -> (usize, usize) {
+    if units == 0 {
+        return (from, 0);
+    }
     let mut left = units;
     for (index, symbol) in text.get(from..).unwrap_or_default().char_indices() {
+        if left < symbol.len_utf16() {
+            return (from + index, left);
+        }
         if symbol == '\r' {
             continue;
         }
-        if left == 0 {
-            return from + index;
-        }
-        left = left.saturating_sub(symbol.len_utf16());
+        left -= symbol.len_utf16();
     }
-    text.len()
+    (text.len(), 0)
 }
 
 /// The whitespace that ends at the byte `end`.
