@@ -12,9 +12,9 @@ mod forbidden;
 mod iterators;
 mod magic;
 mod modifiers;
-mod pattern;
+pub(super) mod pattern;
 mod potential;
-mod shared;
+pub(super) mod shared;
 mod throwing;
 
 use crate::config::Config;

@@ -51,7 +51,7 @@ const TEST_FOLDERS: [&str; 8] = [
 ];
 
 /// Whether `path` is inside a test source set, as the default `excludes` of many detekt rules say.
-pub(super) fn is_test_path(path: &str) -> bool {
+pub(in crate::rules) fn is_test_path(path: &str) -> bool {
     path.split(['/', '\\'])
         .any(|part| TEST_FOLDERS.contains(&part))
 }
@@ -110,7 +110,9 @@ pub(super) fn has_kdoc(file: &SourceFile, node: Node<'_>) -> bool {
     }
     let mut previous = node.prev_sibling();
     while let Some(sibling) = previous {
-        if sibling.kind() == "line_comment" {
+        // `@Name(Outer.CONSTANT)` above a class can come out as an expression of its own
+        let is_loose_annotation = sibling.kind() == "annotated_expression";
+        if is_loose_annotation || sibling.kind() == "line_comment" {
             previous = sibling.prev_sibling();
             continue;
         }

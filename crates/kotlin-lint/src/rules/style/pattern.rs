@@ -208,13 +208,13 @@ impl Run<'_> {
 }
 
 /// A parsed pattern; no nodes mean the syntax is beyond this matcher.
-pub(super) struct Pattern {
+pub(in crate::rules) struct Pattern {
     nodes: Option<Vec<Node>>,
 }
 
 impl Pattern {
     /// Parses `source`.
-    pub(super) fn new(source: &str) -> Self {
+    pub(in crate::rules) fn new(source: &str) -> Self {
         let mut input = source.chars().peekable();
         let nodes =
             parse_alternatives(&mut input).map(|alternatives| vec![Node::Group(alternatives)]);
@@ -222,7 +222,7 @@ impl Pattern {
     }
 
     /// Whether the pattern matches somewhere in `text` (always, for an unsupported pattern).
-    pub(super) fn matches_in(&self, text: &str) -> bool {
+    pub(in crate::rules) fn matches_in(&self, text: &str) -> bool {
         let Some(nodes) = &self.nodes else {
             return true;
         };
@@ -232,7 +232,7 @@ impl Pattern {
     }
 
     /// Whether the pattern matches all of `text` (always, for an unsupported pattern).
-    pub(super) fn matches_whole(&self, text: &str) -> bool {
+    pub(in crate::rules) fn matches_whole(&self, text: &str) -> bool {
         let Some(nodes) = &self.nodes else {
             return true;
         };

@@ -56,6 +56,13 @@ fn equals_null(_: &NodeRule, file: &SourceFile, node: Node<'_>, report: &mut Rep
 }
 
 fn explicit_gc(_: &NodeRule, file: &SourceFile, node: Node<'_>, report: &mut Report<'_>) {
+    // detekt does not see a call that is a statement of a lambda
+    let is_in_lambda = node
+        .parent()
+        .is_some_and(|parent| parent.kind() == "lambda_literal");
+    if is_in_lambda {
+        return;
+    }
     let Some((receiver, selector)) = qualified_call(node) else {
         return;
     };

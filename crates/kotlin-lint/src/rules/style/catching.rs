@@ -96,6 +96,18 @@ fn is_partial_use(reference: Node<'_>) -> bool {
     })
 }
 
+/// Whether `value` is a member of `name` or a call of one (`name.cause`, `name.unwrap()`).
+fn is_chain_of(file: &SourceFile, value: Node<'_>, name: &str) -> bool {
+    let mut current = value;
+    while matches!(current.kind(), "call_expression" | "navigation_expression") {
+        let Some(first) = current.child(0) else {
+            return false;
+        };
+        current = first;
+    }
+    current.kind() == "identifier" && file.text_of(current) == name
+}
+
 fn references<'tree>(file: &SourceFile, scope: Node<'tree>, name: &str) -> Vec<Node<'tree>> {
     let mut found = Vec::new();
     each_node(scope, &mut |node| {
@@ -119,6 +131,14 @@ fn swallowed(rule: &CatchRule, file: &SourceFile, caught: &Catch<'_, '_>, report
             return;
         }
         let in_throw = references(file, node, &name);
+        // `throw failure.targetException` hands on what the exception carries
+        let is_member_thrown = code_children(node)
+            .into_iter()
+            .find(Node::is_named)
+            .is_some_and(|value| is_chain_of(file, value, &name));
+        if is_member_thrown {
+            return;
+        }
         if !in_throw.is_empty() && in_throw.iter().all(|reference| is_partial_use(*reference)) {
             is_swallowed = true;
         }

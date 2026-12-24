@@ -3,7 +3,8 @@
 use tree_sitter::Node;
 
 use super::shared::{
-    ancestor_of_kind, child_of_kind, code_children, each_node, is_test_path, name_node,
+    ancestor_of_kind, child_of_kind, code_children, each_node, has_modifier, is_test_path,
+    name_node,
 };
 use crate::config::Config;
 use crate::finding::Tool;
@@ -24,7 +25,14 @@ impl<'file, 'tree> Thrown<'file, 'tree> {
         }
         let call = code_children(node)
             .into_iter()
-            .find(|child| child.kind() == "call_expression")?;
+            .find_map(|child| match child.kind() {
+                "call_expression" => Some(child),
+                // `throw cause ?: Name(args)`
+                "binary_expression" => child
+                    .child_by_field_name("right")
+                    .filter(|right| right.kind() == "call_expression"),
+                _ => None,
+            })?;
         let callee = file.text_of(call.child(0)?);
         Some(Self {
             throw: node,
@@ -291,7 +299,7 @@ impl Rule for ThrowsCount {
             return;
         }
         each_node(file.root(), &mut |node| {
-            if node.kind() != "function_declaration" {
+            if node.kind() != "function_declaration" || has_modifier(file, node, "override") {
                 return;
             }
             let (Some(name), count) = (name_node(node), throws_of(node).len()) else {
