@@ -16,6 +16,11 @@ style:
     multiLine: consistent
   MandatoryBracesLoops:
     active: true
+  MagicNumber:
+    active: true
+    ignorePropertyDeclaration: true
+    ignoreAnnotation: true
+    ignoreNamedArgument: false
 ";
 
 /// The `rule:line:column` of what the style rules find in `text`, ignoring other families.
@@ -59,4 +64,28 @@ fn a_rule_the_config_does_not_list_stays_off() {
 fn without_a_config_the_default_active_rules_still_run() {
     assert_eq!(lint_text("package a\n\nclass A\n"), []);
     assert_eq!(rule_names("package a\n\nclass A\n"), Vec::<&str>::new());
+}
+
+#[test]
+fn magic_numbers_follow_the_preset_ignores_and_the_default_contexts() {
+    let text = "\
+const val LIMIT = 40
+val top = 41
+
+fun f(p: Int = 51): Int {
+  val local = 52
+  val small = 2
+  val neg = -55
+  return p * 37
+}
+
+fun g() = 11
+
+fun h(): Int {
+  return 12
+}
+";
+    assert_eq!(found(text, "MagicNumber"), ["5:15", "7:14", "8:14"]);
+    let in_tests = lint_at("src/test/A.kt", text, &config_with_detekt(PRESET));
+    assert!(in_tests.iter().all(|finding| finding.rule != "MagicNumber"));
 }

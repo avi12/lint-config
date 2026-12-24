@@ -1,6 +1,7 @@
 //! Detekt's style, comments, empty-blocks, exceptions and potential-bugs rules that read syntax.
 
 mod braces;
+mod magic;
 mod shared;
 
 use crate::config::Config;
@@ -29,5 +30,6 @@ pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
             multi_line: when_setting("multiLine", "consistent"),
         }),
         Box::new(braces::MandatoryBracesLoops),
+        Box::new(magic::MagicNumber::new(config)),
     ]
 }

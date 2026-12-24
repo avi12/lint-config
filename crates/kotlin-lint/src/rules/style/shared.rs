@@ -35,3 +35,33 @@ pub(super) fn code_children(node: Node<'_>) -> Vec<Node<'_>> {
 pub(super) fn is_multiline(node: Node<'_>) -> bool {
     node.start_position().row != node.end_position().row
 }
+
+/// The path folders detekt's default config leaves out of many rules (test source sets).
+const TEST_FOLDERS: [&str; 8] = [
+    "test",
+    "androidTest",
+    "commonTest",
+    "jvmTest",
+    "androidUnitTest",
+    "androidInstrumentedTest",
+    "jsTest",
+    "iosTest",
+];
+
+/// Whether `path` is inside a test source set, as the default `excludes` of many detekt rules say.
+pub(super) fn is_test_path(path: &str) -> bool {
+    path.split(['/', '\\'])
+        .any(|part| TEST_FOLDERS.contains(&part))
+}
+
+/// The closest ancestor of `node` whose kind is one of `kinds`.
+pub(super) fn ancestor_of_kind<'tree>(node: Node<'tree>, kinds: &[&str]) -> Option<Node<'tree>> {
+    let mut current = node.parent();
+    while let Some(parent) = current {
+        if kinds.contains(&parent.kind()) {
+            return Some(parent);
+        }
+        current = parent.parent();
+    }
+    None
+}
