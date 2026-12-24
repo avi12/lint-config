@@ -3,11 +3,14 @@
 mod braces;
 mod calls;
 mod catching;
+mod classes;
+mod constants;
 mod docs;
 mod empty;
 mod file;
 mod forbidden;
 mod magic;
+mod modifiers;
 mod pattern;
 mod potential;
 mod shared;
@@ -50,5 +53,8 @@ pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
     all.extend(throwing::rules(config));
     all.extend(calls::rules(config));
     all.extend(file::rules(config));
+    all.extend(modifiers::rules());
+    all.extend(classes::rules());
+    all.extend(constants::rules(config));
     all
 }

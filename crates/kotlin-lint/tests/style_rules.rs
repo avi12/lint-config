@@ -180,3 +180,31 @@ fn wildcard_imports_and_the_final_newline() {
     assert_eq!(found(text, "WildcardImport"), ["1:1"]);
     assert_eq!(found(text, "NewLineAtEndOfFile"), ["3:8"]);
 }
+
+#[test]
+fn declaration_rules_read_modifiers_and_class_shape() {
+    let text = "\
+class A : Serializable {
+  final private fun a() = 1
+  protected fun b() = 2
+  override fun equals(other: Any?) = true
+}
+
+class B {
+  companion object {
+    val x = 1
+  }
+}
+";
+    assert_eq!(found(text, "ModifierOrder"), ["2:3"]);
+    assert_eq!(found(text, "ProtectedMemberInFinalClass"), ["3:3"]);
+    assert_eq!(found(text, "SerialVersionUIDInSerializableClass"), ["1:7"]);
+    assert_eq!(found(text, "EqualsWithHashCodeExist"), ["1:7"]);
+    assert_eq!(found(text, "EqualsAlwaysReturnsTrueOrFalse"), ["4:16"]);
+    assert_eq!(found(text, "UtilityClassWithPublicConstructor"), ["7:1"]);
+    assert_eq!(found(text, "MayBeConst"), ["9:9"]);
+    assert_eq!(
+        found(text, "FunctionOnlyReturningConstant"),
+        ["2:21", "3:17"]
+    );
+}

@@ -104,7 +104,7 @@ fn is_needless_block(body: Node<'_>) -> bool {
         .iter()
         .filter(|child| child.is_named())
         .count();
-    statements <= 1 && !is_multiline(body)
+    statements == 1 && !is_multiline(body)
 }
 
 impl Rule for BracesOnWhenStatements {

@@ -123,3 +123,46 @@ pub(super) fn has_kdoc(file: &SourceFile, node: Node<'_>) -> bool {
 pub(super) fn name_node(node: Node<'_>) -> Option<Node<'_>> {
     child_of_kind(node, "identifier")
 }
+
+/// Where a declaration starts for detekt: at its `KDoc` when one sits just before it.
+pub(super) fn declaration_start(file: &SourceFile, node: Node<'_>) -> usize {
+    node.prev_sibling()
+        .filter(|previous| is_kdoc(file, *previous))
+        .map_or(node.start_byte(), |doc| doc.start_byte())
+}
+
+/// The type text of a parameter (`name: Type`), without the name.
+pub(super) fn parameter_type<'file>(file: &'file SourceFile, parameter: Node<'_>) -> &'file str {
+    file.text_of(parameter)
+        .split_once(':')
+        .map_or("", |(_, type_text)| {
+            type_text.split('=').next().unwrap_or("").trim()
+        })
+}
+
+/// The parameters of a function declaration.
+pub(super) fn parameters_of(function: Node<'_>) -> Vec<Node<'_>> {
+    child_of_kind(function, "function_value_parameters").map_or_else(Vec::new, |list| {
+        code_children(list)
+            .into_iter()
+            .filter(|child| child.kind() == "parameter")
+            .collect()
+    })
+}
+
+/// Whether the node is a literal the language treats as a constant (no string templates).
+pub(super) fn is_constant_literal(file: &SourceFile, node: Node<'_>) -> bool {
+    match node.kind() {
+        "number_literal" | "float_literal" | "character_literal" => true,
+        "identifier" => matches!(file.text_of(node), "true" | "false"),
+        "string_literal" => {
+            let mut cursor = node.walk();
+            let has_template = node.children(&mut cursor).any(|child| {
+                child.kind() == "interpolation"
+                    || (child.kind() == "string_content" && file.text_of(child).contains('$'))
+            });
+            !has_template
+        }
+        _ => false,
+    }
+}
