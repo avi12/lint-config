@@ -2,8 +2,11 @@
 //! `package-name`, and detekt's naming rules that need no type information.
 
 mod class;
+mod filename;
 mod function;
+mod ktlint;
 mod options;
+mod package;
 mod pattern;
 mod property;
 mod walk;
@@ -111,9 +114,12 @@ impl Rule for Named {
 /// The rules of this family under `config`.
 pub(super) fn rules(_config: &Config) -> Vec<Box<dyn Rule>> {
     [
+        filename::rules(),
+        ktlint::rules(),
         class::rules(),
         function::rules(),
         property::rules(),
+        package::rules(),
     ]
     .into_iter()
     .flatten()
