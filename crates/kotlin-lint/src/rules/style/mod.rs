@@ -2,6 +2,7 @@
 
 mod braces;
 mod docs;
+mod empty;
 mod forbidden;
 mod magic;
 mod pattern;
@@ -25,7 +26,7 @@ pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
             .as_ref()
             .is_some_and(|rule| rule.string(key, "") == "always")
     };
-    vec![
+    let mut all: Vec<Box<dyn Rule>> = vec![
         Box::new(braces::BracesOnIfStatements {
             is_always: is_always("singleLine") && is_always("multiLine"),
         }),
@@ -39,5 +40,7 @@ pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
         Box::new(potential::LateinitUsage::new(config)),
         Box::new(docs::UndocumentedPublicClass::new(config)),
         Box::new(docs::UndocumentedPublicFunction::new(config)),
-    ]
+    ];
+    all.extend(empty::rules(config));
+    all
 }

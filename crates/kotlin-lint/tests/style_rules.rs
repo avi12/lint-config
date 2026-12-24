@@ -120,3 +120,13 @@ fn only_public_declarations_without_kdoc_need_documentation() {
     assert_eq!(found(text, "UndocumentedPublicFunction"), ["3:7"]);
     assert_eq!(found(text, "UndocumentedPublicClass"), ["9:7"]);
 }
+
+#[test]
+fn empty_blocks_are_flagged_at_the_brace_unless_a_comment_or_an_allowed_name_is_inside() {
+    let text = "fun a() {\n}\nfun b() {\n  // c\n}\nfun c() {\n  try {\n    a()\n  } catch (e: Exception) {\n  } catch (ignored: Exception) {\n  }\n}\nclass D() {\n}\n";
+    assert_eq!(found(text, "EmptyFunctionBlock"), ["1:9"]);
+    assert_eq!(found(text, "EmptyCatchBlock"), ["9:26"]);
+    assert_eq!(found(text, "EmptyDefaultConstructor"), ["13:8"]);
+    assert_eq!(found(text, "EmptyClassBlock"), ["13:11"]);
+    assert_eq!(found("", "EmptyKtFile"), ["1:1"]);
+}
