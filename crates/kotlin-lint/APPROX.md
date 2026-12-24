@@ -9,7 +9,7 @@ Without the classpath these rules are silent, which once made them look unnecess
 
 | Rule | What is reported | What is missed |
 |------|------------------|----------------|
-| `UnsafeCallOnNullableType` | Every `!!` outside tests | Nothing; on a type that is not nullable the compiler warns too |
+| `UnsafeCallOnNullableType` | Every `!!` outside tests. detekt, with no project classpath, reports only a value it can prove nullable, so this reports more than it did (a platform type, a value from a library it cannot resolve) | Nothing |
 | `ForbiddenAnnotation` | A banned annotation, resolved through imports, aliases and Kotlin's default imports | An annotation reached through a `typealias` |
 | `VarCouldBeVal` | A local or private `var` no code of the file writes to | One that shares its name with a variable that is written, or a public `var` of a private class |
 | `BooleanPropertyNaming` | A property typed `Boolean`, or whose value is a literal, a comparison, `in`, `is`, `!`, `&&` or `\|\|` | A property whose value is a call (`val empty = text.isEmpty()`) |
@@ -115,3 +115,10 @@ declaration the grammar cannot read is skipped. None of these rules reads `@Supp
 | `CanBeNonNullable` | A property initialized with a literal; a parameter the body asserts with `!!` or `requireNotNull` unconditionally, or ignores when null | Other initializers and getters, and demands inside a lambda or a branch |
 
 Not built: `ForbiddenVoid`. The gate passes detekt no JDK, so `Void` does not resolve and the rule never fired.
+
+# Compared on other projects
+
+okio, okhttp, ktlint and detekt 1.23.8 itself (2390 files), against the jar run once per project. Still different:
+
+- Reported here and not by the jar: `UnsafeCallOnNullableType` above all (about 190 of some 240), then `let` calls whose receiver detekt cannot resolve, `java.lang.SuppressWarnings` (unresolved without a JDK) and single cases of a few rules
+- Missed: `BooleanPropertyNaming` (the type comes from a call), `UndocumentedPublicFunction` (the grammar misreads a constructor that starts on the line after its class name), `CanBeNonNullable`, `UnusedPrivateMember`, `UnusedPrivateProperty` (a loop variable whose name is read elsewhere)
