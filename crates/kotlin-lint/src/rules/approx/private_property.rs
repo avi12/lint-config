@@ -5,7 +5,9 @@ use tree_sitter::Node;
 use crate::config::Config;
 use crate::finding::Tool;
 use crate::rules::approx::names::AllowedNames;
-use crate::rules::approx::scan::{has_error, has_modifier, identifier_of, uses, walk};
+use crate::rules::approx::scan::{
+    child_of_kind, has_error, has_modifier, identifier_of, uses, walk,
+};
 use crate::rules::{Report, Rule};
 use crate::source::SourceFile;
 
@@ -36,7 +38,7 @@ impl UnusedPrivateProperty {
     }
 
     fn check_property(&self, file: &SourceFile, node: Node<'_>, report: &mut Report<'_>) {
-        let Some(declaration) = first_child(node, "variable_declaration") else {
+        let Some(declaration) = child_of_kind(node, "variable_declaration") else {
             return;
         };
         let Some(name) = identifier_of(declaration) else {
@@ -45,7 +47,9 @@ impl UnusedPrivateProperty {
         let is_member = node
             .parent()
             .is_some_and(|parent| MEMBER_PARENTS.contains(&parent.kind()));
-        let range = if is_member {
+        // A local takes no modifiers: one that has some is a member of a body the grammar misread
+        let is_misread_member = !is_member && child_of_kind(node, "modifiers").is_some();
+        let range = if is_member || is_misread_member {
             if !has_modifier(file, node, "private") {
                 return;
             }
@@ -70,10 +74,10 @@ impl UnusedPrivateProperty {
         if is_opaque {
             return;
         }
-        let Some(constructor) = first_child(node, "primary_constructor") else {
+        let Some(constructor) = child_of_kind(node, "primary_constructor") else {
             return;
         };
-        let Some(parameters) = first_child(constructor, "class_parameters") else {
+        let Some(parameters) = child_of_kind(constructor, "class_parameters") else {
             return;
         };
         let mut cursor = parameters.walk();
@@ -88,7 +92,7 @@ impl UnusedPrivateProperty {
     }
 
     fn check_secondary(&self, file: &SourceFile, node: Node<'_>, report: &mut Report<'_>) {
-        let Some(parameters) = first_child(node, "function_value_parameters") else {
+        let Some(parameters) = child_of_kind(node, "function_value_parameters") else {
             return;
         };
         let mut cursor = parameters.walk();
@@ -134,7 +138,7 @@ impl Rule for UnusedPrivateProperty {
             return;
         }
         walk(file.root(), &mut |node| match node.kind() {
-            "property_declaration" if first_child(node, "property_delegate").is_none() => {
+            "property_declaration" if child_of_kind(node, "property_delegate").is_none() => {
                 self.check_property(file, node, report);
             }
             "class_declaration" => self.check_class(file, node, report),
@@ -142,12 +146,6 @@ impl Rule for UnusedPrivateProperty {
             _ => {}
         });
     }
-}
-
-fn first_child<'t>(node: Node<'t>, kind: &str) -> Option<Node<'t>> {
-    let mut cursor = node.walk();
-    node.children(&mut cursor)
-        .find(|child| child.kind() == kind)
 }
 
 /// A constructor parameter that is not a property, or is a private one.

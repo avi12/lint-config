@@ -70,15 +70,30 @@ pub(super) fn is_in_interface(node: Node<'_>) -> bool {
     false
 }
 
+/// The first child of `node` of kind `kind`.
+pub(super) fn child_of_kind<'t>(node: Node<'t>, kind: &str) -> Option<Node<'t>> {
+    let mut cursor = node.walk();
+    node.children(&mut cursor)
+        .find(|child| child.kind() == kind)
+}
+
 /// How many times `name` stands as a whole word inside `range`, comments left out.
 pub(super) fn uses(file: &SourceFile, range: Range<usize>, name: &str) -> usize {
-    let Some(slice) = file.text.get(range.clone()) else {
-        return 0;
-    };
-    slice
+    word_offsets(file, range, name).count()
+}
+
+/// Where `name` stands as a whole word inside `range`, comments left out.
+pub(super) fn word_offsets<'a>(
+    file: &'a SourceFile,
+    range: Range<usize>,
+    name: &'a str,
+) -> impl Iterator<Item = usize> + 'a {
+    file.text
+        .get(range.clone())
+        .unwrap_or_default()
         .match_indices(name)
-        .filter(|&(offset, _)| {
-            let start = range.start + offset;
+        .map(move |(offset, _)| range.start + offset)
+        .filter(move |&start| {
             let end = start + name.len();
             is_word_edge(
                 file.text
@@ -87,7 +102,6 @@ pub(super) fn uses(file: &SourceFile, range: Range<usize>, name: &str) -> usize 
             ) && is_word_edge(file.text.get(end..).and_then(|after| after.chars().next()))
                 && !file.is_in_comment(start)
         })
-        .count()
 }
 
 fn is_word_edge(neighbour: Option<char>) -> bool {
