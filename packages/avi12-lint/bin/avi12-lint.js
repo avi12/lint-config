@@ -31,16 +31,12 @@ import {
 } from "#src/guard.js";
 import { fixKotlinFiles } from "#src/kotlin-fix.js";
 import { formatReport } from "#src/kotlin-report.js";
-import { ensureTool } from "#src/kotlin-tools.js";
 import {
-  javaCommand,
-  KOTLIN_CACHE_DIRECTORY,
   KOTLIN_CRATE_DIRECTORY,
   KOTLIN_PRESET_DIRECTORY,
   kotlinBinary,
   kotlinFiles,
-  kotlinNotices,
-  parseJavaMajor
+  kotlinNotices
 } from "#src/kotlin.js";
 import { detectLanguages, isIgnoredPath } from "#src/languages.js";
 import { hasBinary, pathWithLocalBins } from "#src/local-bins.js";
@@ -463,7 +459,7 @@ function isAffected(language) {
 }
 
 const IS_KOTLIN_REQUIRED = process.env["AVI12_LINT_REQUIRE_KOTLIN"] === "1";
-const KOTLIN_TOOLS_FILE = `${KOTLIN_PRESET_DIRECTORY}/tools.json`;
+const KOTLIN_PRESET_FILE = `${KOTLIN_PRESET_DIRECTORY}/detekt.yml`;
 const DETEKT_CONFIG_NAME = "detekt.yml";
 
 function findConsumerDetekt() {
@@ -506,39 +502,8 @@ function prepareKotlinBinary() {
   });
 }
 
-/** The optional ktlint fallback for the rules that are not native yet: `{ java, ktlint }` or the notices saying why not. */
-async function prepareKtlintFallback() {
-  const java = javaCommand(process.env);
-  const probe = spawnSync(java, ["-version"], { encoding: "utf8" });
-  const javaMajor = probe.error ? undefined : parseJavaMajor(`${probe.stderr}${probe.stdout}`);
-  const javaNotices = kotlinNotices({ javaMajor });
-  if (javaNotices.length > 0) {
-    return { notices: javaNotices };
-  }
-
-  try {
-    const { ktlint } = JSON.parse(readFileSync(KOTLIN_TOOLS_FILE, "utf8"));
-    const jar = await ensureTool({
-      tool: ktlint,
-      cacheDirectory: KOTLIN_CACHE_DIRECTORY
-    });
-    return {
-      notices: [],
-      java,
-      ktlint: path.resolve(jar)
-    };
-  } catch (error) {
-    return {
-      notices: kotlinNotices({
-        javaMajor,
-        toolError: error instanceof Error ? error.message : String(error)
-      })
-    };
-  }
-}
-
-async function prepareKotlin() {
-  const isPresetInstalled = existsSync(KOTLIN_TOOLS_FILE);
+function prepareKotlin() {
+  const isPresetInstalled = existsSync(KOTLIN_PRESET_FILE);
   if (!isPresetInstalled) {
     return {
       notices: ["avi12-lint: lint-config kotlin-config is not installed, so the Kotlin checks were skipped"]
@@ -555,13 +520,10 @@ async function prepareKotlin() {
     };
   }
 
-  const fallback = process.env["AVI12_LINT_KOTLIN_JVM"] === "0" ? { notices: [] } : await prepareKtlintFallback();
   return {
-    notices: fallback.notices,
+    notices: [],
     kotlin: {
       binary: path.resolve(native.binary),
-      java: fallback.java,
-      ktlint: fallback.ktlint,
       presetDirectory: path.resolve(KOTLIN_PRESET_DIRECTORY),
       consumerDetekt: findConsumerDetekt(),
       projectFiles: listProjectFiles()
@@ -569,7 +531,7 @@ async function prepareKotlin() {
   };
 }
 
-const kotlinPreparation = isAffected("kotlin") ? await prepareKotlin() : { notices: [] };
+const kotlinPreparation = isAffected("kotlin") ? prepareKotlin() : { notices: [] };
 
 const IS_RUST_REQUIRED = process.env["AVI12_LINT_REQUIRE_RUST"] === "1";
 function isRunnable(probeArguments) {
@@ -802,7 +764,7 @@ function terminate({ pid, usage }) {
   }
 }
 
-function run({ name, command, env, rawEnv, limits, isFirst, isGuarded, isDirect, reporter, rules }) {
+function run({ name, command, env, rawEnv, limits, isFirst, isGuarded, isDirect, reporter }) {
   return new Promise(resolve => {
     const [program, ...programArguments] = command;
     const child = spawn(program, programArguments, {
@@ -858,10 +820,8 @@ function run({ name, command, env, rawEnv, limits, isFirst, isGuarded, isDirect,
       const output = Buffer.concat(chunks);
       const text = reporter
         ? formatReport({
-            tool: reporter,
             text: output.toString(),
-            cwd: process.cwd(),
-            rules
+            cwd: process.cwd()
           })
         : output.toString();
       process.stdout.write(
@@ -878,9 +838,7 @@ function run({ name, command, env, rawEnv, limits, isFirst, isGuarded, isDirect,
         console.log(failure);
       }
 
-      // detekt exits 2 when it found something; a run that keeps only some rules is clean if none of those was found
-      const isOtherRulesOnly = Boolean(rules) && status === 2 && text === "";
-      const isSuccess = (status === 0 || isOtherRulesOnly) && !failure;
+      const isSuccess = status === 0 && !failure;
       resolve(isSuccess ? 0 : 1);
     });
   });
@@ -918,7 +876,7 @@ function runStep(step) {
     return runTidy(step);
   }
 
-  const { name, command, env, rawEnv, limits, split, isGuarded, isDirect, reporter, rules, concurrency } = step;
+  const { name, command, env, rawEnv, limits, split, isGuarded, isDirect, reporter, concurrency } = step;
   for (const argumentFile of [...(step.argumentFile ? [step.argumentFile] : []), ...(step.argumentFiles ?? [])]) {
     mkdirSync(path.dirname(argumentFile.path), { recursive: true });
     writeFileSync(argumentFile.path, argumentFile.text);
@@ -948,8 +906,7 @@ function runStep(step) {
         isFirst,
         isGuarded,
         isDirect,
-        reporter,
-        rules
+        reporter
       })
   });
 }
