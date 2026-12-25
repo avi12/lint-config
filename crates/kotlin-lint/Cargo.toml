@@ -3,8 +3,11 @@ name = "kotlin-lint"
 version = "0.0.1"
 edition = "2024"
 description = "A native Kotlin linter for the house ktlint and detekt rules: one parse per file, files in parallel, a few megabytes"
-license = "MIT"
+license = "Apache-2.0"
 publish = false
+
+# A workspace of its own: the crate is built inside the node_modules of projects that may have one
+[workspace]
 
 [lib]
 path = "src/lib.rs"
