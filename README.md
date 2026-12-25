@@ -165,6 +165,7 @@ Where one program or one build must see several packages, keep `@/` for the pack
   - `--fix` formats only what is safe: trailing spaces, consecutive blank lines and the final newline (raw strings untouched); every other finding is reported, not fixed
   - `packages/kotlin-config/tools.json` and the `lint-config/avi12-lint/kotlin-tools` module are gone; a cached `.verify/kotlin-tools/*.jar` can be deleted
 - An upgrade rebuilds the linter by itself: each build lies in `crates/kotlin-lint/target/lint-<digest>`, named after a digest of `Cargo.toml`, `Cargo.lock` and `src`, so a binary of other sources is never used, and an old build is removed after the next one succeeds
+- An install from GitHub holds only what the checks use (`.gitattributes` leaves tests, docs, fixtures and CI files out of the archive), and a build leaves the binary alone in `crates/kotlin-lint/target/lint-<digest>`, a few megabytes, not Cargo's intermediate files
 
 ### Kotlin rules that are approximate or absent
 

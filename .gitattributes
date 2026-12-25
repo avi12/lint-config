@@ -1,1 +1,21 @@
 * text=auto eol=lf
+
+# A GitHub install unpacks `git archive`, which ignores `files` in package.json: what only this repository's own
+# development uses stays out of the installed module
+/.github export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.oxlintrc.json export-ignore
+/CLAUDE.md export-ignore
+/bun.lock export-ignore
+/docs export-ignore
+/test export-ignore
+/packages/*/fixtures export-ignore
+/packages/ast-grep-rules/*/fixtures export-ignore
+/crates/kotlin-lint/.gitignore export-ignore
+/crates/kotlin-lint/tests export-ignore
+/crates/kotlin-lint/scripts export-ignore
+/crates/kotlin-lint/*.local.toml export-ignore
+/crates/kotlin-lint/clippy.toml export-ignore
+/crates/kotlin-lint/deny.toml export-ignore
+/crates/kotlin-lint/rustfmt.toml export-ignore

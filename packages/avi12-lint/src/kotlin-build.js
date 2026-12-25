@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const MANIFEST = "Cargo.toml";
@@ -10,6 +10,7 @@ const TARGET_DIRECTORY = "target";
 const BUILD_PREFIX = "lint-";
 /** Hexadecimal digits of the digest kept in a build folder's name: short, for the path limit of Windows. */
 const DIGEST_LENGTH = 12;
+const WORK_SUFFIX = ".work";
 const CRATE_BINARY = "kotlin-lint";
 const EXECUTABLE_MODE = 0o755;
 /** How often a build is asked for again when its output was just being replaced, or its sources changed meanwhile. */
@@ -61,7 +62,9 @@ export function kotlinBinary({ crateDirectories, hasFile, digestOf, platform }) 
 function removeOldBuilds({ crate, buildDirectory, binary }) {
   const targetDirectory = path.join(crate, TARGET_DIRECTORY);
   const oldBuilds = readdirSync(targetDirectory)
-    .filter(name => name.startsWith(BUILD_PREFIX) && name !== path.basename(buildDirectory))
+    .filter(
+      name => name.startsWith(BUILD_PREFIX) && !name.endsWith(WORK_SUFFIX) && name !== path.basename(buildDirectory)
+    )
     .map(name => path.join(targetDirectory, name))
     .filter(directory => existsSync(path.join(directory, path.relative(buildDirectory, binary))));
   for (const directory of oldBuilds) {
@@ -81,6 +84,7 @@ function removeOldBuilds({ crate, buildDirectory, binary }) {
  * run, even one with nothing to build, so the file can be gone for a moment: then this gives false.
  */
 function publishBinary({ executable, binary }) {
+  mkdirSync(path.dirname(binary), { recursive: true });
   const draft = `${binary}.${process.pid}`;
   try {
     writeFileSync(draft, readFileSync(executable), { mode: EXECUTABLE_MODE });
@@ -111,8 +115,17 @@ function settleLockFile(crate) {
   });
 }
 
+/**
+ * Where Cargo works for a build folder: its intermediate files are some hundred megabytes, which a project's
+ * `node_modules` need not keep, so the folder holds the binary alone and this one is removed after it.
+ */
+function workDirectoryOf(buildDirectory) {
+  return `${buildDirectory}${WORK_SUFFIX}`;
+}
+
 /** Builds the crate to `{ executable }`; `{ error }` says that cargo cannot start, and with `isBlocked` that it failed. */
 function buildCrate({ crate, buildDirectory }) {
+  const workDirectory = workDirectoryOf(buildDirectory);
   const { error, status, stdout, stderr } = spawnSync(
     "cargo",
     [
@@ -123,7 +136,7 @@ function buildCrate({ crate, buildDirectory }) {
       "--manifest-path",
       path.join(crate, MANIFEST),
       "--target-dir",
-      buildDirectory
+      workDirectory
     ],
     { encoding: "utf8" }
   );
@@ -170,6 +183,11 @@ export function prepareKotlinBinary({ crateDirectories, platform = process.platf
     }
 
     const { executable, ...failure } = buildCrate(located);
+    // A run that finished first removed the folder this one was working in: its binary is the one wanted
+    if (failure.error && existsSync(binary)) {
+      return { binary };
+    }
+
     if (failure.error) {
       return failure;
     }
@@ -184,6 +202,15 @@ export function prepareKotlinBinary({ crateDirectories, platform = process.platf
         binary
       });
     if (isPublished) {
+      try {
+        rmSync(workDirectoryOf(located.buildDirectory), {
+          recursive: true,
+          force: true
+        });
+      } catch {
+        // Windows keeps what a program of the build still holds; the next build removes it
+      }
+
       removeOldBuilds(located);
       return { binary };
     }

@@ -182,5 +182,11 @@ console.log(JSON.stringify(prepareKotlinBinary({ crateDirectories: [${JSON.strin
       readdirSync(path.dirname(binaries[0])).filter(name => /\.\d+$/.test(name)),
       []
     );
+    // Cargo's intermediate files are some hundred megabytes: nothing but the binary stays in an installed module
+    assert.deepEqual(readdirSync(path.dirname(binaries[0])), [path.basename(binaries[0])]);
+    assert.deepEqual(
+      readdirSync(path.dirname(path.dirname(binaries[0]))).filter(name => name.endsWith(".work")),
+      []
+    );
   });
 });
