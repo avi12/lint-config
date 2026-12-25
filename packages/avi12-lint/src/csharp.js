@@ -143,7 +143,6 @@ export function csharpSteps({ targets, tools, formatExcludes = [], changedFiles,
     const step = {
       env: {},
       rawEnv: baseEnv,
-      isDirect: true,
       isGuarded: true,
       isParallel: false,
       family: "csharp",

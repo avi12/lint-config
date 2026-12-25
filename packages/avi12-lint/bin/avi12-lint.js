@@ -45,6 +45,7 @@ import {
 } from "#src/rust-config.js";
 import { probeRustTools, rustNotices } from "#src/rust.js";
 import { affectsLanguage, toolFiles } from "#src/scope.js";
+import { spawnCommand } from "#src/spawn-command.js";
 import { snapshotStaged, writeBackFixes } from "#src/staged/fixes.js";
 import { rewritePaths } from "#src/staged/sync.js";
 import { materializeStagedTree } from "#src/staged/tree.js";
@@ -732,30 +733,43 @@ function terminate({ pid, usage }) {
   }
 }
 
-function run({ name, command, env, rawEnv, limits, isFirst, isGuarded, isDirect, reporter }) {
+function run({ name, command, env, rawEnv, limits, isFirst, isGuarded, reporter }) {
   return new Promise(resolve => {
-    const [program, ...programArguments] = command;
-    const child = spawn(program, programArguments, {
-      shell: !isDirect,
-      env: {
-        ...process.env,
-        ...pathWithLocalBins({
-          cwd: process.cwd(),
-          env: process.env
-        }),
-        ...Object.fromEntries(
-          Object.entries(env).map(([key, value]) => [
+    const childEnv = {
+      ...process.env,
+      ...pathWithLocalBins({
+        cwd: process.cwd(),
+        env: process.env
+      }),
+      ...Object.fromEntries(
+        Object.entries(env).map(([key, value]) => [
+          key,
+          resolveEnv({
             key,
-            resolveEnv({
-              key,
-              value
-            })
-          ])
-        ),
-        ...rawEnv
-      }
+            value
+          })
+        ])
+      ),
+      ...rawEnv
+    };
+    const {
+      program,
+      args: programArguments,
+      options
+    } = spawnCommand({
+      command,
+      env: childEnv,
+      platform: process.platform,
+      hasFile: existsSync
+    });
+    const child = spawn(program, programArguments, {
+      ...options,
+      env: childEnv
     });
     const chunks = [];
+    child.on("error", error => {
+      chunks.push(Buffer.from(`avi12-lint: ${program} could not run (${error.message})\n`));
+    });
     let isDone = false;
     let failure;
     if (isGuarded) {
@@ -844,7 +858,7 @@ function runStep(step) {
     return runTidy(step);
   }
 
-  const { name, command, env, rawEnv, limits, split, isGuarded, isDirect, reporter, concurrency } = step;
+  const { name, command, env, rawEnv, limits, split, isGuarded, reporter, concurrency } = step;
   for (const argumentFile of [...(step.argumentFile ? [step.argumentFile] : []), ...(step.argumentFiles ?? [])]) {
     mkdirSync(path.dirname(argumentFile.path), { recursive: true });
     writeFileSync(argumentFile.path, argumentFile.text);
@@ -873,7 +887,6 @@ function runStep(step) {
         limits,
         isFirst,
         isGuarded,
-        isDirect,
         reporter
       })
   });

@@ -157,7 +157,7 @@ test("a full run plans fmt, clippy, machete and deny per root, serially, with th
     "cargo machete tool",
     "cargo deny tool"
   ]);
-  assert.ok(planned.every(step => step.isDirect && step.isGuarded && !step.isParallel && step.family === "rust"));
+  assert.ok(planned.every(step => step.isGuarded && !step.isParallel && step.family === "rust"));
   const [fmt, clippy, machete, deny] = planned;
   assert.deepEqual(fmt.command, ["cargo", "fmt", "--manifest-path", "app/Cargo.toml", "--all", "--check"]);
   assert.deepEqual(clippy.command, [

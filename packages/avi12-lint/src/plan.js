@@ -221,7 +221,7 @@ export function plan({
           file: OXFMT_BINARY
         }))) &&
     !isSkipped(formattable);
-  const oxfmtExcludes = oxfmtIgnores.map(glob => `"!${glob}"`);
+  const oxfmtExcludes = oxfmtIgnores.map(glob => `!${glob}`);
   let oxfmtTargets = oxfmtIgnores.length > 0 ? [...oxfmtExcludes, "."] : [];
   if (formattable) {
     oxfmtTargets = [...formattable, ...oxfmtExcludes];
@@ -371,7 +371,7 @@ function astGrepSteps({ language, config, files, exemptions, isParallel }) {
   const off = exemptions?.off ?? [];
   const scoped = Object.entries(exemptions?.files ?? {});
   const head = ["ast-grep", "scan", "-c", config];
-  const excludes = ignoredGlobs().map(glob => `"${glob}"`);
+  const excludes = ignoredGlobs();
   function isExempt(file) {
     return scoped.some(([glob]) => path.matchesGlob(file, glob));
   }
@@ -381,13 +381,13 @@ function astGrepSteps({ language, config, files, exemptions, isParallel }) {
       name: `ast-grep ${language}`,
       ids: off,
       files: files?.filter(file => !isExempt(file)),
-      globs: [...excludes, ...scoped.map(([glob]) => `"!${glob}"`)]
+      globs: [...excludes, ...scoped.map(([glob]) => `!${glob}`)]
     },
     ...scoped.map(([glob, ids]) => ({
       name: `ast-grep ${language} ${glob}`,
       ids: [...new Set([...off, ...ids])],
       files: files?.filter(file => path.matchesGlob(file, glob)),
-      globs: [`"${glob}"`]
+      globs: [glob]
     }))
   ];
   return runs

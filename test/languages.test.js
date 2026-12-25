@@ -57,7 +57,7 @@ test("a language with its pack gets one ast-grep step; the project walk excludes
   );
   const [rust] = steps;
   assert.deepEqual(rust.command.slice(0, 4), ["ast-grep", "scan", "-c", `${PACK}/rust/sgconfig.yml`]);
-  assert.ok(rust.command.includes('"!**/target/**"') && rust.command.at(-1) === ".");
+  assert.ok(rust.command.includes("!**/target/**") && rust.command.at(-1) === ".");
   assert.ok(steps.every(step => step.isGuarded));
 });
 

@@ -45,7 +45,7 @@ test("one native process gets the preset, the consumer detekt config and every K
     `@${KOTLIN_INPUT_FILE}`
   ]);
   assert.equal(native.argumentFile.text, "app/Main.kt\nui/View.kt\n");
-  assert.ok(native.isDirect && native.isGuarded && !native.isParallel);
+  assert.ok(native.isGuarded && !native.isParallel);
   assert.equal(native.commands, undefined);
   assert.equal(native.concurrency, undefined);
 });

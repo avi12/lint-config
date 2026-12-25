@@ -175,7 +175,6 @@ export function rustSteps({ roots, tools, changedFiles, isFix, env = {}, cwd = "
           ...baseEnv,
           ...rawEnv
         },
-        isDirect: true,
         isGuarded: true,
         isParallel: false,
         family: "rust",

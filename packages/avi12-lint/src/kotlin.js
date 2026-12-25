@@ -44,7 +44,6 @@ export function kotlinSteps({ binary, presetDirectory, consumerDetekt, projectFi
         text: `${files.join("\n")}\n`
       },
       env: {},
-      isDirect: true,
       reporter: "native",
       family: "kotlin",
       isGuarded: true,

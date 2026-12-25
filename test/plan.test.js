@@ -205,8 +205,8 @@ test("oxfmt is given the repo ignore files and the preset ignore globs as exclus
     "--no-error-on-unmatched-pattern",
     "--ignore-path",
     ".gitignore",
-    '"!**/.claude/**"',
-    '"!**/_locales/**"',
+    "!**/.claude/**",
+    "!**/_locales/**",
     "."
   ]);
 });
@@ -273,7 +273,7 @@ test("oxfmt gets only the changed files it can format, with the preset exclusion
       ".gitignore",
       "a.ts",
       "b.json",
-      '"!**/_locales/**"'
+      "!**/_locales/**"
     ]
   );
   const none = plan({
