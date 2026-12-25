@@ -29,15 +29,10 @@ import {
   treeUsage,
   watchdog
 } from "#src/guard.js";
+import { prepareKotlinBinary } from "#src/kotlin-build.js";
 import { fixKotlinFiles } from "#src/kotlin-fix.js";
 import { formatReport } from "#src/kotlin-report.js";
-import {
-  KOTLIN_CRATE_DIRECTORY,
-  KOTLIN_PRESET_DIRECTORY,
-  kotlinBinary,
-  kotlinFiles,
-  kotlinNotices
-} from "#src/kotlin.js";
+import { KOTLIN_CRATE_DIRECTORY, KOTLIN_PRESET_DIRECTORY, kotlinFiles, kotlinNotices } from "#src/kotlin.js";
 import { detectLanguages, isIgnoredPath } from "#src/languages.js";
 import { hasBinary, pathWithLocalBins } from "#src/local-bins.js";
 import { languageNotices, plan } from "#src/plan.js";
@@ -471,44 +466,6 @@ function findConsumerDetekt() {
 
 const OWN_KOTLIN_CRATE = fileURLToPath(new URL("../../../crates/kotlin-lint", import.meta.url));
 
-/** The native linter's binary, built with cargo only when it is missing; `{ error }` says why there is none. */
-function prepareKotlinBinary() {
-  const located = kotlinBinary({
-    crateDirectories: [path.resolve(KOTLIN_CRATE_DIRECTORY), OWN_KOTLIN_CRATE],
-    hasFile: existsSync,
-    platform: process.platform
-  });
-  if (located.binary) {
-    return located;
-  }
-
-  if (!located.buildCrate) {
-    return { isMissing: true };
-  }
-
-  const build = spawnSync(
-    "cargo",
-    ["build", "--release", "--quiet", "--manifest-path", path.join(located.buildCrate, "Cargo.toml")],
-    { encoding: "utf8" }
-  );
-  if (build.error) {
-    return { error: build.error.message };
-  }
-
-  if (build.status !== 0) {
-    return {
-      error: build.stderr.split("\n").find(line => line.startsWith("error")) ?? "cargo failed",
-      isBlocked: true
-    };
-  }
-
-  return kotlinBinary({
-    crateDirectories: [located.buildCrate],
-    hasFile: existsSync,
-    platform: process.platform
-  });
-}
-
 function prepareKotlin() {
   const isPresetInstalled = existsSync(KOTLIN_PRESET_FILE);
   if (!isPresetInstalled) {
@@ -517,7 +474,9 @@ function prepareKotlin() {
     };
   }
 
-  const native = prepareKotlinBinary();
+  const native = prepareKotlinBinary({
+    crateDirectories: [path.resolve(KOTLIN_CRATE_DIRECTORY), OWN_KOTLIN_CRATE]
+  });
   if (!native.binary) {
     return {
       notices: kotlinNotices({

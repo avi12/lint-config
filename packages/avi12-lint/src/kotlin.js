@@ -1,5 +1,3 @@
-import path from "node:path";
-
 import { isIgnoredPath, LANGUAGE_PATTERNS } from "./languages.js";
 
 /** The preset package a consumer installs; `avi12-lint` reads its `.editorconfig` and `detekt.yml`. */
@@ -17,22 +15,6 @@ export const KOTLIN_CRATE_DIRECTORY = "node_modules/lint-config/crates/kotlin-li
 /** Kotlin scripts (`build.gradle.kts`) are files too; the linter holds them to ktlint's rules alone. */
 export function kotlinFiles(candidates) {
   return candidates.filter(file => LANGUAGE_PATTERNS.kotlin.test(file) && !isIgnoredPath(file));
-}
-
-/**
- * Where the native linter's release binary is, or the crate to build when it is missing. `crateDirectories` are the
- * candidates in order (the installed package, then the one next to this module); `hasFile` answers for a path.
- * Gives `{ binary }` for a built one, `{ buildCrate }` for the first crate whose manifest exists, or `{}`. Pure.
- */
-export function kotlinBinary({ crateDirectories, hasFile, platform }) {
-  const name = platform === "win32" ? "kotlin-lint.exe" : "kotlin-lint";
-  const crates = crateDirectories.filter(directory => hasFile(path.join(directory, "Cargo.toml")));
-  const built = crates.map(directory => path.join(directory, "target", "release", name)).find(file => hasFile(file));
-  if (built) {
-    return { binary: built };
-  }
-
-  return crates[0] ? { buildCrate: crates[0] } : {};
 }
 
 /**

@@ -1,19 +1,16 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 
-import { kotlinBinary } from "lint-config/avi12-lint/kotlin";
+import { prepareKotlinBinary } from "lint-config/avi12-lint/kotlin-build";
 
 const PRESET = resolve("packages/kotlin-config");
 const FIXTURES = join(PRESET, "fixtures");
-const { binary } = kotlinBinary({
-  crateDirectories: [resolve("crates/kotlin-lint")],
-  hasFile: existsSync,
-  platform: process.platform
-});
-const skip = binary ? false : "kotlin-lint is not built (cargo build --release)";
+const { binary, error, isBlocked } = prepareKotlinBinary({ crateDirectories: [resolve("crates/kotlin-lint")] });
+assert.ok(!isBlocked, error);
+const skip = binary ? false : `kotlin-lint could not be built (${error})`;
 
 function kotlinFiles(directory) {
   return readdirSync(directory)

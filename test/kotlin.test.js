@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
-import path from "node:path";
 import { test } from "node:test";
 
-import { KOTLIN_INPUT_FILE, kotlinBinary, kotlinNotices, kotlinSteps } from "lint-config/avi12-lint/kotlin";
+import { KOTLIN_INPUT_FILE, kotlinNotices, kotlinSteps } from "lint-config/avi12-lint/kotlin";
 import { fixKotlinFiles, fixKotlinText } from "lint-config/avi12-lint/kotlin-fix";
 import { formatReport } from "lint-config/avi12-lint/kotlin-report";
 import { plan } from "lint-config/avi12-lint/plan";
@@ -31,36 +30,6 @@ test("notices say what is skipped: the crate or the build", () => {
     /did not build \(error: x\), so the Kotlin checks failed/
   );
   assert.deepEqual(kotlinNotices({}), []);
-});
-
-test("the binary is found built, or its crate is named for a build, or nothing", () => {
-  const crates = ["a/crate", "b/crate"];
-  const built = path.join("b/crate", "target", "release", "kotlin-lint.exe");
-  const manifests = crates.map(crate => path.join(crate, "Cargo.toml"));
-  assert.deepEqual(
-    kotlinBinary({
-      crateDirectories: crates,
-      hasFile: file => [...manifests, built].includes(file),
-      platform: "win32"
-    }),
-    { binary: built }
-  );
-  assert.deepEqual(
-    kotlinBinary({
-      crateDirectories: crates,
-      hasFile: file => manifests.includes(file),
-      platform: "linux"
-    }),
-    { buildCrate: "a/crate" }
-  );
-  assert.deepEqual(
-    kotlinBinary({
-      crateDirectories: crates,
-      hasFile: () => false,
-      platform: "linux"
-    }),
-    {}
-  );
 });
 
 test("one native process gets the preset, the consumer detekt config and every Kotlin file", () => {

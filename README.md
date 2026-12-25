@@ -160,11 +160,11 @@ Where one program or one build must see several packages, keep `@/` for the pack
 ### Migrating from 0.16.0
 
 - Kotlin is checked by `kotlin-lint`, a Rust program in `crates/kotlin-lint` that replaces ktlint 1.8.0 and detekt 1.23.8 for the house rules: one process for the whole project (each file parsed once, files in parallel), no JVM, under 50 MB on 1,500 files
-  - Kotlin needs cargo instead of Java: `avi12-lint` builds the linter with `cargo build --release` when its binary is missing; without cargo the Kotlin checks are skipped with a notice, and a build that fails fails the run
+  - Kotlin needs cargo instead of Java: `avi12-lint` builds the linter with `cargo build --release` when it has no binary for the installed sources; without cargo the Kotlin checks are skipped with a notice, and a build that fails fails the run
   - findings keep the `file:line:column  ktlint/rule  message` and `detekt/Rule` format, and a `.kts` script is held to ktlint's rules alone, as before
   - `--fix` formats only what is safe: trailing spaces, consecutive blank lines and the final newline (raw strings untouched); every other finding is reported, not fixed
   - `packages/kotlin-config/tools.json` and the `lint-config/avi12-lint/kotlin-tools` module are gone; a cached `.verify/kotlin-tools/*.jar` can be deleted
-- A built `crates/kotlin-lint/target` is used as it is, so delete it if it outlives an upgrade
+- An upgrade rebuilds the linter by itself: each build lies in `crates/kotlin-lint/target/lint-<digest>`, named after a digest of `Cargo.toml`, `Cargo.lock` and `src`, so a binary of other sources is never used, and an old build is removed after the next one succeeds
 
 ### Kotlin rules that are approximate or absent
 
