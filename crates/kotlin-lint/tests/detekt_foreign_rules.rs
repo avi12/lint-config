@@ -137,3 +137,11 @@ fn a_misread_class_beside_another_does_not_make_it_look_alone() {
     let text = "class A(b: B) : B by b {\n  fun x() {}\n\n  companion object {\n    private val NOTHING = Any()\n  }\n}\n";
     assert_eq!(found(text, "VariableNaming"), [""; 0]);
 }
+
+#[test]
+fn a_class_on_one_line_and_what_follows_it_are_read() {
+    let text = "class A { fun a() { println(78) } }\nfun late() { println(80) }\n";
+    assert_eq!(found(text, "MagicNumber"), ["1:29", "2:22"]);
+    let text = "class A { val a: Int? = null }\nclass B { class C { var b = 5 } }\n";
+    assert_eq!(found(text, "VariableMinLength"), ["1:15", "2:25"]);
+}

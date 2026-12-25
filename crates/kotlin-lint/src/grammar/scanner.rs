@@ -2,6 +2,20 @@
 
 use super::{is_word, word_end};
 
+const RAW_QUOTES: &str = "\"\"\"";
+const QUOTE: &str = "\"";
+
+/// Words that cannot stand in a class header, so the class before them has no body.
+const DECLARATIONS: [&str; 7] = [
+    "class",
+    "fun",
+    "interface",
+    "object",
+    "typealias",
+    "val",
+    "var",
+];
+
 /// A place in the text that moves forward over it.
 pub(super) struct Scanner<'t> {
     pub(super) text: &'t str,
@@ -38,27 +52,107 @@ impl<'t> Scanner<'t> {
         self.text.get(start..self.position).unwrap_or_default()
     }
 
-    /// Passes the brackets that open here with all they hold, strings read as one piece; whether they close.
+    fn starts_with(&self, start: &str) -> bool {
+        let rest = self.text.as_bytes().get(self.position..);
+        rest.is_some_and(|bytes| bytes.starts_with(start.as_bytes()))
+    }
+
+    /// Moves right after the next `end`, or to the end of the text.
+    fn skip_past(&mut self, end: &str) {
+        let rest = self.text.get(self.position..).unwrap_or_default();
+        self.position += rest.find(end).map_or(rest.len(), |found| found + end.len());
+    }
+
+    /// Passes the string that opens here; how many `$` start a template in it depends on the `prefix` before it.
+    pub(super) fn skip_string(&mut self, prefix: usize) {
+        let quotes = if self.starts_with(RAW_QUOTES) {
+            RAW_QUOTES
+        } else {
+            QUOTE
+        };
+        let is_raw = quotes == RAW_QUOTES;
+        self.position += quotes.len();
+        let mut dollars = 0_usize;
+        while let Some(byte) = self.current() {
+            if self.starts_with(quotes) {
+                self.position += quotes.len();
+                // Quotes right before the closing ones are text
+                while is_raw && self.current() == Some(b'"') {
+                    self.position += 1;
+                }
+                return;
+            }
+            let is_template = byte == b'{' && dollars >= prefix;
+            dollars = if byte == b'$' { dollars + 1 } else { 0 };
+            match byte {
+                b'\\' if !is_raw => self.position += 2,
+                b'\n' if !is_raw => return,
+                _ if is_template => {
+                    self.skip_brackets(b'{', b'}');
+                }
+                _ => self.position += 1,
+            }
+        }
+    }
+
+    /// Passes the quoted character or name that opens here, on its line.
+    fn skip_quoted(&mut self, quote: u8) {
+        self.position += 1;
+        while let Some(byte) = self.current().filter(|byte| *byte != b'\n') {
+            self.position += if byte == b'\\' { 2 } else { 1 };
+            if byte == quote {
+                return;
+            }
+        }
+    }
+
+    /// Passes one piece of code: a comment, a string, a quoted character or name, an arrow or a single byte.
+    pub(super) fn skip_piece(&mut self) {
+        match self.current() {
+            Some(b'"') => self.skip_string(1),
+            Some(quote @ (b'\'' | b'`')) => self.skip_quoted(quote),
+            Some(b'/') if self.starts_with("//") => self.skip_past("\n"),
+            Some(b'/') if self.starts_with("/*") => self.skip_past("*/"),
+            Some(b'-') if self.starts_with("->") => self.position += 2,
+            _ => self.position += 1,
+        }
+    }
+
+    /// Passes the brackets that open here with all they hold; whether they close.
     pub(super) fn skip_brackets(&mut self, open: u8, close: u8) -> bool {
         let mut depth = 0_usize;
-        let mut is_in_string = false;
         while let Some(byte) = self.current() {
-            self.position += 1;
-            match byte {
-                b'\\' if is_in_string => self.position += 1,
-                b'"' => is_in_string = !is_in_string,
-                _ if is_in_string => {}
-                _ if byte == open => depth += 1,
-                _ if byte == close => {
-                    depth = depth.saturating_sub(1);
-                    if depth == 0 {
-                        return true;
-                    }
+            self.skip_piece();
+            if byte == open {
+                depth += 1;
+            } else if byte == close {
+                depth = depth.saturating_sub(1);
+                if depth == 0 {
+                    return true;
                 }
-                _ => {}
             }
         }
         false
+    }
+
+    /// The next word of the class header the scanner stands in, with its offset. `None` where the header ends, which
+    /// is at its body when that has one.
+    pub(super) fn header_word(&mut self) -> Option<(usize, &'t str)> {
+        loop {
+            self.skip_space();
+            match self.current()? {
+                b'/' if self.starts_with("//") || self.starts_with("/*") => self.skip_piece(),
+                b'(' if !self.skip_brackets(b'(', b')') => return None,
+                b'<' if !self.skip_brackets(b'<', b'>') => return None,
+                b'(' | b'<' => {}
+                b':' | b',' | b'.' | b'?' | b'@' => self.position += 1,
+                _ => break,
+            }
+        }
+        let start = self.position;
+        let word = self.word();
+        let is_part = !word.is_empty() && !DECLARATIONS.contains(&word);
+        is_part.then_some((start, word))
     }
 
     /// Passes `@Name(..)`; whether it was read whole.
@@ -75,7 +169,7 @@ impl<'t> Scanner<'t> {
 }
 
 /// The words a type is declared with; its name comes next.
-const TYPE_KEYWORDS: [&str; 2] = ["class", "object"];
+const TYPE_KEYWORDS: [&str; 3] = ["class", "interface", "object"];
 
 /// The offsets right after each word that declares a type, where white space and its name follow.
 pub(super) fn class_names(text: &str) -> impl Iterator<Item = usize> + '_ {

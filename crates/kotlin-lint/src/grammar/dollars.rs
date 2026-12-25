@@ -3,28 +3,7 @@
 //! The prefix becomes spaces and every `$` that is only text an underscore, which leaves a plain string.
 
 use super::Edits;
-
-const RAW_QUOTES: &str = "\"\"\"";
-const QUOTE: &str = "\"";
-
-/// Where the string that opens with `quotes` before `content` ends.
-fn content_end(text: &str, content: usize, quotes: &str) -> Option<usize> {
-    let rest = text.get(content..)?;
-    if quotes == RAW_QUOTES {
-        return rest.find(RAW_QUOTES).map(|length| content + length);
-    }
-    let mut is_escaped = false;
-    for (offset, character) in rest.char_indices() {
-        match character {
-            '\n' => return None,
-            _ if is_escaped => is_escaped = false,
-            '\\' => is_escaped = true,
-            '"' => return Some(content + offset),
-            _ => {}
-        }
-    }
-    None
-}
+use super::scanner::Scanner;
 
 /// Hides the `$` in `start..end` that interpolate nothing under a prefix of `prefix` of them.
 fn hide_text(text: &str, start: usize, end: usize, prefix: usize, edits: &mut Edits) {
@@ -42,35 +21,30 @@ fn hide_text(text: &str, start: usize, end: usize, prefix: usize, edits: &mut Ed
     }
 }
 
-/// Rewrites each such string.
+/// Rewrites each such string that stands in code rather than in the template of another one.
 pub(super) fn hide(text: &str, edits: &mut Edits) {
-    let mut position = 0;
-    while let Some(found) = text.get(position..).and_then(|rest| rest.find("$$")) {
-        let start = position + found;
-        let rest = text.get(start..).unwrap_or_default();
-        let prefix = rest.bytes().take_while(|byte| *byte == b'$').count();
-        let opening = start + prefix;
-        position = opening;
-        let after = text.get(opening..).unwrap_or_default();
-        let quotes = if after.starts_with(RAW_QUOTES) {
-            RAW_QUOTES
-        } else {
-            QUOTE
-        };
-        let before = text.get(..start).unwrap_or_default().chars().next_back();
-        // `$$` at the end of a string has text before it, a prefix has not
-        let can_be_prefix = before.is_none_or(|character| " \t\r\n([{=,+:".contains(character));
-        if !can_be_prefix || !after.starts_with(quotes) {
+    if !text.contains("$$\"") {
+        return;
+    }
+    let mut scanner = Scanner::new(text, 0);
+    while let Some(byte) = scanner.current() {
+        if byte != b'$' {
+            scanner.skip_piece();
             continue;
         }
-        let content = opening + quotes.len();
-        let Some(end) = content_end(text, content, quotes) else {
+        let start = scanner.position;
+        while scanner.current() == Some(b'$') {
+            scanner.position += 1;
+        }
+        let opening = scanner.position;
+        if scanner.current() != Some(b'"') {
             continue;
-        };
+        }
+        let prefix = opening - start;
+        scanner.skip_string(prefix);
         for offset in start..opening {
             edits.put(offset, ' ');
         }
-        hide_text(text, content, end, prefix, edits);
-        position = end + quotes.len();
+        hide_text(text, opening, scanner.position, prefix, edits);
     }
 }

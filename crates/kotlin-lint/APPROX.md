@@ -30,12 +30,15 @@ rewrites what it can before parsing, one character for another, so that every of
 - `open`, `by`, `set` and the other soft keywords where they are names, and names such as `in1`
 - a primary constructor with several modifiers on the line after its class name
 - a class body after `: Base by value {`
-- `const`, `actual`, `expect` and `operator` right after an annotation at the top of a file
+- `const`, `actual`, `expect`, `operator` and the `data` of an object right after an annotation at the top of a file
+- a class body whose last member shares its line with the closing brace: `class Door { val size = 1 }`
 - strings with an interpolation prefix (`$$"..."`)
 
 A line break may be gone from the copy, so the line of a node comes from `SourceFile::row_of`, never from the tree.
 Of 2389 foreign files 36 did not parse whole before, 12 do not now. Still misread: `call<Type>(x)` as two comparisons,
-which the rules allow for; `enum class` and `annotation class` right after an annotation at the top of a file; a comment
+which the rules allow for; `enum class` and `annotation class` right after an annotation at the top of a file; some declarations there after two
+annotations or more (`@Api @Beta const val SIZE = 1`, `@Api("x") @Beta("y") class Door`), whose rules mostly stay quiet;
+a last member that touches the closing brace (`{val size = 1}`); a comment
 between two annotations; an annotated accessor of a property without a type or value; the guard of a `when` branch; and
 number literals with `__`.
 

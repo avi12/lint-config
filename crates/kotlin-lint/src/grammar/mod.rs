@@ -4,6 +4,7 @@
 //! other, so the byte offsets of the tree still fit the real text, which is what the rules read. The rows of the tree do
 //! not: a line break may have become a space, so ask `SourceFile::row_of` for the line of an offset.
 
+mod bodies;
 mod constructors;
 mod delegation;
 mod dollars;
@@ -30,6 +31,7 @@ pub(crate) fn readable(text: &str) -> Cow<'_, str> {
     constructors::join(text, &mut edits);
     modifiers::replace(text, &mut edits);
     delegation::split(text, &mut edits);
+    bodies::end_members(text, &mut edits);
     dollars::hide(text, &mut edits);
     if edits.0.is_empty() {
         return Cow::Borrowed(text);
@@ -141,7 +143,14 @@ mod tests {
             "@A(\"x\")\nfinal val SIZE = 1"
         );
         assert_eq!(readable("@A @B actual fun f()"), "@A @B public fun f()");
-        for kept in ["@A private const val X = 1", "@A const\nval x = 1"] {
+        assert_eq!(readable("@A data object B"), "@A open object B");
+        assert_eq!(readable("@A\nactual\nfun f()"), "@A\npublic\nfun f()");
+        for kept in [
+            "@A private const val X = 1",
+            "@A data class B(val x: Int)",
+            "return@map expect to one",
+            "@A actual to one",
+        ] {
             assert_eq!(readable(kept), kept);
         }
     }
@@ -153,6 +162,46 @@ mod tests {
             "x(  \"\"\"a _b _{c} _${d}\"\"\")"
         );
         assert_eq!(readable("$$\"$a\" + \"$a\""), "  \"_a\" + \"$a\"");
-        assert_eq!(readable("\"costs $$\""), "\"costs $$\"");
+        for kept in [
+            "\"costs $$\"",
+            "f(\"costs $$\", \"$x\")",
+            "f(\"\"\"costs $$\"\"\", \"$x\", \"\"\"a\"\"\")",
+            "// costs $$\"$x\"",
+        ] {
+            assert_eq!(readable(kept), kept);
+        }
+    }
+
+    #[test]
+    fn a_member_on_the_line_of_the_closing_brace_ends_with_a_semicolon() {
+        assert_eq!(
+            readable("class A { val x = '}' }"),
+            "class A { val x = '}';}"
+        );
+        assert_eq!(
+            readable("interface A<T : (B) -> C> { fun f() { \"${b(\"}\")} }\" } }"),
+            "interface A<T : (B) -> C> { fun f() { \"${b(\"}\")} }\" };}"
+        );
+        assert_eq!(
+            readable("class A /* { */ (val x: B) { // }\n  var y = 1 /* } */ }"),
+            "class A /* { */ (val x: B) { // }\n  var y = 1 /* } */;}"
+        );
+        for kept in [
+            "class A { }",
+            "class A {\n  val x = 1\n  }",
+            "class A\nval x = f { 1 }",
+            "class A { val x = 1; }",
+            "class A { val x = 1",
+        ] {
+            assert_eq!(readable(kept), kept);
+        }
+    }
+
+    #[test]
+    fn quotes_in_a_header_do_not_hide_its_end() {
+        assert_eq!(
+            readable("class A(val a: Char = '\"', val b: String = \"\"\"a\"b\"\"\") : B by c {\n}"),
+            "class A(val a: Char = '\"', val b: String = \"\"\"a\"b\"\"\") : B ,  c {\n}"
+        );
     }
 }
