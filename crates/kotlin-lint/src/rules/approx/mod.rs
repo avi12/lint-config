@@ -12,6 +12,7 @@ mod nullness;
 mod parameter;
 mod private_member;
 mod private_property;
+mod references;
 mod scan;
 mod suspending;
 mod unnecessary_let;
@@ -23,7 +24,7 @@ use crate::rules::Rule;
 /// The rules of this family under `config`.
 pub(super) fn rules(config: &Config) -> Vec<Box<dyn Rule>> {
     vec![
-        Box::new(private_member::UnusedPrivateMember),
+        Box::new(private_member::UnusedPrivateMember::new(config)),
         Box::new(private_property::UnusedPrivateProperty::new(config)),
         Box::new(parameter::UnusedParameter::new(config)),
         Box::new(annotations::ForbiddenAnnotation::new(config)),

@@ -80,3 +80,24 @@ fn documentation_is_asked_of_what_can_be_seen_from_outside() {
     assert_eq!(found(text, "UndocumentedPublicFunction"), ["4:9"]);
     assert_eq!(found(text, "UndocumentedPublicClass"), ["7:3", "17:18"]);
 }
+
+#[test]
+fn a_private_function_is_unused_when_only_its_name_is_shared() {
+    let text = "class A {\n  private fun once() = 1\n  fun once(a: Int) = \"once\"\n}\n";
+    assert_eq!(found(text, "UnusedPrivateMember"), ["2:15"]);
+}
+
+#[test]
+fn an_overload_is_unused_when_no_call_fits_it() {
+    let text = "class A {\n  private fun f(a: Int) = 1\n  private fun f(a: Int, b: Int = 1, c: Int) = f(a)\n  private fun g(a: Int) = 1\n  private fun g(vararg a: Int) = g(1, 2)\n  private fun h(a: Int) = 1\n  private fun h() = ::h\n}\n";
+    assert_eq!(found(text, "UnusedPrivateMember"), ["3:15", "4:15"]);
+}
+
+#[test]
+fn a_property_is_unused_when_only_other_declarations_have_its_name() {
+    let text = "enum class E(key: Int) {\n  A(1),\n}\nfun f(key: Int) {\n  // key\n  for ((left, right) in all) println(left)\n  when (val state = 1) {\n    else -> {}\n  }\n}\nprivate val slow by lazy { 1 }\n";
+    assert_eq!(
+        found(text, "UnusedPrivateProperty"),
+        ["1:14", "6:15", "7:13", "11:13"]
+    );
+}
