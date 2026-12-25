@@ -16,22 +16,37 @@ Without the classpath these rules are silent, which once made them look unnecess
 | `UnnecessaryLet` | `x?.let { it.y() }`, a `let` on a plain name that uses it at most once, and a safe `let` that ignores its value and whose result nothing reads | A plain `let` on a longer receiver |
 | `RedundantSuspendModifier` | A `suspend` function that makes no call | One that calls only functions that do not suspend |
 | `SuspendFunWithFlowReturnType` | A `suspend` function with a written `Flow` type | An inferred return type |
-| `UnusedPrivateMember`, `UnusedPrivateProperty`, `UnusedParameter` | A name that occurs nowhere else in its scope | A name another declaration shares |
+| `UnusedPrivateMember` | A private function no reference of the file names; among private functions of one name, one that no call fits by the number and names of its arguments | A `private operator`; an overload some call fits by number but not by type. detekt also reports used functions here when it cannot resolve the call (all 23 misses on the foreign code) |
+| `UnusedPrivateProperty` | As detekt, which goes by names alone | Nothing known |
+| `UnusedParameter` | A name that occurs nowhere else in its scope | A name another declaration shares |
 
 `ForbiddenVoid`, `HasPlatformType` and `SleepInsteadOfDelay` are not built.
 
 ## The grammar
 
-detekt's rules read the tree of tree-sitter-kotlin-ng, which reads `open`, `by`, `inline` and the other
-soft keywords as keywords everywhere; `src/soft_keywords.rs` hides those that are names before parsing.
-Two of its misreadings remain, and the rules allow for them: the body of a class after `: Base by value {`
-comes out as a lambda, and `call<Type>(x)` as two comparisons.
+Most of detekt's rules read the tree of tree-sitter-kotlin-ng, which misreads some valid Kotlin. `src/grammar`
+rewrites what it can before parsing, one character for another, so that every offset still fits the real text:
+
+- `open`, `by`, `set` and the other soft keywords where they are names, and names such as `in1`
+- a primary constructor with several modifiers on the line after its class name
+- a class body after `: Base by value {`
+- `const`, `actual`, `expect` and `operator` right after an annotation at the top of a file
+- strings with an interpolation prefix (`$$"..."`)
+
+A line break may be gone from the copy, so the line of a node comes from `SourceFile::row_of`, never from the tree.
+Of 2389 foreign files 36 did not parse whole before, 12 do not now. Still misread: `call<Type>(x)` as two comparisons,
+which the rules allow for; `enum class` and `annotation class` right after an annotation at the top of a file; a comment
+between two annotations; an annotated accessor of a property without a type or value; the guard of a `when` branch; and
+number literals with `__`.
+
+`UndocumentedPublicClass`, `UndocumentedPublicFunction`, `UnusedPrivateMember`, `UnusedPrivateProperty` and
+`LateinitUsage` do not depend on it: they read the compiler-shaped tree below.
 
 A Kotlin script (`.kts`) is held to ktlint's rules alone: detekt with a classpath crashes on one.
 
-ktlint's rules that depend on structure read `src/rules/psi` instead, a parser that gives the shape of
-Kotlin's own compiler. It says no to a file that is not valid Kotlin, on which these rules stay quiet, as
-ktlint reports the syntax error and nothing else.
+ktlint's rules that depend on structure, and the detekt rules just named, read `src/rules/psi` instead, a parser that
+gives the shape of Kotlin's own compiler. It says no to a file that is not valid Kotlin, on which these rules stay quiet,
+as ktlint reports the syntax error and nothing else.
 
 # ktlint
 
@@ -120,7 +135,17 @@ Not built: `ForbiddenVoid`. The gate passes detekt no JDK, so `Void` does not re
 
 # Compared on other projects
 
-okio, okhttp, ktlint and detekt 1.23.8 itself (2390 files), against the jar run once per project. Still different:
+okio, okhttp, ktlint and detekt 1.23.8 itself (2389 files; the jar crashes on `FormattingRule.kt` of detekt), against the
+jar run once per project. `UndocumentedPublicClass`, `UndocumentedPublicFunction` and `UnusedPrivateProperty` agree on
+every finding. Still different:
 
-- Reported here and not by the jar: `UnsafeCallOnNullableType` above all (about 190 of some 240), then `let` calls whose receiver detekt cannot resolve, `java.lang.SuppressWarnings` (unresolved without a JDK) and single cases of a few rules
-- Missed: `BooleanPropertyNaming` (the type comes from a call), `UndocumentedPublicFunction` (the grammar misreads a constructor that starts on the line after its class name), `CanBeNonNullable`, `UnusedPrivateMember`, `UnusedPrivateProperty` (a loop variable whose name is read elsewhere)
+- Reported here and not by the jar: `UnsafeCallOnNullableType` on purpose (194 of 216), 8 `let` calls and a few others
+  whose types the jar cannot resolve without the project's classpath, and `java.lang.SuppressWarnings` (unresolved
+  without a JDK)
+- Missed for want of types: `BooleanPropertyNaming`, `CanBeNonNullable`, `UnnecessaryApply`, `UnnecessaryAbstractClass`,
+  `VarCouldBeVal`, `UseOrEmpty`
+- Missed because the grammar gives up on part of the file: single findings of the complexity rules, `BracesOnIfStatements`
+  and `ForbiddenComment`
+
+ktlint agrees on every finding, but for two files that start with a byte order mark and, in files with CRLF line ends, the
+position of `enum-wrapping`'s missing blank line.
