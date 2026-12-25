@@ -3,6 +3,7 @@
 //! nesting and in what it misreads.
 
 mod build;
+mod declaration;
 mod kind;
 mod lexer;
 mod parser;
@@ -11,6 +12,7 @@ mod tree;
 use std::cell::RefCell;
 use std::rc::Rc;
 
+pub(in crate::rules) use declaration::unquoted;
 pub(in crate::rules) use kind::Kind;
 pub(in crate::rules) use tree::{Psi, Tree};
 

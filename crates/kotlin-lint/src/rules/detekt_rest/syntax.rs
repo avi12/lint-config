@@ -114,7 +114,5 @@ pub(super) fn imports(tree: &Tree) -> impl Iterator<Item = Import<'_>> {
 
 /// Whether the modifiers of a declaration include `word`.
 pub(super) fn has_modifier(declaration: Psi<'_>, word: &str) -> bool {
-    declaration
-        .child(Kind::ModifierList)
-        .is_some_and(|list| list.children().any(|modifier| modifier.text() == word))
+    declaration.has_modifier(word)
 }

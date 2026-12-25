@@ -73,3 +73,10 @@ fn a_constructor_on_a_line_of_its_own_leaves_the_class_whole() {
     let text = format!("open class A\ninternal actual constructor(x: Int) {{\n{many}}}\n");
     assert_eq!(found(&text, "TooManyFunctions"), ["1:12"]);
 }
+
+#[test]
+fn documentation_is_asked_of_what_can_be_seen_from_outside() {
+    let text = "/** E. */\nenum class E {\n  ONE {\n    fun inEntry() {}\n  };\n\n  // why\n  companion object\n}\nval literal = object : Any() {\n  fun hidden() {}\n}\n@Api // why\n@Other\nconst val SIZE = 1\n@Keep\nannotation class Marked\n";
+    assert_eq!(found(text, "UndocumentedPublicFunction"), ["4:9"]);
+    assert_eq!(found(text, "UndocumentedPublicClass"), ["7:3", "17:18"]);
+}

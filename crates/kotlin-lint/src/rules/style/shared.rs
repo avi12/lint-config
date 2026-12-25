@@ -95,27 +95,6 @@ pub(super) fn is_kdoc(file: &SourceFile, comment: Node<'_>) -> bool {
     comment.kind() == "block_comment" && text.starts_with("/**") && text != "/**/"
 }
 
-/// Whether a `KDoc` belongs to the declaration: just before it (line comments may sit between) or
-/// among its modifiers.
-pub(super) fn has_kdoc(file: &SourceFile, node: Node<'_>) -> bool {
-    let mut cursor = node.walk();
-    let has_inside = node.children(&mut cursor).any(|child| is_kdoc(file, child));
-    if has_inside {
-        return true;
-    }
-    let mut previous = node.prev_sibling();
-    while let Some(sibling) = previous {
-        // `@Name(Outer.CONSTANT)` above a class can come out as an expression of its own
-        let is_loose_annotation = sibling.kind() == "annotated_expression";
-        if is_loose_annotation || sibling.kind() == "line_comment" {
-            previous = sibling.prev_sibling();
-            continue;
-        }
-        return is_kdoc(file, sibling);
-    }
-    false
-}
-
 /// The declaration's own name (its first `identifier` child).
 pub(super) fn name_node(node: Node<'_>) -> Option<Node<'_>> {
     child_of_kind(node, "identifier")

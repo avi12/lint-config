@@ -1,54 +1,22 @@
-//! `UndocumentedPublicClass` and `UndocumentedPublicFunction`.
+//! `UndocumentedPublicClass` and `UndocumentedPublicFunction`, on the compiler-shaped tree.
 
-use tree_sitter::Node;
-
-use super::shared::{
-    child_of_kind, each_node, has_kdoc, has_modifier, is_test_path, modifier_words, name_node,
-};
+use super::shared::is_test_path;
 use crate::config::Config;
 use crate::finding::Tool;
+use crate::rules::psi::{Kind, Psi, tree_of, unquoted};
 use crate::rules::{Report, Rule};
 use crate::source::SourceFile;
 
-/// Kinds of node that are classes, objects and interfaces.
-const TYPE_KINDS: [&str; 3] = [
-    "class_declaration",
-    "object_declaration",
-    "companion_object",
-];
+/// What detekt calls a companion object without a name.
+const DEFAULT_COMPANION: &str = "Companion";
 
-/// Whether the declaration (and the types around it) can be seen from outside; `None` when it is
-/// local to a function or an anonymous object, which the rules never look at.
-fn is_exposed(file: &SourceFile, node: Node<'_>, is_protected_seen: bool) -> Option<bool> {
-    let mut current = Some(node);
-    while let Some(declaration) = current {
-        let kind = declaration.kind();
-        if matches!(
-            kind,
-            "function_declaration"
-                | "object_literal"
-                | "enum_entry"
-                | "getter"
-                | "setter"
-                | "lambda_literal"
-        ) && declaration.id() != node.id()
-        {
-            return None;
-        }
-        if TYPE_KINDS.contains(&kind) || declaration.id() == node.id() {
-            let words = modifier_words(file, declaration);
-            let is_hidden = words.iter().any(|word| match *word {
-                "private" | "internal" => true,
-                "protected" => !is_protected_seen,
-                _ => false,
-            });
-            if is_hidden {
-                return Some(false);
-            }
-        }
-        current = declaration.parent();
-    }
-    Some(true)
+/// Whether the declaration and all the types around it can be seen from outside.
+fn is_exposed(node: Psi<'_>, is_protected_seen: bool) -> bool {
+    let is_seen = |declaration: Psi<'_>| match declaration.visibility() {
+        None => true,
+        Some(word) => is_protected_seen && word == "protected",
+    };
+    !node.is_local() && is_seen(node) && node.owners().all(is_seen)
 }
 
 /// A kind of nested type or visibility the class rule may be told to look at.
@@ -92,21 +60,28 @@ impl UndocumentedPublicClass {
         self.searches.contains(&search)
     }
 
-    /// Whether the settings let this nested type be looked at.
-    fn is_searched(&self, file: &SourceFile, node: Node<'_>) -> bool {
-        let is_nested = node
-            .parent()
-            .and_then(|body| body.parent())
-            .is_some_and(|owner| TYPE_KINDS.contains(&owner.kind()));
-        if !is_nested {
+    /// Whether the settings let this type be looked at.
+    fn is_searched(&self, node: Psi<'_>) -> bool {
+        if node.kind() == Kind::ObjectDeclaration {
+            return self.is_searching(Search::InnerObject);
+        }
+        // detekt does not go into an object it does not look at
+        let is_in_object = node
+            .owners()
+            .any(|owner| owner.kind() == Kind::ObjectDeclaration);
+        if is_in_object && !self.is_searching(Search::InnerObject) {
+            return false;
+        }
+        if node.owners().next().is_none() {
             return true;
         }
-        let is_interface = child_of_kind(node, "interface").is_some();
-        let is_object = node.kind() != "class_declaration";
+        if node.child(Kind::InterfaceKeyword).is_some() {
+            return self.is_searching(Search::InnerInterface);
+        }
+        if node.has_modifier("inner") {
+            return self.is_searching(Search::Inner);
+        }
         self.is_searching(Search::Nested)
-            && (!has_modifier(file, node, "inner") || self.is_searching(Search::Inner))
-            && (!is_interface || self.is_searching(Search::InnerInterface))
-            && (!is_object || self.is_searching(Search::InnerObject))
     }
 }
 
@@ -127,20 +102,26 @@ impl Rule for UndocumentedPublicClass {
         if is_test_path(&file.path) {
             return;
         }
-        each_node(file.root(), &mut |node| {
-            if !TYPE_KINDS.contains(&node.kind()) {
-                return;
+        let Some(tree) = tree_of(file) else {
+            return;
+        };
+        let is_protected_seen = self.is_searching(Search::Protected);
+        for node in tree.nodes() {
+            let is_type = matches!(node.kind(), Kind::Class | Kind::ObjectDeclaration);
+            if !is_type
+                || node.has_doc()
+                || !is_exposed(node, is_protected_seen)
+                || !self.is_searched(node)
+            {
+                continue;
             }
-            let is_exposed =
-                is_exposed(file, node, self.is_searching(Search::Protected)) == Some(true);
-            if !is_exposed || has_kdoc(file, node) || !self.is_searched(file, node) {
-                return;
-            }
-            let (offset, name) = name_node(node).map_or((node.start_byte(), ""), |identifier| {
-                (identifier.start_byte(), file.text_of(identifier))
-            });
+            let (offset, name) = node
+                .name()
+                .map_or((node.start(), DEFAULT_COMPANION), |name| {
+                    (name.start(), unquoted(name.text()))
+                });
             report.report_at(offset, format!("{name} is missing required documentation."));
-        });
+        }
     }
 }
 
@@ -177,24 +158,23 @@ impl Rule for UndocumentedPublicFunction {
         if is_test_path(&file.path) {
             return;
         }
-        each_node(file.root(), &mut |node| {
-            if node.kind() != "function_declaration" || has_modifier(file, node, "override") {
-                return;
-            }
-            let is_exposed = is_exposed(file, node, self.is_protected_searched) == Some(true);
-            if !is_exposed || has_kdoc(file, node) {
-                return;
-            }
-            let Some(identifier) = name_node(node) else {
-                return;
+        let Some(tree) = tree_of(file) else {
+            return;
+        };
+        for function in tree.all(Kind::Fun) {
+            let is_checked = !function.has_modifier("override")
+                && !function.has_doc()
+                && is_exposed(function, self.is_protected_searched);
+            let Some(name) = function.name().filter(|_| is_checked) else {
+                continue;
             };
             report.report_at(
-                identifier.start_byte(),
+                name.start(),
                 format!(
                     "The function {} is missing documentation.",
-                    file.text_of(identifier)
+                    unquoted(name.text())
                 ),
             );
-        });
+        }
     }
 }
