@@ -23,6 +23,9 @@ enum Ignore {
     Extension,
 }
 
+const HEX_RADIX: u32 = 16;
+const BINARY_RADIX: u32 = 2;
+
 /// The setting that switches each context, with detekt's default.
 const IGNORE_SETTINGS: [(Ignore, &str, bool); 10] = [
     (Ignore::HashCode, "ignoreHashCodeFunction", true),
@@ -78,23 +81,29 @@ impl MagicNumber {
     }
 }
 
-/// The value of a number literal's text, as detekt reads it (suffixes and `_` dropped).
-fn literal_value(text: &str) -> Option<f64> {
-    let plain = text.replace('_', "");
-    let unsuffixed = plain.strip_suffix('L').unwrap_or(&plain);
-    let unsuffixed = unsuffixed.trim_end_matches(['u', 'U']);
-    let digits = unsuffixed.strip_suffix(['f', 'F']).unwrap_or(unsuffixed);
-    let lower = digits.to_ascii_lowercase();
-    if let Some(hex) = lower.strip_prefix("0x") {
-        return u64::from_str_radix(hex, 16)
-            .ok()
-            .and_then(|number| u32::try_from(number).ok())
-            .map(f64::from);
+/// The value of a number literal's text, as detekt reads it: one `L`, `d` and `f` dropped in turn, and nothing for what
+/// Java cannot read then (an unsigned number, a hexadecimal one after a minus or past 64 bits).
+fn literal_value(text: &str, is_negated: bool) -> Option<f64> {
+    let lower = text.replace('_', "").to_ascii_lowercase();
+    let digits = ['l', 'd', 'f'].iter().fold(lower.as_str(), |rest, suffix| {
+        rest.strip_suffix(*suffix).unwrap_or(rest)
+    });
+    let radix = match digits.get(..2) {
+        Some("0x") => HEX_RADIX,
+        Some("0b") => BINARY_RADIX,
+        _ => {
+            return digits
+                .parse()
+                .ok()
+                .map(|value: f64| if is_negated { -value } else { value });
+        }
+    };
+    if is_negated {
+        return None;
     }
-    if let Some(bits) = lower.strip_prefix("0b") {
-        return u32::from_str_radix(bits, 2).ok().map(f64::from);
-    }
-    lower.parse().ok()
+    let whole = i64::from_str_radix(digits.get(2..)?, radix).ok()?;
+    // Through text, for want of a lossless conversion
+    whole.to_string().parse().ok()
 }
 
 /// Whether the literal is the whole body of a function, or a `return` that is alone in its block.
@@ -250,9 +259,6 @@ impl Rule for MagicNumber {
             if !matches!(node.kind(), "number_literal" | "float_literal") {
                 return;
             }
-            let Some(mut value) = literal_value(file.text_of(node)) else {
-                return;
-            };
             let parent = node.parent();
             if is_default_value(node) {
                 return;
@@ -260,15 +266,15 @@ impl Rule for MagicNumber {
             if is_function_result(node) {
                 return;
             }
-            if parent.is_some_and(|above| {
-                above.kind() == "unary_expression" || above.kind() == "prefix_expression"
+            let is_negated = parent.is_some_and(|above| {
+                matches!(above.kind(), "unary_expression" | "prefix_expression")
             }) && file
                 .text
                 .get(..node.start_byte())
-                .is_some_and(|before| before.trim_end().ends_with('-'))
-            {
-                value = -value;
-            }
+                .is_some_and(|before| before.trim_end().ends_with('-'));
+            let Some(value) = literal_value(file.text_of(node), is_negated) else {
+                return;
+            };
             if self.numbers.contains(&value) || self.is_ignored_by_context(file, node) {
                 return;
             }

@@ -101,3 +101,9 @@ fn a_property_is_unused_when_only_other_declarations_have_its_name() {
         ["1:14", "6:15", "7:13", "11:13"]
     );
 }
+
+#[test]
+fn numbers_are_read_as_java_reads_them() {
+    let text = "@Api\nconst val SIZE = 28\nfun f(x: Long) = listOf(x and -0x1000000, 0b111u, x and 0x00ff000000000000L)\n";
+    assert_eq!(found(text, "MagicNumber"), ["3:57"]);
+}
