@@ -3,7 +3,7 @@
 use tree_sitter::Node;
 
 use super::catching::qualified_call;
-use super::shared::{child_of_kind, code_children, each_node};
+use super::shared::{child_of_kind, code_children, each_node, name_node};
 use crate::config::Config;
 use crate::finding::Tool;
 use crate::rules::{Report, Rule};
@@ -93,18 +93,22 @@ fn explicit_it(_: &NodeRule, file: &SourceFile, node: Node<'_>, report: &mut Rep
         .iter()
         .filter(|child| child.kind() == "variable_declaration")
         .collect();
-    let Some(only) = declarations.first().filter(|_| declarations.len() == 1) else {
+    let is_it = |declaration: &Node<'_>| {
+        name_node(*declaration).is_some_and(|name| file.text_of(name) == "it")
+    };
+    if !declarations.iter().any(|declaration| is_it(declaration)) {
         return;
+    }
+    let is_plain = matches!(declarations.as_slice(), [only] if file.text_of(**only) == "it");
+    let message = if is_plain {
+        "This explicit usage of `it` as the lambda parameter name can be omitted."
+    } else {
+        "`it` should not be used as name for a lambda parameter."
     };
     let lambda = node
         .parent()
         .map_or(node.start_byte(), |parent| parent.start_byte());
-    if file.text_of(**only) == "it" {
-        report.report_at(
-            lambda,
-            "This explicit usage of `it` shadows the implicit lambda parameter `it`.",
-        );
-    }
+    report.report_at(lambda, message);
 }
 
 /// The value of an integer literal.
@@ -174,8 +178,12 @@ fn loop_jumps(rule: &NodeRule, file: &SourceFile, node: Node<'_>, report: &mut R
         "for_statement" | "while_statement" | "do_while_statement"
     );
     if is_loop && count_jumps(file, node) > rule.limit {
+        // A label is outside the loop for detekt
+        let keyword = code_children(node)
+            .into_iter()
+            .find(|child| child.kind() != "label");
         report.report_at(
-            node.start_byte(),
+            keyword.unwrap_or(node).start_byte(),
             "The loop contains more than one break or continue statement. The use of multiple jumps makes the code harder to follow.",
         );
     }

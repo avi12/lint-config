@@ -107,3 +107,33 @@ fn numbers_are_read_as_java_reads_them() {
     let text = "@Api\nconst val SIZE = 28\nfun f(x: Long) = listOf(x and -0x1000000, 0b111u, x and 0x00ff000000000000L)\n";
     assert_eq!(found(text, "MagicNumber"), ["3:57"]);
 }
+
+#[test]
+fn a_finding_starts_where_detekt_starts_it() {
+    let text = "class A {\n  // why\n  lateinit var a: String\n\n  /** D. */\n  private var b = 1\n\n  fun f() {\n    outer@ while (true) {\n      if (b > 1) break\n      if (b > 2) continue\n    }\n  }\n}\n";
+    assert_eq!(found(text, "LateinitUsage"), ["2:3"]);
+    assert_eq!(found(text, "VarCouldBeVal"), ["5:3"]);
+    assert_eq!(found(text, "LoopWithTooManyJumpStatements"), ["9:12"]);
+}
+
+#[test]
+fn a_typed_or_second_it_is_found_too() {
+    let text = "val a = { it: Int -> 1 }\nval b = { x, it -> 1 }\nval c = { x: Int -> 1 }\n";
+    assert_eq!(found(text, "ExplicitItLambdaParameter"), ["1:9", "2:9"]);
+}
+
+#[test]
+fn data_classes_and_expression_bodies_are_left_alone() {
+    let text = "data class A(\n  val x: Int,\n) {\n  override fun hashCode(): Int {\n    return x\n  }\n}\n";
+    assert_eq!(found(text, "EqualsWithHashCodeExist"), [""; 0]);
+    let text = "fun f(x: Int?) = g(x ?: throw A(\"\"), x ?: throw A(\"\"), x ?: throw A(\"\"))\n";
+    assert_eq!(found(text, "ThrowsCount"), [""; 0]);
+}
+
+#[test]
+fn a_misread_class_beside_another_does_not_make_it_look_alone() {
+    let text = "@Flaky // why\n@Timeout(30)\nopen class A\n@Slow\nclass B : A()\n";
+    assert_eq!(found(text, "MatchingDeclarationName"), [""; 0]);
+    let text = "class A(b: B) : B by b {\n  fun x() {}\n\n  companion object {\n    private val NOTHING = Any()\n  }\n}\n";
+    assert_eq!(found(text, "VariableNaming"), [""; 0]);
+}

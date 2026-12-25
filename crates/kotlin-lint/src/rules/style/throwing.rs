@@ -302,9 +302,13 @@ impl Rule for ThrowsCount {
             if node.kind() != "function_declaration" || has_modifier(file, node, "override") {
                 return;
             }
-            let (Some(name), count) = (name_node(node), throws_of(node).len()) else {
+            // detekt counts in the statements of a block, not in `= expression`
+            let has_block = child_of_kind(node, "function_body")
+                .is_some_and(|body| child_of_kind(body, "block").is_some());
+            let Some(name) = name_node(node).filter(|_| has_block) else {
                 return;
             };
+            let count = throws_of(node).len();
             if count > self.max {
                 report.report_at(
                     name.start_byte(),

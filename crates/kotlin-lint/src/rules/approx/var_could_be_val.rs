@@ -4,6 +4,7 @@ use tree_sitter::Node;
 
 use crate::finding::Tool;
 use crate::rules::approx::scan::{child_of_kind, has_modifier, identifier_of, walk, word_offsets};
+use crate::rules::psi::{Kind, Psi, tree_of};
 use crate::rules::{Report, Rule};
 use crate::source::SourceFile;
 
@@ -71,10 +72,19 @@ impl Rule for VarCouldBeVal {
                 .filter(|start| *start > name.end_byte() || *start < name.start_byte())
                 .any(|start| is_write(&file.text, start, start + text.len()));
             if !has_write && !has_accessor_after {
-                report.report_at(
-                    node.start_byte(),
-                    format!("Variable '{text}' could be val."),
-                );
+                // detekt starts a declaration at the comments that belong to it
+                let start = tree_of(file)
+                    .and_then(|tree| {
+                        tree.all(Kind::Property)
+                            .find(|property| {
+                                property
+                                    .name()
+                                    .is_some_and(|leaf| leaf.start() == name.start_byte())
+                            })
+                            .map(Psi::start)
+                    })
+                    .unwrap_or(node.start_byte());
+                report.report_at(start, format!("Variable '{text}' could be val."));
             }
         });
     }

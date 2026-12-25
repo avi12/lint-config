@@ -87,6 +87,14 @@ fn matching_declaration_name(file: &SourceFile, report: &mut Report<'_>, options
     let (Some(only), None) = (classes.next(), classes.next()) else {
         return;
     };
+    // A class the grammar read as an expression would make another one look alone
+    let root = file.root();
+    let is_misread = root
+        .children(&mut root.walk())
+        .any(|child| child.is_error() || child.kind() == "annotated_expression");
+    if is_misread {
+        return;
+    }
     let is_first = declarations
         .iter()
         .find(|declaration| declaration.owner == Owner::File)

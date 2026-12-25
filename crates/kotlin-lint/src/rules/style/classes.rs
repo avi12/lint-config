@@ -136,7 +136,8 @@ impl Rule for SerialVersionUid {
                         .iter()
                         .any(|specifier| file.text_of(*specifier).trim() == "Serializable")
                 });
-            if !is_type || !is_serializable {
+            // Without its whole body, whether the property is there cannot be told
+            if !is_type || !is_serializable || file.root().has_error() {
                 return;
             }
             let message = "The class implements the `Serializable` interface and should thus define a `serialVersionUID`.";
@@ -188,7 +189,9 @@ impl Rule for EqualsWithHashCodeExist {
 
     fn check(&self, file: &SourceFile, report: &mut Report<'_>) {
         each_node(file.root(), &mut |node| {
-            if !matches!(node.kind(), "class_declaration" | "object_declaration") {
+            let is_type = matches!(node.kind(), "class_declaration" | "object_declaration");
+            // A data class makes the other one itself
+            if !is_type || has_modifier(file, node, "data") {
                 return;
             }
             let functions: Vec<_> = members(node)

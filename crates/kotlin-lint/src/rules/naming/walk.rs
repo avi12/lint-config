@@ -241,7 +241,11 @@ fn visit_enum_entry<'t>(
     context: Context<'t>,
     found: &mut Vec<Declaration<'t>>,
 ) {
-    if let Some(name) = name_of(node) {
+    // In a class the grammar gave up on, anything can come out as an entry
+    let is_in_enum = node
+        .parent()
+        .is_some_and(|parent| parent.kind() == "enum_class_body");
+    if let Some(name) = name_of(node).filter(|_| is_in_enum) {
         found.push(base(file, Kind::EnumEntry, node, name, context));
     }
     visit_children(

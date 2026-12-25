@@ -1,9 +1,10 @@
 //! `LateinitUsage`.
 
-use super::shared::{ancestor_of_kind, each_node, has_modifier, is_test_path, name_node};
+use super::shared::is_test_path;
 use crate::config::Config;
 use crate::finding::Tool;
 use crate::pattern::Pattern;
+use crate::rules::psi::{Kind, Psi, tree_of, unquoted};
 use crate::rules::{Report, Rule};
 use crate::source::SourceFile;
 
@@ -32,15 +33,17 @@ impl LateinitUsage {
         }
     }
 
-    fn is_excluded(&self, file: &SourceFile, property: tree_sitter::Node<'_>) -> bool {
-        let text = file.text_of(property);
+    fn is_excluded(&self, property: Psi<'_>) -> bool {
+        let text = property.text();
         let is_annotated = self.excluded_annotations.iter().any(|name| {
             let simple = name.rsplit('.').next().unwrap_or(name);
             text.contains(&format!("@{simple}"))
         });
-        let class_name = ancestor_of_kind(property, &["class_declaration", "object_declaration"])
-            .and_then(name_node)
-            .map(|node| file.text_of(node));
+        let class_name = property
+            .owners()
+            .next()
+            .and_then(Psi::name)
+            .map(|name| unquoted(name.text()));
         let is_class_ignored = self
             .ignored_classes
             .as_ref()
@@ -67,13 +70,17 @@ impl Rule for LateinitUsage {
         if is_test_path(&file.path) {
             return;
         }
-        each_node(file.root(), &mut |node| {
-            let is_lateinit =
-                node.kind() == "property_declaration" && has_modifier(file, node, "lateinit");
-            let is_visited = ancestor_of_kind(node, &["property_declaration"]).is_none();
-            if is_lateinit && is_visited && !self.is_excluded(file, node) {
-                report.report_at(node.start_byte(), "Usages of lateinit should be avoided.");
+        let Some(tree) = tree_of(file) else {
+            return;
+        };
+        for property in tree.all(Kind::Property) {
+            // detekt does not look into the value of a property
+            let is_visited = !property
+                .ancestors()
+                .any(|above| above.kind() == Kind::Property);
+            if property.has_modifier("lateinit") && is_visited && !self.is_excluded(property) {
+                report.report_at(property.start(), "Usages of lateinit should be avoided.");
             }
-        });
+        }
     }
 }
