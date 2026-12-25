@@ -23,6 +23,13 @@ function steps(overrides = {}) {
 test("notices say what is skipped: the crate or the build", () => {
   assert.match(kotlinNotices({ isBinaryMissing: true })[0], /crate was not found/);
   assert.match(kotlinNotices({ buildError: "no cargo" })[0], /could not be built \(no cargo\)/);
+  assert.match(
+    kotlinNotices({
+      buildError: "error: x",
+      isBlocked: true
+    })[0],
+    /did not build \(error: x\), so the Kotlin checks failed/
+  );
   assert.deepEqual(kotlinNotices({}), []);
 });
 

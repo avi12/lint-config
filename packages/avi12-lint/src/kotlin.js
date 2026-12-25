@@ -73,11 +73,16 @@ export function kotlinSteps({ binary, presetDirectory, consumerDetekt, projectFi
 
 /**
  * What `avi12-lint` says when the Kotlin checks cannot run: the native linter's crate was not found
- * (`isBinaryMissing`) or could not be built (`buildError`). Pure.
+ * (`isBinaryMissing`), there is no cargo to build it (`buildError`), or cargo failed (`isBlocked`), which fails the run,
+ * as a skipped check must not look like a clean one. Pure.
  */
-export function kotlinNotices({ isBinaryMissing, buildError }) {
+export function kotlinNotices({ isBinaryMissing, buildError, isBlocked }) {
   if (isBinaryMissing) {
     return ["avi12-lint: the kotlin-lint crate was not found in lint-config, so the Kotlin checks were skipped"];
+  }
+
+  if (isBlocked) {
+    return [`avi12-lint: kotlin-lint did not build (${buildError}), so the Kotlin checks failed`];
   }
 
   return buildError

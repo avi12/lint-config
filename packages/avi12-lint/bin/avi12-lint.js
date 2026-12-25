@@ -491,8 +491,15 @@ function prepareKotlinBinary() {
     ["build", "--release", "--quiet", "--manifest-path", path.join(located.buildCrate, "Cargo.toml")],
     { encoding: "utf8" }
   );
-  if (build.error || build.status !== 0) {
-    return { error: build.error?.message ?? build.stderr.trim().split("\n").at(-1) ?? "cargo failed" };
+  if (build.error) {
+    return { error: build.error.message };
+  }
+
+  if (build.status !== 0) {
+    return {
+      error: build.stderr.split("\n").find(line => line.startsWith("error")) ?? "cargo failed",
+      isBlocked: true
+    };
   }
 
   return kotlinBinary({
@@ -515,8 +522,10 @@ function prepareKotlin() {
     return {
       notices: kotlinNotices({
         isBinaryMissing: native.isMissing,
-        buildError: native.error
-      })
+        buildError: native.error,
+        isBlocked: native.isBlocked
+      }),
+      isBlocked: native.isBlocked
     };
   }
 
@@ -959,6 +968,7 @@ const isCsharpBlocked = IS_CSHARP_REQUIRED && csharpPreparation.notices.length >
 const isFailed =
   results.includes(1) ||
   isKotlinSkipped ||
+  Boolean(kotlinPreparation.isBlocked) ||
   isRustBlocked ||
   Boolean(rustPreparation.isBlocked) ||
   isCppBlocked ||
