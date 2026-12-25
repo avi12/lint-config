@@ -176,6 +176,18 @@ function gitFolder() {
     .find(folder => existsSync(path.join(folder, IS_WINDOWS ? "git.exe" : "git")));
 }
 
+test("a file that is no program fails the run and is named", { skip: !IS_WINDOWS && "Windows alone" }, () => {
+  withFolder(root => {
+    const folder = path.join(root, "node_modules", ".bin");
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(path.join(folder, "oxlint.exe"), "not a program");
+    const { stdout, stderr, status } = lint({ root });
+    assert.match(stdout, /oxlint\.exe could not run/, stderr);
+    assert.equal(stderr.includes("Error:"), false, stderr);
+    assert.equal(status, 1);
+  });
+});
+
 test("a tool that is not there fails the run and is named", () => {
   withFolder(root => {
     const { stdout, stderr, status } = lint({

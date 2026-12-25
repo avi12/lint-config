@@ -733,6 +733,15 @@ function terminate({ pid, usage }) {
   }
 }
 
+/** Starts a tool; an error that Node throws, such as for a file that is no program, comes back as `{ error }`. */
+function start({ program, args: programArguments, options }) {
+  try {
+    return { child: spawn(program, programArguments, options) };
+  } catch (error) {
+    return { error };
+  }
+}
+
 function run({ name, command, env, rawEnv, limits, isFirst, isGuarded, reporter }) {
   return new Promise(resolve => {
     const childEnv = {
@@ -762,14 +771,29 @@ function run({ name, command, env, rawEnv, limits, isFirst, isGuarded, reporter 
       platform: process.platform,
       hasFile: existsSync
     });
-    const child = spawn(program, programArguments, {
-      ...options,
-      env: childEnv
+    function reportUnstarted(error) {
+      console.log(`avi12-lint: ${name}\navi12-lint: ${program} could not run (${error.message})`);
+      resolve(1);
+    }
+    const { child, error: startError } = start({
+      program,
+      args: programArguments,
+      options: {
+        ...options,
+        env: childEnv
+      }
     });
+    if (startError) {
+      reportUnstarted(startError);
+      return;
+    }
+
+    if (child.pid === undefined) {
+      child.on("error", reportUnstarted);
+      return;
+    }
+
     const chunks = [];
-    child.on("error", error => {
-      chunks.push(Buffer.from(`avi12-lint: ${program} could not run (${error.message})\n`));
-    });
     let isDone = false;
     let failure;
     if (isGuarded) {
