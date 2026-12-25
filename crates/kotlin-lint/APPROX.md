@@ -147,5 +147,4 @@ every finding. Still different:
 - Missed because the grammar gives up on part of the file: single findings of the complexity rules, `BracesOnIfStatements`
   and `ForbiddenComment`
 
-ktlint agrees on every finding, but for two files that start with a byte order mark and, in files with CRLF line ends, the
-position of `enum-wrapping`'s missing blank line.
+ktlint agrees on every finding, scripts, files with CRLF line ends and files with a byte order mark included.

@@ -4,6 +4,7 @@ use crate::rules::Report;
 
 use super::super::walk::{indent_step, is_line_break, line_indent};
 use super::statements::is_enum_class;
+use crate::rules::format::layout::advance;
 use crate::rules::psi::{Kind, Psi, Tree};
 
 /// The rule `enum-wrapping`.
@@ -89,7 +90,7 @@ fn check_blank_line_after(last: Psi<'_>, body: Psi<'_>, step: &str, report: &mut
     let indent = body.parent().map_or("", line_indent);
     if !is_last_member && !is_line_break(Some(next), 2, [indent, step]) {
         report.report_at(
-            next.start() + 1,
+            advance(next.tree().text(), next.start(), 1),
             "Expected blank line between enum entries and other declaration(s)",
         );
     }

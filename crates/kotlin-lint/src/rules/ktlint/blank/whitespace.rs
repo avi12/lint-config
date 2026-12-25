@@ -64,6 +64,10 @@ pub(super) fn consecutive_blank_lines(tree: &Tree, report: &mut Report<'_>) {
         let Some(second) = second_line_break(space.text(), space.start()) else {
             continue;
         };
+        // ktlint does not look between the header of a script and its code
+        if space.next().is_some_and(|next| next.kind() == Kind::Script) {
+            continue;
+        }
         if is_before_constructor(space) {
             report.report_at(second, NEEDLESS);
             continue;

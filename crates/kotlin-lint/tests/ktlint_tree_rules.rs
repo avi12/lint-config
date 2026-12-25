@@ -203,7 +203,32 @@ fn line_ends_of_windows() {
             "class A {\r\n\r\n  val a = 1\r\n}\r\n",
             &[(2, 1)],
         ),
+        (
+            "enum-wrapping",
+            "enum class A {\r\n  B,\r\n  ;\r\n  fun f() = 1\r\n}\r\n",
+            &[(4, 1)],
+        ),
     ]);
+}
+
+#[test]
+fn a_byte_order_mark_is_no_code() {
+    check(&[(
+        "comment-spacing",
+        "\u{feff}// why\nval a = 1// b\n",
+        &[(2, 10)],
+    )]);
+}
+
+#[test]
+fn blank_lines_after_the_header_of_a_script_are_left_alone() {
+    let text = "package a\n\n\nimport a.b\n\n\nb()\n\n\nb()\n";
+    let lines: Vec<usize> = lint_at("a.gradle.kts", text, &Config::default())
+        .iter()
+        .filter(|finding| finding.rule == "no-consecutive-blank-lines")
+        .map(|finding| finding.line)
+        .collect();
+    assert_eq!(lines, [3, 9]);
 }
 
 #[test]

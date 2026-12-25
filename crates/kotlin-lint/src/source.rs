@@ -8,6 +8,9 @@ use tree_sitter::{Node, Parser, Tree};
 use crate::grammar::readable;
 use crate::rules::{Suppressions, suppressions_of};
 
+/// What some editors write before the text; no part of the code.
+const BYTE_ORDER_MARK: char = '\u{feff}';
+
 thread_local! {
     static PARSER: RefCell<Option<Parser>> = const { RefCell::new(None) };
 }
@@ -16,7 +19,7 @@ thread_local! {
 pub struct SourceFile {
     /// The path as given.
     pub path: String,
-    /// The whole text.
+    /// The whole text, without a byte order mark.
     pub text: String,
     tree: Tree,
     raw_strings: Vec<Range<usize>>,
@@ -31,7 +34,10 @@ pub struct SourceFile {
 impl SourceFile {
     /// Parses `text`; `None` when the parser could not run at all.
     #[must_use]
-    pub fn parse(path: String, text: String) -> Option<Self> {
+    pub fn parse(path: String, mut text: String) -> Option<Self> {
+        if text.starts_with(BYTE_ORDER_MARK) {
+            text.remove(0);
+        }
         let tree = PARSER.with(|cell| {
             let mut slot = cell.borrow_mut();
             if slot.is_none() {
