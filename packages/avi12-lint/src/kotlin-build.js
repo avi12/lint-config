@@ -10,8 +10,9 @@ const TARGET_DIRECTORY = "target";
 const BUILD_PREFIX = "lint-";
 /** Hexadecimal digits of the digest kept in a build folder's name: short, for the path limit of Windows. */
 const DIGEST_LENGTH = 12;
+const CRATE_BINARY = "kotlin-lint";
 const EXECUTABLE_MODE = 0o755;
-/** How often a build whose output another run's Cargo was just replacing is asked for again. */
+/** How often a build is asked for again when its output was just being replaced, or its sources changed meanwhile. */
 const BUILD_ATTEMPTS = 5;
 
 function sourceFiles(crate) {
@@ -47,12 +48,11 @@ export function kotlinBinary({ crateDirectories, hasFile, digestOf, platform }) 
     return {};
   }
 
-  const name = platform === "win32" ? "kotlin-lint.exe" : "kotlin-lint";
+  const name = platform === "win32" ? `${CRATE_BINARY}.exe` : CRATE_BINARY;
   const buildDirectory = path.join(crate, TARGET_DIRECTORY, `${BUILD_PREFIX}${digestOf(crate)}`);
   return {
     crate,
     buildDirectory,
-    cargoOutput: path.join(buildDirectory, "release", name),
     binary: path.join(buildDirectory, name)
   };
 }
@@ -80,10 +80,10 @@ function removeOldBuilds({ crate, buildDirectory, binary }) {
  * Puts Cargo's output in place in one step, so a run never meets half a binary. Cargo links its output anew in every
  * run, even one with nothing to build, so the file can be gone for a moment: then this gives false.
  */
-function publishBinary({ cargoOutput, binary }) {
+function publishBinary({ executable, binary }) {
   const draft = `${binary}.${process.pid}`;
   try {
-    writeFileSync(draft, readFileSync(cargoOutput), { mode: EXECUTABLE_MODE });
+    writeFileSync(draft, readFileSync(executable), { mode: EXECUTABLE_MODE });
     renameSync(draft, binary);
     return true;
   } catch {
@@ -92,11 +92,39 @@ function publishBinary({ cargoOutput, binary }) {
   }
 }
 
-/** Builds the crate; `{ error }` says that cargo cannot start, and with `isBlocked` that the build failed. */
+/** The binary's path from Cargo's JSON messages: a build target set in the project's Cargo config or environment moves it. */
+function builtExecutable(messages) {
+  return messages
+    .split("\n")
+    .filter(line => line.startsWith("{"))
+    .map(line => JSON.parse(line))
+    .find(({ executable, target }) => executable && target.name === CRATE_BINARY)?.executable;
+}
+
+/**
+ * Lets Cargo write the lock file it would write while building, as that is part of the digest: a missing or outdated one
+ * would otherwise be built twice. A failure is left to the build to report.
+ */
+function settleLockFile(crate) {
+  spawnSync("cargo", ["metadata", "--quiet", "--format-version=1", "--manifest-path", path.join(crate, MANIFEST)], {
+    stdio: "ignore"
+  });
+}
+
+/** Builds the crate to `{ executable }`; `{ error }` says that cargo cannot start, and with `isBlocked` that it failed. */
 function buildCrate({ crate, buildDirectory }) {
-  const { error, status, stderr } = spawnSync(
+  const { error, status, stdout, stderr } = spawnSync(
     "cargo",
-    ["build", "--release", "--quiet", "--manifest-path", path.join(crate, MANIFEST), "--target-dir", buildDirectory],
+    [
+      "build",
+      "--release",
+      "--quiet",
+      "--message-format=json-render-diagnostics",
+      "--manifest-path",
+      path.join(crate, MANIFEST),
+      "--target-dir",
+      buildDirectory
+    ],
     { encoding: "utf8" }
   );
   if (error) {
@@ -104,7 +132,7 @@ function buildCrate({ crate, buildDirectory }) {
   }
 
   return status === 0
-    ? {}
+    ? { executable: builtExecutable(stdout) }
     : {
         error: stderr.split("\n").find(line => line.startsWith("error")) ?? "cargo failed",
         isBlocked: true
@@ -117,35 +145,54 @@ function buildCrate({ crate, buildDirectory }) {
  * means no crate, `{ error }` that cargo cannot start, and `{ error, isBlocked }` that the build failed.
  */
 export function prepareKotlinBinary({ crateDirectories, platform = process.platform }) {
-  const located = kotlinBinary({
-    crateDirectories,
-    hasFile: existsSync,
-    digestOf: crateDigest,
-    platform
-  });
+  function locate() {
+    return kotlinBinary({
+      crateDirectories,
+      hasFile: existsSync,
+      digestOf: crateDigest,
+      platform
+    });
+  }
+  let located = locate();
   if (!located.crate) {
     return { isMissing: true };
   }
 
-  const { binary, cargoOutput } = located;
+  if (!existsSync(located.binary)) {
+    settleLockFile(located.crate);
+    located = locate();
+  }
+
   for (let attempt = 0; attempt < BUILD_ATTEMPTS; attempt += 1) {
+    const { binary } = located;
     if (existsSync(binary)) {
       return { binary };
     }
 
-    const failure = buildCrate(located);
+    const { executable, ...failure } = buildCrate(located);
     if (failure.error) {
       return failure;
     }
 
-    if (publishBinary(located)) {
+    // An edit during the build makes this the build of other sources than its folder says
+    const current = locate();
+    const isSameSources = current.binary === binary;
+    const isPublished =
+      isSameSources &&
+      publishBinary({
+        executable,
+        binary
+      });
+    if (isPublished) {
       removeOldBuilds(located);
       return { binary };
     }
+
+    located = current;
   }
 
   return {
-    error: `cargo left no ${cargoOutput}`,
+    error: `no finished build of ${located.crate} after ${BUILD_ATTEMPTS} attempts`,
     isBlocked: true
   };
 }

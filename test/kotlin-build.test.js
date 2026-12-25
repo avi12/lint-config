@@ -118,6 +118,46 @@ test("changed sources with old file times are rebuilt, unchanged ones start no c
   });
 });
 
+test("a lock file that Cargo writes while it builds does not make the next run build again", CARGO_TEST, async () => {
+  await withCrate(crate => {
+    rmSync(path.join(crate, "Cargo.lock"));
+    const { binary, error } = prepareKotlinBinary({ crateDirectories: [crate] });
+    assert.equal(answerOf(binary), "one", error);
+    assert.equal(path.basename(path.dirname(binary)), `lint-${crateDigest(crate)}`);
+    assert.equal(buildFolders(crate).length, 1);
+  });
+});
+
+test("sources edited while they build are built again, never kept under the old digest", CARGO_TEST, async () => {
+  await withCrate(crate => {
+    const main = path.join(crate, "src", "main.rs");
+    writeFileSync(
+      path.join(crate, "build.rs"),
+      `fn main() {
+    let edited = include_str!("src/main.rs").replace("one", "two");
+    std::fs::write(${JSON.stringify(main)}, edited).unwrap();
+}
+`
+    );
+    const { binary, error } = prepareKotlinBinary({ crateDirectories: [crate] });
+    assert.equal(answerOf(binary), "two", error);
+    assert.equal(path.basename(path.dirname(binary)), `lint-${crateDigest(crate)}`);
+  });
+});
+
+test("a build target set for the project does not hide the binary", CARGO_TEST, async () => {
+  const [, host] = /^host: (.+)$/m.exec(spawnSync("rustc", ["-vV"], { encoding: "utf8" }).stdout);
+  process.env.CARGO_BUILD_TARGET = host;
+  try {
+    await withCrate(crate => {
+      const { binary, error } = prepareKotlinBinary({ crateDirectories: [crate] });
+      assert.equal(answerOf(binary), "one", error);
+    });
+  } finally {
+    delete process.env.CARGO_BUILD_TARGET;
+  }
+});
+
 test("a build that fails blocks the run and gives the compiler's error", CARGO_TEST, async () => {
   await withCrate(crate => {
     writeFileSync(path.join(crate, "src", "main.rs"), "fn main() { missing(); }\n");
