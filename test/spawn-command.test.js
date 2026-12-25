@@ -158,11 +158,15 @@ function lint({ root, env = process.env }) {
 
 test("a run starts a local launcher without a deprecation warning", () => {
   withFolder(root => {
-    writeLauncher({
-      folder: path.join(root, "node_modules", ".bin"),
-      name: "oxlint",
-      script: ECHO_SCRIPT
-    });
+    const folder = path.join(root, "node_modules", ".bin");
+    // The template check runs beside oxlint, and a machine whose PATH has no copy of it must not fail the run
+    for (const name of ["oxlint", "avi12-template-lint"]) {
+      writeLauncher({
+        folder,
+        name,
+        script: ECHO_SCRIPT
+      });
+    }
     const { stdout, stderr, status } = lint({ root });
     assert.match(stdout, /\["--disable-nested-config"\]/);
     assert.doesNotMatch(stderr, /DEP0190|DeprecationWarning/);
