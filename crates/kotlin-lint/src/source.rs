@@ -5,8 +5,8 @@ use std::ops::Range;
 
 use tree_sitter::{Node, Parser, Tree};
 
+use crate::grammar::readable;
 use crate::rules::{Suppressions, suppressions_of};
-use crate::soft_keywords::hide_names;
 
 thread_local! {
     static PARSER: RefCell<Option<Parser>> = const { RefCell::new(None) };
@@ -41,7 +41,7 @@ impl SourceFile {
                     .ok()?;
                 *slot = Some(parser);
             }
-            slot.as_mut()?.parse(hide_names(&text).as_ref(), None)
+            slot.as_mut()?.parse(readable(&text).as_ref(), None)
         })?;
         let mut ranges = Ranges::default();
         collect_ranges(tree.root_node(), &mut ranges);
@@ -82,6 +82,20 @@ impl SourceFile {
     #[must_use]
     pub fn string_starting_at(&self, offset: usize) -> Option<&Range<usize>> {
         self.strings.iter().find(|range| range.start == offset)
+    }
+
+    /// The zero-based line of the byte `offset`; the rows of the tree itself may differ (see [`crate::grammar`]).
+    #[must_use]
+    pub fn row_of(&self, offset: usize) -> usize {
+        self.line_starts
+            .partition_point(|start| *start <= offset)
+            .saturating_sub(1)
+    }
+
+    /// Whether `node` starts and ends on different lines.
+    #[must_use]
+    pub fn is_multiline(&self, node: Node<'_>) -> bool {
+        self.row_of(node.start_byte()) != self.row_of(node.end_byte())
     }
 
     /// The one-based line and column of the byte `offset`; the column counts UTF-16 units, as the JVM does.

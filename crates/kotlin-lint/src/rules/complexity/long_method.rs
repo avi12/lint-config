@@ -42,13 +42,13 @@ impl Rule for LongMethod {
         let functions = all_of_kind(file.root(), "function_declaration");
         let own: Vec<usize> = functions
             .iter()
-            .map(|function| function_body(*function).map_or(0, lines_of_code))
+            .map(|function| function_body(*function).map_or(0, |body| lines_of_code(file, body)))
             .collect();
         // detekt takes the whole of each function nested right inside an outermost one off its count.
         let mut nested: HashMap<usize, usize> = HashMap::new();
         for function in &functions {
             if let Some(parent) = enclosing_function(*function) {
-                *nested.entry(parent.id()).or_default() += lines_of_code(*function);
+                *nested.entry(parent.id()).or_default() += lines_of_code(file, *function);
             }
         }
         for (function, lines) in functions.iter().zip(&own) {

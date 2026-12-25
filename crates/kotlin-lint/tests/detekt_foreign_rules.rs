@@ -7,7 +7,7 @@ use kotlin_lint::config::{Config, DetektConfig};
 use support::lint_at;
 
 /// The preset rules these tests switch on.
-const SWITCHED_ON: &str = "naming:\n  ClassNaming:\n    active: true\n  VariableMinLength:\n    active: true\n    minimumVariableNameLength: 2\npotential-bugs:\n  UnsafeCallOnNullableType:\n    active: true\n";
+const SWITCHED_ON: &str = "naming:\n  ClassNaming:\n    active: true\n  VariableMinLength:\n    active: true\n    minimumVariableNameLength: 2\npotential-bugs:\n  UnsafeCallOnNullableType:\n    active: true\n  LateinitUsage:\n    active: true\ncomments:\n  UndocumentedPublicClass:\n    active: true\n  UndocumentedPublicFunction:\n    active: true\n";
 
 /// The `line:column` of what `rule` finds in `text`, read as the file at `path`.
 fn found_at(path: &str, text: &str, rule: &str) -> Vec<String> {
@@ -63,4 +63,13 @@ fn a_script_is_not_held_to_the_rules_of_detekt() {
     };
     assert!(has_detekt("a.kt"));
     assert!(!has_detekt("a.gradle.kts"));
+}
+
+#[test]
+fn a_constructor_on_a_line_of_its_own_leaves_the_class_whole() {
+    let text = "/** D. */\nactual open class Bytes\ninternal actual constructor(\n  val data: Int,\n) : Any() {\n  fun open() = data\n}\n";
+    assert_eq!(found(text, "UndocumentedPublicFunction"), ["6:7"]);
+    let many = "  fun f() {}\n".repeat(12);
+    let text = format!("open class A\ninternal actual constructor(x: Int) {{\n{many}}}\n");
+    assert_eq!(found(&text, "TooManyFunctions"), ["1:12"]);
 }

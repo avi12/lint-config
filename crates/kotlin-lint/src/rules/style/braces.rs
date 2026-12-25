@@ -2,7 +2,7 @@
 
 use tree_sitter::Node;
 
-use super::shared::{code_children, each_node, is_multiline};
+use super::shared::{code_children, each_node};
 use crate::finding::Tool;
 use crate::rules::{Report, Rule};
 use crate::source::SourceFile;
@@ -120,12 +120,12 @@ fn entry_body(entry: Node<'_>) -> Option<(Node<'_>, Node<'_>)> {
 }
 
 /// Whether a braced body is one statement on one line, which the braces only wrap.
-fn is_needless_block(body: Node<'_>) -> bool {
+fn is_needless_block(file: &SourceFile, body: Node<'_>) -> bool {
     let statements = code_children(body)
         .iter()
         .filter(|child| child.is_named())
         .count();
-    statements == 1 && !is_multiline(body)
+    statements == 1 && !file.is_multiline(body)
 }
 
 impl Rule for BracesOnWhenStatements {
@@ -146,7 +146,7 @@ impl Rule for BracesOnWhenStatements {
             if node.kind() != "when_expression" {
                 return;
             }
-            let is_single = !is_multiline(node);
+            let is_single = !file.is_multiline(node);
             let policy = if is_single {
                 self.single_line
             } else {
@@ -163,16 +163,16 @@ impl Rule for BracesOnWhenStatements {
                 WhenPolicy::Unsupported => {}
                 WhenPolicy::Necessary => {
                     for (arrow, body) in braced {
-                        if is_needless_block(*body) {
+                        if is_needless_block(file, *body) {
                             report.report_at(arrow.start_byte(), EXTRA);
                         }
                     }
                 }
                 WhenPolicy::Consistent => {
-                    let is_needed = braced.iter().any(|(_, body)| is_multiline(*body));
+                    let is_needed = braced.iter().any(|(_, body)| file.is_multiline(*body));
                     if !is_needed {
                         for (arrow, body) in braced {
-                            if is_needless_block(*body) {
+                            if is_needless_block(file, *body) {
                                 report.report_at(arrow.start_byte(), EXTRA);
                             }
                         }
@@ -213,7 +213,7 @@ impl Rule for MandatoryBracesLoops {
             let Some(body) = is_loop.then(|| loop_body(node)).flatten() else {
                 return;
             };
-            let is_multiline_loop = node.start_position().row != body.end_position().row;
+            let is_multiline_loop = file.row_of(node.start_byte()) != file.row_of(body.end_byte());
             if is_multiline_loop && !is_block(body) {
                 report.report_at(
                     body.start_byte(),

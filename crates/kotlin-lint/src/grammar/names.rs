@@ -1,10 +1,9 @@
 //! Soft keywords used as plain names, hidden from a grammar that reads them as keywords.
 //!
 //! Kotlin lets `open`, `inline` or `by` name a variable or a function; tree-sitter-kotlin-ng does not, and one such
-//! name can turn the whole file into an error. The parser is given a copy in which each such name is written with a
-//! capital: the same length, so every byte offset of the tree still fits the real text, which is what the rules read.
+//! name can turn the whole file into an error. Each is written with a capital instead.
 
-use std::borrow::Cow;
+use super::{Edits, is_word, word_end};
 
 /// Words that are a modifier only when a declaration follows them.
 const MODIFIERS: [&str; 24] = [
@@ -37,8 +36,33 @@ const MODIFIERS: [&str; 24] = [
 /// Joins a type or a property to its delegate, with a space on both sides.
 const DELEGATION: &str = "by";
 
-fn is_word(byte: u8) -> bool {
-    byte.is_ascii_alphanumeric() || byte == b'_' || !byte.is_ascii()
+/// Words that start an accessor of a property.
+const ACCESSORS: [&str; 2] = ["get", "set"];
+
+/// Words the grammar takes for an operator even when a digit follows: `in1`.
+const OPERATORS: [&str; 3] = ["as", "in", "is"];
+
+fn is_hidden(bytes: &[u8], start: usize, end: usize, word: &str) -> bool {
+    if word == DELEGATION || MODIFIERS.contains(&word) {
+        return is_name(bytes, start, end, word);
+    }
+    if ACCESSORS.contains(&word) {
+        return is_accessor_name(bytes, start, end);
+    }
+    OPERATORS.iter().any(|operator| {
+        word.strip_prefix(operator)
+            .is_some_and(|rest| rest.starts_with(|next: char| next.is_ascii_digit()))
+    })
+}
+
+/// Whether `get` or `set` is a variable: an accessor has parentheses or ends its line, and `@get:` is a target.
+fn is_accessor_name(bytes: &[u8], start: usize, end: usize) -> bool {
+    let before = bytes.get(..start).unwrap_or_default();
+    let after = bytes.get(end..).unwrap_or_default();
+    let next = after.iter().find(|byte| !matches!(byte, b' ' | b'\t'));
+    let can_be_accessor =
+        next.is_none_or(|byte| matches!(byte, b'(' | b'\r' | b'\n' | b';' | b'}' | b'/' | b'@'));
+    !(can_be_accessor || before.ends_with(b"@"))
 }
 
 /// Whether the word at `start..end` is a name rather than a keyword, judged by what touches it.
@@ -64,61 +88,24 @@ fn is_name(bytes: &[u8], start: usize, end: usize, word: &str) -> bool {
     !(is_followed_by_word || is_suspend_type || is_comment_next)
 }
 
-/// The text to parse: `text` itself, or a copy of the same length with the names in question capitalised.
-pub(crate) fn hide_names(text: &str) -> Cow<'_, str> {
+/// Capitalises the names in question.
+pub(super) fn hide(text: &str, edits: &mut Edits) {
     let bytes = text.as_bytes();
-    let mut hidden: Vec<usize> = Vec::new();
     let mut start = 0;
     while let Some(byte) = bytes.get(start) {
         if !is_word(*byte) {
             start += 1;
             continue;
         }
-        let length = bytes
-            .get(start..)
-            .unwrap_or_default()
-            .iter()
-            .take_while(|next| is_word(**next))
-            .count();
-        let end = start + length;
+        let end = word_end(bytes, start);
         let word = text.get(start..end).unwrap_or_default();
-        let is_soft = word == DELEGATION || MODIFIERS.contains(&word);
-        if is_soft && is_name(bytes, start, end, word) {
-            hidden.push(start);
+        if is_hidden(bytes, start, end, word) {
+            let capital = word
+                .chars()
+                .next()
+                .map(|letter| letter.to_ascii_uppercase());
+            edits.0.extend(capital.map(|letter| (start, letter)));
         }
         start = end;
-    }
-    if hidden.is_empty() {
-        return Cow::Borrowed(text);
-    }
-    let mut copy = text.to_owned();
-    for index in hidden {
-        if let Some(letter) = copy.get_mut(index..=index) {
-            letter.make_ascii_uppercase();
-        }
-    }
-    Cow::Owned(copy)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::hide_names;
-
-    #[test]
-    fn names_are_hidden_and_keywords_stay() {
-        assert_eq!(hide_names("val open = open(data)"), "val Open = Open(Data)");
-        assert_eq!(
-            hide_names("fun f(by: Int) = it.data"),
-            "fun f(By: Int) = it.Data"
-        );
-        for kept in [
-            "open class Door",
-            "private val size by lazy { 1 }",
-            "val run: suspend () -> Unit",
-            "data class Point(val x: Int)",
-            "override @Test fun f() {}",
-        ] {
-            assert_eq!(hide_names(kept), kept);
-        }
     }
 }

@@ -46,7 +46,7 @@ pub(super) fn is_comment(node: Node<'_>) -> bool {
 
 /// The lines of `node` that hold code: no blank lines, no comment-only lines, and every line of a
 /// string literal (detekt's `linesOfCode`).
-pub(super) fn lines_of_code(node: Node<'_>) -> usize {
+pub(super) fn lines_of_code(file: &SourceFile, node: Node<'_>) -> usize {
     let mut count = 0;
     let mut last_row = None;
     let mut mark = |row: usize| {
@@ -63,8 +63,8 @@ pub(super) fn lines_of_code(node: Node<'_>) -> usize {
             current.kind(),
             "string_literal" | "multiline_string_literal"
         ) {
-            let start = current.start_position().row;
-            let end = current.end_position().row;
+            let start = file.row_of(current.start_byte());
+            let end = file.row_of(current.end_byte());
             mark(start);
             for row in start + 1..=end {
                 mark(row);
@@ -72,7 +72,7 @@ pub(super) fn lines_of_code(node: Node<'_>) -> usize {
             return false;
         }
         if current.child_count() == 0 && current.start_byte() < current.end_byte() {
-            mark(current.start_position().row);
+            mark(file.row_of(current.start_byte()));
         }
         true
     });

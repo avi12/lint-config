@@ -248,7 +248,7 @@ impl Rule for LargeClass {
         declarations.sort_by_key(Node::start_byte);
         let own: Vec<usize> = declarations
             .iter()
-            .map(|node| lines_of_code(*node) + stray_annotation_lines(*node))
+            .map(|node| lines_of_code(file, *node) + stray_annotation_lines(file, *node))
             .collect();
         let mut nested: HashMap<usize, usize> = HashMap::new();
         for (declaration, lines) in declarations.iter().zip(&own) {
@@ -286,13 +286,14 @@ fn unnamed(declaration: Node<'_>) -> &'static str {
 
 /// The grammar reads `@Service(Service.Level.PROJECT)` above a class as an expression of its own;
 /// detekt counts it with the class, so its lines are added here.
-fn stray_annotation_lines(declaration: Node<'_>) -> usize {
+fn stray_annotation_lines(file: &SourceFile, declaration: Node<'_>) -> usize {
     let Some(previous) = declaration.prev_sibling() else {
         return 0;
     };
     if previous.kind() != "annotated_expression" {
         return 0;
     }
-    let shared = usize::from(previous.end_position().row == declaration.start_position().row);
-    lines_of_code(previous).saturating_sub(shared)
+    let shared =
+        usize::from(file.row_of(previous.end_byte()) == file.row_of(declaration.start_byte()));
+    lines_of_code(file, previous).saturating_sub(shared)
 }

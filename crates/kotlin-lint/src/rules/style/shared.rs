@@ -33,11 +33,6 @@ pub(super) fn code_children(node: Node<'_>) -> Vec<Node<'_>> {
         .collect()
 }
 
-/// Whether the node starts and ends on different lines.
-pub(super) fn is_multiline(node: Node<'_>) -> bool {
-    node.start_position().row != node.end_position().row
-}
-
 /// The path folders detekt's default config leaves out of many rules (test source sets).
 const TEST_FOLDERS: [&str; 8] = [
     "test",
