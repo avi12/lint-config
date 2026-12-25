@@ -184,7 +184,8 @@ export function prepareKotlinBinary({ crateDirectories, platform = process.platf
 
     const { executable, ...failure } = buildCrate(located);
     // A run that finished first removed the folder this one was working in: its binary is the one wanted
-    if (failure.error && existsSync(binary)) {
+    const isFinishedByAnother = Boolean(failure.error) && existsSync(binary);
+    if (isFinishedByAnother) {
       return { binary };
     }
 
