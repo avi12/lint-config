@@ -6,22 +6,22 @@ It is consumed straight from GitHub and never published to npm
 
 ## Parts
 
-| Folder | What it is |
-|---|---|
-| `packages/oxlint-config` | oxlint preset: correctness, Google style rules, `@/` imports with `../` banned, any lint-disable text is an error, and the former ESLint rules as JS plugins (unused imports, sorting, stylistic layout, the house rules); `library.json` adds the JSDoc and tree-shaking rules for `src/`; `wxt.json` for WXT extensions |
-| `packages/oxlint-plugin-naming` | `naming/convention` for oxlint's JS plugin API, with `allowedNames` and `fileOverrides` that each carry a reason |
-| `packages/oxfmt-config` | oxfmt preset: formatting and import order |
-| `packages/template-lint` | the Svelte and Vue template layer oxlint cannot see (its JS plugins get only the `<script>`): an ESLint-compatible engine on the Svelte and Vue parsers running every rule the former ESLint presets enabled, ported and held to ESLint's recorded output; no ESLint anywhere |
-| `packages/stylelint-config` | stylelint preset for CSS and Svelte, Vue or HTML style blocks |
-| `packages/fallow-config` | fallow preset for the dead-code audit |
-| `packages/biome-config` | optional and minimal: only `noFloatingPromises` |
-| `packages/house-rules` | the rule parity matrix (`rules.json`): each TypeScript house rule and its Rust, C++, C# and Kotlin equivalent; see `docs/non-ts-languages.md` |
-| `packages/ast-grep-rules` | ast-grep rule packs, one per language (`rust`, `cpp`, `csharp`, `kotlin`): the house rules no linter of those languages has; each rule has a fixture of must-flag and must-not-flag lines |
-| `packages/kotlin-config` | the Kotlin presets: `.editorconfig` for the ktlint rules and `detekt.yml` for the detekt ones; fixtures of must-flag and must-not-flag files per rule |
-| `packages/rust-config` | the Rust presets: `lints.toml` (every matrix row as a rustc or clippy lint level), `clippy.toml` (thresholds, the short-name idioms, tests may unwrap), `rustfmt.toml` (width 100) and `deny.toml` (advisories, licences, bans, sources); `avi12-lint rust-config` writes them into a repo; fixture crates mark the line each lint must flag |
-| `packages/cpp-config` | the C++ presets: `format.json` (Google, 80 columns, `InsertBraces`) and `tidy.json` (every matrix row for C++ as clang-tidy checks, the house naming and the thresholds, a reason for each check that is off); `avi12-lint cpp-config` writes `.clang-format` and `.clang-tidy` into a repo; fixtures mark the line each check must flag |
-| `packages/csharp-config` | the C# presets: `analyzers.json` (Roslynator, Meziantou, StyleCop for two rules, banned API, at pinned versions), `style.json` (the Google layout and the house naming), `diagnostics.json` (a severity per rule, a reason for each rule that is off, the thresholds) and `banned.json`; `avi12-lint csharp-config` writes `.editorconfig`, `Directory.Build.props` and `.avi12-csharp/` into a repo; fixtures mark the line each rule must flag |
-| `packages/avi12-lint` | `avi12-lint` runs the tools one after another; for Rust, C++, C# and Kotlin it runs ast-grep and a text check, for Kotlin also the native `kotlin-lint` (no JVM), for Rust also `cargo fmt`, `clippy`, `machete` and `deny`, for C++ also `clang-format` and a cached, memory-bounded `clang-tidy`, and for C# also `dotnet format` and `dotnet build` with every analyzer warning an error |
+| Folder                          | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/oxlint-config`        | oxlint preset: correctness, Google style rules, `@/` imports with `../` banned, any lint-disable text is an error, and the former ESLint rules as JS plugins (unused imports, sorting, stylistic layout, the house rules); `library.json` adds the JSDoc and tree-shaking rules for `src/`; `wxt.json` for WXT extensions                                                                                                                        |
+| `packages/oxlint-plugin-naming` | `naming/convention` for oxlint's JS plugin API, with `allowedNames` and `fileOverrides` that each carry a reason                                                                                                                                                                                                                                                                                                                                 |
+| `packages/oxfmt-config`         | oxfmt preset: formatting and import order                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `packages/template-lint`        | the Svelte and Vue template layer oxlint cannot see (its JS plugins get only the `<script>`): an ESLint-compatible engine on the Svelte and Vue parsers running every rule the former ESLint presets enabled, ported and held to ESLint's recorded output; no ESLint anywhere                                                                                                                                                                    |
+| `packages/stylelint-config`     | stylelint preset for CSS and Svelte, Vue or HTML style blocks                                                                                                                                                                                                                                                                                                                                                                                    |
+| `packages/fallow-config`        | fallow preset for the dead-code audit                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `packages/biome-config`         | optional and minimal: only `noFloatingPromises`                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `packages/house-rules`          | the rule parity matrix (`rules.json`): each TypeScript house rule and its Rust, C++, C# and Kotlin equivalent; see `docs/non-ts-languages.md`                                                                                                                                                                                                                                                                                                    |
+| `packages/ast-grep-rules`       | ast-grep rule packs, one per language (`rust`, `cpp`, `csharp`, `kotlin`): the house rules no linter of those languages has; each rule has a fixture of must-flag and must-not-flag lines                                                                                                                                                                                                                                                        |
+| `packages/kotlin-config`        | the Kotlin presets: `.editorconfig` for the ktlint rules and `detekt.yml` for the detekt ones; fixtures of must-flag and must-not-flag files per rule                                                                                                                                                                                                                                                                                            |
+| `packages/rust-config`          | the Rust presets: `lints.toml` (every matrix row as a rustc or clippy lint level), `clippy.toml` (thresholds, the short-name idioms, tests may unwrap), `rustfmt.toml` (width 100) and `deny.toml` (advisories, licences, bans, sources); `avi12-lint rust-config` writes them into a repo; fixture crates mark the line each lint must flag                                                                                                     |
+| `packages/cpp-config`           | the C++ presets: `format.json` (Google, 80 columns, `InsertBraces`) and `tidy.json` (every matrix row for C++ as clang-tidy checks, the house naming and the thresholds, a reason for each check that is off); `avi12-lint cpp-config` writes `.clang-format` and `.clang-tidy` into a repo; fixtures mark the line each check must flag                                                                                                         |
+| `packages/csharp-config`        | the C# presets: `analyzers.json` (Roslynator, Meziantou, StyleCop for two rules, banned API, at pinned versions), `style.json` (the Google layout and the house naming), `diagnostics.json` (a severity per rule, a reason for each rule that is off, the thresholds) and `banned.json`; `avi12-lint csharp-config` writes `.editorconfig`, `Directory.Build.props` and `.avi12-csharp/` into a repo; fixtures mark the line each rule must flag |
+| `packages/avi12-lint`           | `avi12-lint` runs the tools one after another; for Rust, C++, C# and Kotlin it runs ast-grep and a text check, for Kotlin also the native `kotlin-lint` (no JVM), for Rust also `cargo fmt`, `clippy`, `machete` and `deny`, for C++ also `clang-format` and a cached, memory-bounded `clang-tidy`, and for C# also `dotnet format` and `dotnet build` with every analyzer warning an error                                                      |
 
 ## Install
 
@@ -34,14 +34,14 @@ bun add -d github:avi12/lint-config#v0.16.0
 It carries the oxlint JS plugins; every tool and framework plugin is an optional
 peer, so install the ones the repo uses
 
-| Repo has | Also install |
-|---|---|
-| any TypeScript or JavaScript | `oxlint`, `oxfmt` |
-| styles | `stylelint`, `stylelint-config-ccb`, `postcss-html` |
-| a dead-code audit | `fallow` |
-| `.svelte` files | `svelte` (template-lint brings its own parsers) |
-| `.vue` files | nothing more |
-| Rust, C++, C# or Kotlin | `@ast-grep/cli` |
+| Repo has                     | Also install                                        |
+| ---------------------------- | --------------------------------------------------- |
+| any TypeScript or JavaScript | `oxlint`, `oxfmt`                                   |
+| styles                       | `stylelint`, `stylelint-config-ccb`, `postcss-html` |
+| a dead-code audit            | `fallow`                                            |
+| `.svelte` files              | `svelte` (template-lint brings its own parsers)     |
+| `.vue` files                 | nothing more                                        |
+| Rust, C++, C# or Kotlin      | `@ast-grep/cli`                                     |
 
 Bun runs install scripts only for packages it trusts; list the ones that need it
 in the consumer's `package.json`, for example
@@ -60,10 +60,13 @@ oxlint, including the naming rule
     "./node_modules/lint-config/packages/oxlint-plugin-naming/preset.json"
   ],
   "rules": {
-    "naming/convention": ["error", {
-      "allowedNames": [{ "reason": "The manifest spells it so", "names": ["manifest_version"] }],
-      "fileOverrides": [{ "reason": "Mirrors an external API", "files": ["src/api.ts"] }]
-    }]
+    "naming/convention": [
+      "error",
+      {
+        "allowedNames": [{ "reason": "The manifest spells it so", "names": ["manifest_version"] }],
+        "fileOverrides": [{ "reason": "Mirrors an external API", "files": ["src/api.ts"] }]
+      }
+    ]
   }
 }
 ```
@@ -95,12 +98,12 @@ template-lint, for `.svelte`, `.svelte.ts` and `.vue` files
 
 Other presets
 
-| Tool | Config |
-|---|---|
-| stylelint | `.stylelintrc.json`: `{ "extends": ["lint-config/stylelint"] }` |
-| fallow | `.fallowrc.json`: `{ "extends": ["./node_modules/lint-config/packages/fallow-config/fallow.json"] }` |
-| oxfmt | `oxfmt -c node_modules/lint-config/packages/oxfmt-config/oxfmt.json` |
-| Biome | `biome.json`: `{ "extends": ["lint-config/biome"] }` |
+| Tool      | Config                                                                                               |
+| --------- | ---------------------------------------------------------------------------------------------------- |
+| stylelint | `.stylelintrc.json`: `{ "extends": ["lint-config/stylelint"] }`                                      |
+| fallow    | `.fallowrc.json`: `{ "extends": ["./node_modules/lint-config/packages/fallow-config/fallow.json"] }` |
+| oxfmt     | `oxfmt -c node_modules/lint-config/packages/oxfmt-config/oxfmt.json`                                 |
+| Biome     | `biome.json`: `{ "extends": ["lint-config/biome"] }`                                                 |
 
 ### Rules every consumer meets
 
@@ -128,6 +131,7 @@ Give each package its own `paths` entry and its own Vite alias, with `@` at that
 
 ```ts
 import { fileURLToPath } from "node:url";
+
 import { defineConfig } from "vite";
 
 export default defineConfig({
@@ -147,15 +151,19 @@ Where one program or one build must see several packages, keep `@/` for the pack
 - Biome: optional, only `noFloatingPromises`; leave it out unless you need that one rule
 - No tool sees type information except oxlint's type-aware rules; `naming/convention` reads syntax only
 
-| Former ESLint rule | Now |
-|---|---|
-| `unused-imports/no-unused-imports`, `perfectionist/*`, `@stylistic/*` | the same plugins through oxlint `jsPlugins` |
-| `jsdoc/require-jsdoc`, `require-description`, `no-types` | `eslint-plugin-jsdoc` as `jsdoc-js/*`; oxlint's own `jsdoc` plugin keeps the name `jsdoc`; `check-tag-names` is the native one |
-| `local/expand-nested-object-expression`, `expand-nested-type-literal`, `multiline-arg-paren-newline` | `house/*` in oxlint (the same rule code) |
-| `no-restricted-syntax` selectors | `house/google-syntax`, `house/house-syntax`, `house/positional-parameters`, `house/tree-shaking`; esquery selectors work in an oxlint JS plugin |
-| `.forEach` and `.reduce` bans | `unicorn/no-array-for-each`, `unicorn/no-array-reduce` |
-| the `Reflect` ban | `no-restricted-globals` |
-| `import-newlines`, the `formatter: "eslint"` layout rules | dropped: oxfmt formats |
+| Former ESLint rule                                                                                   | Now                                                                                                                                             |
+| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `unused-imports/no-unused-imports`, `perfectionist/*`, `@stylistic/*`                                | the same plugins through oxlint `jsPlugins`                                                                                                     |
+| `jsdoc/require-jsdoc`, `require-description`, `no-types`                                             | `eslint-plugin-jsdoc` as `jsdoc-js/*`; oxlint's own `jsdoc` plugin keeps the name `jsdoc`; `check-tag-names` is the native one                  |
+| `local/expand-nested-object-expression`, `expand-nested-type-literal`, `multiline-arg-paren-newline` | `house/*` in oxlint (the same rule code)                                                                                                        |
+| `no-restricted-syntax` selectors                                                                     | `house/google-syntax`, `house/house-syntax`, `house/positional-parameters`, `house/tree-shaking`; esquery selectors work in an oxlint JS plugin |
+| `.forEach` and `.reduce` bans                                                                        | `unicorn/no-array-for-each`, `unicorn/no-array-reduce`                                                                                          |
+| the `Reflect` ban                                                                                    | `no-restricted-globals`                                                                                                                         |
+| `import-newlines`, the `formatter: "eslint"` layout rules                                            | dropped: oxfmt formats                                                                                                                          |
+
+### Migrating from 0.17.0
+
+- Nothing to change: an upgrade rebuilds the Kotlin linter by itself, and delete a `crates/kotlin-lint/target` of 0.17.0, which holds Cargo's intermediate files nothing reads any more
 
 ### Migrating from 0.16.0
 
@@ -235,19 +243,19 @@ The separate packages are now the one package `lint-config`; remove every old
 devDependency, add `github:avi12/lint-config#v0.12.0` and the peers the repo
 uses (see Install), and rename the paths
 
-| Old | New |
-|---|---|
-| `oxlint-config-avi12/<name>.json` | `node_modules/lint-config/packages/oxlint-config/<name>.json` |
-| `oxlint-plugin-naming/preset.json` | `node_modules/lint-config/packages/oxlint-plugin-naming/preset.json` |
-| `oxfmt-config-avi12/oxfmt.json` | `node_modules/lint-config/packages/oxfmt-config/oxfmt.json` |
-| `eslint-config-avi12/svelte, /vue` | `lint-config/eslint/svelte, lint-config/eslint/vue` |
-| `stylelint-config-avi12` | `lint-config/stylelint` |
-| `fallow-config-avi12/fallow.json` | `node_modules/lint-config/packages/fallow-config/fallow.json` |
-| `biome-config-avi12` | `lint-config/biome` |
-| `avi12-lint/<name>` | `lint-config/avi12-lint/<name>`, the `avi12-lint` and `avi12-svelte-check` commands keep their names |
-| `house-rules-avi12/<name>` | `lint-config/house-rules/<name>` |
-| `ast-grep-rules-avi12` | `node_modules/lint-config/packages/ast-grep-rules` |
-| `rust-config-avi12, cpp-config-avi12, csharp-config-avi12, kotlin-config-avi12` | `node_modules/lint-config/packages/<language>-config` |
+| Old                                                                             | New                                                                                                  |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `oxlint-config-avi12/<name>.json`                                               | `node_modules/lint-config/packages/oxlint-config/<name>.json`                                        |
+| `oxlint-plugin-naming/preset.json`                                              | `node_modules/lint-config/packages/oxlint-plugin-naming/preset.json`                                 |
+| `oxfmt-config-avi12/oxfmt.json`                                                 | `node_modules/lint-config/packages/oxfmt-config/oxfmt.json`                                          |
+| `eslint-config-avi12/svelte, /vue`                                              | `lint-config/eslint/svelte, lint-config/eslint/vue`                                                  |
+| `stylelint-config-avi12`                                                        | `lint-config/stylelint`                                                                              |
+| `fallow-config-avi12/fallow.json`                                               | `node_modules/lint-config/packages/fallow-config/fallow.json`                                        |
+| `biome-config-avi12`                                                            | `lint-config/biome`                                                                                  |
+| `avi12-lint/<name>`                                                             | `lint-config/avi12-lint/<name>`, the `avi12-lint` and `avi12-svelte-check` commands keep their names |
+| `house-rules-avi12/<name>`                                                      | `lint-config/house-rules/<name>`                                                                     |
+| `ast-grep-rules-avi12`                                                          | `node_modules/lint-config/packages/ast-grep-rules`                                                   |
+| `rust-config-avi12, cpp-config-avi12, csharp-config-avi12, kotlin-config-avi12` | `node_modules/lint-config/packages/<language>-config`                                                |
 
 - An `ignoreDependencies` entry for an old name can go; keep `.fallowrc.json` fresh with `avi12-lint fallow-config`
 - The language presets and ast-grep packs now always come installed, so a repo with Rust, C++, C# or Kotlin is checked against them: run `avi12-lint rust-config`, `cpp-config` or `csharp-config` and commit the result, even if the repo never added that preset
@@ -442,13 +450,13 @@ stylelint, oxfmt and template-lint
 template-lint is planned only when the repo holds a `.svelte` or `.vue` file, and it gets those files alone
 Output is printed per tool when it finishes, so lines never interleave
 
-| Flag | Effect |
-|---|---|
-| `--fix` | fixes instead of checking; tools then run one after another, so fixers never race |
-| `--changed` | only the files that differ from the merge base with `main`, plus untracked ones; fallow audits against that base |
-| `--staged` | only the staged files, as they are in the index, for lint-staged; fallow is skipped |
-| `--full` | also runs fallow over the whole tree, under the memory guard |
-| `--nested-config` | lets oxlint load nested `.oxlintrc.json` files |
+| Flag              | Effect                                                                                                           |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `--fix`           | fixes instead of checking; tools then run one after another, so fixers never race                                |
+| `--changed`       | only the files that differ from the merge base with `main`, plus untracked ones; fallow audits against that base |
+| `--staged`        | only the staged files, as they are in the index, for lint-staged; fallow is skipped                              |
+| `--full`          | also runs fallow over the whole tree, under the memory guard                                                     |
+| `--nested-config` | lets oxlint load nested `.oxlintrc.json` files                                                                   |
 
 - With `--changed` or `--staged`, oxlint, template-lint, stylelint and oxfmt get the file list, and `fallow audit --base` gets the merge base (`--changed` only);
   tsrs checks the whole project, as a type error can sit in an untouched file
@@ -470,11 +478,11 @@ Output is printed per tool when it finishes, so lines never interleave
 
 ### Measured on a 2263-file TypeScript and Svelte codebase
 
-| Run | Time | Peak memory |
-|---|---|---|
-| oxlint type-aware | 2 s | n/a |
-| `tsrs --noEmit` | 0.8 s | n/a |
-| changed files only | about 3 s | under 1 GB |
+| Run                | Time      | Peak memory |
+| ------------------ | --------- | ----------- |
+| oxlint type-aware  | 2 s       | n/a         |
+| `tsrs --noEmit`    | 0.8 s     | n/a         |
+| changed files only | about 3 s | under 1 GB  |
 
 Concurrency 2 is the sweet spot: `auto` costs three times the memory for little gain
 
@@ -482,17 +490,18 @@ Concurrency 2 is the sweet spot: `auto` costs three times the memory for little 
 
 150 TypeScript files and 10 Svelte files, run one after another, no cache
 
-| Setup | ESLint | oxlint | oxfmt | Peak memory |
-|---|---|---|---|---|
-| 0.3.0: ESLint on everything | 3.5-4.9 s | 0.35 s | 0.25 s | 250-270 MB |
-| 0.4.0: ESLint on Svelte only | 2.0-2.2 s | 2.0-2.1 s | 0.25 s | 205-215 MB |
-| 0.4.0, no Svelte files | not started | 2.0-2.1 s | 0.25 s | 205-215 MB |
+| Setup                        | ESLint      | oxlint    | oxfmt  | Peak memory |
+| ---------------------------- | ----------- | --------- | ------ | ----------- |
+| 0.3.0: ESLint on everything  | 3.5-4.9 s   | 0.35 s    | 0.25 s | 250-270 MB  |
+| 0.4.0: ESLint on Svelte only | 2.0-2.2 s   | 2.0-2.1 s | 0.25 s | 205-215 MB  |
+| 0.4.0, no Svelte files       | not started | 2.0-2.1 s | 0.25 s | 205-215 MB  |
 
 The work moved into oxlint, which pays about 0.3-0.7 s to load each JS plugin; the sequential total is about the same, the peak is lower, and a TypeScript-only repo loses the ESLint run altogether
 
 ### Why not the GPU
 
 It was tested and rejected
+
 - No GPU linters exist; parsing and rule logic are branchy, serial work
 - The one step a GPU could take is hashing for the cache, and hashing is 30 times cheaper than reading the files
 - The machine plays VRAM-heavy games, and lint must never compete with them
@@ -500,6 +509,7 @@ It was tested and rejected
 ## Tests
 
 `bun run test` lints small fixtures at concurrency 1; the runner tests only build plans and run nothing
+
 - parity: ESLint reports nothing on a `.ts` file, oxlint reports the same with and without Svelte files, and oxlint bans `any` in the script of a `.svelte` file
 - clash: no rule is enforced by both ESLint and oxlint, no opposing pair is on,
   one layout rule owns each aspect of a Svelte file, and oxlint, oxfmt and ESLint fixing settles
