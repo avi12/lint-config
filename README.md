@@ -157,10 +157,14 @@ Where one program or one build must see several packages, keep `@/` for the pack
 | the `Reflect` ban | `no-restricted-globals` |
 | `import-newlines`, the `formatter: "eslint"` layout rules | dropped: oxfmt formats |
 
-### Migrating from 0.16.0 (Kotlin needs no JVM)
+### Migrating from 0.16.0
 
-- The optional ktlint jar step is gone, with its Java detection, the jar downloads, `packages/kotlin-config/tools.json`, the `lint-config/avi12-lint/kotlin-tools` module and `AVI12_LINT_KOTLIN_JVM`; nothing to change, and a cached `.verify/kotlin-tools/*.jar` can be deleted
-- A built `crates/kotlin-lint/target` is used as it is, so delete it after upgrading for the new rules to be built
+- Kotlin is checked by `kotlin-lint`, a Rust program in `crates/kotlin-lint` that replaces ktlint 1.8.0 and detekt 1.23.8 for the house rules: one process for the whole project (each file parsed once, files in parallel), no JVM, under 50 MB on 1,500 files
+  - Kotlin needs cargo instead of Java: `avi12-lint` builds the linter with `cargo build --release` when its binary is missing; without cargo the Kotlin checks are skipped with a notice, and a build that fails fails the run
+  - findings keep the `file:line:column  ktlint/rule  message` and `detekt/Rule` format, and a `.kts` script is held to ktlint's rules alone, as before
+  - `--fix` formats only what is safe: trailing spaces, consecutive blank lines and the final newline (raw strings untouched); every other finding is reported, not fixed
+  - `packages/kotlin-config/tools.json` and the `lint-config/avi12-lint/kotlin-tools` module are gone; a cached `.verify/kotlin-tools/*.jar` can be deleted
+- A built `crates/kotlin-lint/target` is used as it is, so delete it if it outlives an upgrade
 
 ### Kotlin rules that are approximate or absent
 
@@ -170,15 +174,6 @@ Where one program or one build must see several packages, keep `@/` for the pack
 - `UnsafeCallOnNullableType` reports every `!!` outside tests, which is more than detekt reported without the project's classpath
 - Approximate detekt rules, which may miss findings: `ArrayPrimitive`, `AvoidReferentialEquality`, `BooleanPropertyNaming`, `CanBeNonNullable`, `DoubleMutabilityForCollection`, `ForbiddenAnnotation`, `IgnoredReturnValue`, `InjectDispatcher`, `InvalidPackageDeclaration`, `MapGetWithNotNullAssertionOperator`, `MemberNameEqualsClassName`, `NoNameShadowing`, `ObjectLiteralToLambda`, `RedundantHigherOrderMapUsage`, `RedundantSuspendModifier`, `SpreadOperator`, `SuspendFunWithFlowReturnType`, `UnnecessaryAbstractClass`, `UnnecessaryApply`, `UnnecessaryFilter`, `UnnecessaryLet`, `UnnecessaryNotNullOperator`, `UnnecessarySafeCall`, `UndocumentedPublicFunction`, `UnsafeCast`, `UnusedParameter`, `UnusedPrivateClass`, `UnusedPrivateMember`, `UnusedPrivateProperty`, `UnusedUnaryOperator`, `UseAnyOrNoneInsteadOfFind`, `UseCheckNotNull`, `UseIsNullOrEmpty`, `UseOrEmpty`, `UseRequireNotNull`, `UselessCallOnNotNull`, `UselessPostfixExpression`, `VarCouldBeVal`
 - Absent ktlint rules: the two `trailing-comma-*` rules (the preset turns them off), `expression-operand-wrapping` (experimental), and `condition-wrapping` and `discouraged-comment-location` (they report nothing)
-
-### Migrating from 0.15.3 (Kotlin: ktlint and detekt are native)
-
-- Kotlin is checked by `kotlin-lint`, a Rust program in `crates/kotlin-lint` that replaces ktlint 1.8.0 and detekt 1.23.8 for the house rules: one process for the whole project (each file parsed once, files in parallel), no JVM, a few megabytes
-  - `avi12-lint` runs the built binary, or builds it with `cargo build --release` once when it is missing, so Kotlin needs cargo; findings keep the `file:line:column  ktlint/rule  message` and `detekt/Rule` format
-  - detekt no longer runs at all: the chunked runs, `.verify/kotlin-tools/detekt-*.args` and `AVI12_LINT_KOTLIN_TYPES` are gone; its type-bound rules never fired without a classpath, so nothing is lost
-  - the ktlint rules that are not native yet (`indent`, wrapping, spacing, `string-template`, annotations and others) run through ONE optional fallback: the ktlint jar, restricted to every rule `NATIVE_KTLINT_RULES` does not name, never formatting; it needs Java 17 or newer and is skipped with a notice otherwise, or with `AVI12_LINT_KOTLIN_JVM=0`
-  - `--fix` formats only what is safe: trailing spaces, consecutive blank lines and the final newline (raw strings untouched); every other finding is reported, not fixed
-  - delete a `.verify/kotlin-tools/detekt-cli-*.jar`, which nothing reads
 
 ### Migrating from 0.15.3
 
