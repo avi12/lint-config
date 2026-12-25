@@ -190,8 +190,10 @@ impl Rule for EqualsWithHashCodeExist {
     fn check(&self, file: &SourceFile, report: &mut Report<'_>) {
         each_node(file.root(), &mut |node| {
             let is_type = matches!(node.kind(), "class_declaration" | "object_declaration");
-            // A data class makes the other one itself
-            if !is_type || has_modifier(file, node, "data") {
+            // detekt goes past a data class with all it holds
+            let is_in_data_class = std::iter::successors(Some(node), Node::parent)
+                .any(|above| has_modifier(file, above, "data"));
+            if !is_type || is_in_data_class {
                 return;
             }
             let functions: Vec<_> = members(node)

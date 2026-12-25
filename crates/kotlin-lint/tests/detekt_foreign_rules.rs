@@ -145,3 +145,21 @@ fn a_class_on_one_line_and_what_follows_it_are_read() {
     let text = "class A { val a: Int? = null }\nclass B { class C { var b = 5 } }\n";
     assert_eq!(found(text, "VariableMinLength"), ["1:15", "2:25"]);
 }
+
+#[test]
+fn a_data_class_is_passed_with_all_it_holds() {
+    let text = "data class A(val x: Int) {\n  class B {\n    override fun hashCode() = 1\n  }\n}\nclass C {\n  data class D(val x: Int)\n  override fun hashCode() = 1\n}\n";
+    assert_eq!(found(text, "EqualsWithHashCodeExist"), ["6:7"]);
+}
+
+#[test]
+fn an_annotated_value_may_be_constant_only_when_it_is_a_field() {
+    let text = "@Api val a = 1\n@Api(\"x\")\nval b = 1\n@get:Api val c = 1\n@Api @JvmField val d = 1\nval e = 1\n@kotlin.jvm.JvmField val f = 1\n";
+    assert_eq!(found(text, "MayBeConst"), ["5:20", "6:5"]);
+}
+
+#[test]
+fn a_constant_after_two_annotations_holds_no_magic_number() {
+    let text = "@Api @Beta const val SIZE = 55\nfun f() = listOf(- 55, -56)\n";
+    assert_eq!(found(text, "MagicNumber"), ["2:25"]);
+}

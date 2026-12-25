@@ -7,6 +7,7 @@ use super::shared::{
 };
 use crate::config::Config;
 use crate::finding::Tool;
+use crate::rules::psi::tree_of;
 use crate::rules::{Report, Rule};
 use crate::source::SourceFile;
 
@@ -43,18 +44,16 @@ fn is_constant_scope(node: Node<'_>) -> bool {
     }
 }
 
-/// Whether the declaration carries the annotation `@name`.
-fn has_annotation(file: &SourceFile, node: Node<'_>, name: &str) -> bool {
-    child_of_kind(node, "modifiers").is_some_and(|modifiers| {
-        let mut cursor = modifiers.walk();
-        modifiers.children(&mut cursor).any(|child| {
-            child.kind() == "annotation"
-                && file
-                    .text_of(child)
-                    .trim_start_matches('@')
-                    .starts_with(name)
-        })
-    })
+/// Whether detekt leaves the property named at `offset` alone for an annotation; only `@JvmField` promises a constant.
+fn is_excused(file: &SourceFile, offset: usize) -> bool {
+    let Some(tree) = tree_of(file) else {
+        return false;
+    };
+    let Some(property) = tree.property_named_at(offset) else {
+        return false;
+    };
+    let mut annotations = property.annotations().peekable();
+    annotations.peek().is_some() && !annotations.any(|annotation| annotation.text() == "@JvmField")
 }
 
 struct MayBeConst;
@@ -76,12 +75,12 @@ impl Rule for MayBeConst {
                 && child_of_kind(node, "getter").is_none();
             let is_excluded = ["const", "override", "lateinit", "actual"]
                 .iter()
-                .any(|word| has_modifier(file, node, word))
-                || has_annotation(file, node, "JvmStatic");
+                .any(|word| has_modifier(file, node, word));
             let value = initializer(node).filter(|value| is_constant(file, *value));
             let name = child_of_kind(node, "variable_declaration").and_then(name_node);
             if let (true, false, Some(_), Some(identifier)) =
                 (is_candidate, is_excluded, value, name)
+                && !is_excused(file, identifier.start_byte())
             {
                 report.report_at(
                     identifier.start_byte(),

@@ -190,6 +190,18 @@ impl MagicNumber {
     }
 }
 
+/// Whether the literal is in a constant at the top of the file that the grammar read as an assignment, as it does after
+/// two annotations.
+fn is_misread_constant(file: &SourceFile, literal: Node<'_>) -> bool {
+    std::iter::successors(Some(literal), Node::parent)
+        .filter(|node| node.kind() == "assignment")
+        .filter(|node| {
+            node.parent()
+                .is_some_and(|above| above.kind() == "source_file")
+        })
+        .any(|node| file.text_of(node).contains("const val"))
+}
+
 fn name_of<'file>(file: &'file SourceFile, declaration: Node<'_>) -> Option<&'file str> {
     code_children(declaration)
         .iter()
@@ -266,12 +278,16 @@ impl Rule for MagicNumber {
             if is_function_result(node) {
                 return;
             }
-            let is_negated = parent.is_some_and(|above| {
+            let is_signed = parent.is_some_and(|above| {
                 matches!(above.kind(), "unary_expression" | "prefix_expression")
-            }) && file
-                .text
-                .get(..node.start_byte())
-                .is_some_and(|before| before.trim_end().ends_with('-'));
+            });
+            let before = file.text.get(..node.start_byte()).unwrap_or_default();
+            let is_negated = is_signed && before.ends_with('-');
+            // `- 5` with a space is no number for Java
+            let is_apart = is_signed && !is_negated && before.trim_end().ends_with('-');
+            if is_apart || is_misread_constant(file, node) {
+                return;
+            }
             let Some(value) = literal_value(file.text_of(node), is_negated) else {
                 return;
             };

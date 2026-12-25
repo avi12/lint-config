@@ -1,6 +1,6 @@
 //! What a declaration of the tree says about itself.
 
-use super::{Kind, Psi};
+use super::{Kind, Psi, Tree};
 
 /// The words that set who can see a declaration, `public` aside.
 const NARROWING: [&str; 3] = ["private", "protected", "internal"];
@@ -21,6 +21,14 @@ impl<'t> Psi<'t> {
             list.children()
                 .any(|modifier| modifier.kind() == Kind::Modifier && modifier.text() == word)
         })
+    }
+
+    /// The annotations before the declaration.
+    pub(in crate::rules) fn annotations(self) -> impl Iterator<Item = Self> + use<'t> {
+        self.child(Kind::ModifierList)
+            .into_iter()
+            .flat_map(Self::children)
+            .filter(|child| child.kind() == Kind::AnnotationEntry)
     }
 
     /// The word that narrows who can see the declaration; `None` for a public one.
@@ -53,6 +61,14 @@ impl<'t> Psi<'t> {
     pub(in crate::rules) fn has_doc(self) -> bool {
         let has_one = |node: Self| node.child(Kind::DocComment).is_some();
         has_one(self) || self.child(Kind::ModifierList).is_some_and(has_one)
+    }
+}
+
+impl Tree {
+    /// The property whose name starts at the byte `offset`.
+    pub(in crate::rules) fn property_named_at(&self, offset: usize) -> Option<Psi<'_>> {
+        self.all(Kind::Property)
+            .find(|property| property.name().is_some_and(|leaf| leaf.start() == offset))
     }
 }
 
